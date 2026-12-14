@@ -1,0 +1,1165 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Plan optimized Civilization VII districts by era and civilization, compare adjacency demand, and review terrain placement.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 2 36 11v18L20 38 4 29V11L20 2Z' fill='%23141a20' stroke='%23c9a65b' stroke-width='1.5'/%3E%3Cpath d='m20 7 11 6.3v13.4L20 33 9 26.7V13.3L20 7Z' fill='none' stroke='%237a6130' stroke-width='1'/%3E%3Cpath d='m20 11 7 9-7 9-7-9 7-9Z' fill='%23c9a65b'/%3E%3C/svg%3E">
+<title>Civilization VII - District Planner</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0b0e13;
+  --panel: #12171f;
+  --panel-raised: #18202a;
+  --panel-soft: #1d2732;
+  --line: #39434c;
+  --line-soft: #ffffff16;
+  --text: #f1ece1;
+  --muted: #9aa7b4;
+  --gold: #c9a65b;
+  --gold-bright: #e6cb86;
+  --gold-deep: #7a6130;
+  --bronze: #a77a43;
+  --science: #3ddcce;
+  --culture: #9b7bd1;
+  --diplomacy: #4d79b8;
+  --production: #ed8a38;
+  --happiness: #e1b84c;
+  --yield-gold: #dfc64a;
+  --food: #67b84d;
+  --military: #d95a54;
+  --water: #70b7dc;
+  --serif: "Cinzel", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: Inter, "Segoe UI", system-ui, sans-serif;
+  --shadow-deep: 0 18px 48px #0008;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { min-width: 320px; background: var(--bg); scrollbar-color: var(--gold-deep) #11161d; scrollbar-width: thin; }
+body {
+  isolation: isolate;
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--text);
+  font-family: var(--sans);
+  background:
+    radial-gradient(ellipse at 50% -18%, #59462630 0, transparent 46%),
+    radial-gradient(ellipse at 50% 42%, #18212b 0, var(--bg) 72%);
+  font-variant-numeric: tabular-nums;
+}
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  content: "";
+  opacity: .14;
+  background-image:
+    linear-gradient(30deg, #c9a65b10 12%, transparent 12.5%, transparent 87%, #c9a65b10 87.5%, #c9a65b10),
+    linear-gradient(150deg, #c9a65b10 12%, transparent 12.5%, transparent 87%, #c9a65b10 87.5%, #c9a65b10),
+    linear-gradient(30deg, #c9a65b10 12%, transparent 12.5%, transparent 87%, #c9a65b10 87.5%, #c9a65b10);
+  background-position: 0 0, 0 0, 32px 56px;
+  background-size: 64px 112px;
+}
+::selection { color: #17130b; background: var(--gold-bright); }
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: #10151b; }
+::-webkit-scrollbar-thumb { border: 2px solid #10151b; border-radius: 9px; background: var(--gold-deep); }
+::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+/* HUD header */
+.hud-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px clamp(18px, 4vw, 56px);
+  border-bottom: 1px solid #c9a65b60;
+  background: linear-gradient(105deg, #0d1118f2, #151b23ed 58%, #10151cf2);
+  box-shadow: 0 8px 26px #0005, inset 0 -1px #ffffff08;
+  backdrop-filter: blur(16px);
+}
+.hud-brand { display: flex; min-width: 0; align-items: center; gap: 13px; }
+.brand-emblem { width: 38px; height: 38px; flex: 0 0 auto; filter: drop-shadow(0 0 8px #c9a65b50); }
+.brand-copy { display: grid; gap: 2px; }
+.brand-kicker { color: var(--muted); font-size: .61rem; font-weight: 750; letter-spacing: .24em; }
+.brand-title { color: var(--gold-bright); font-family: var(--serif); font-size: .93rem; font-weight: 700; letter-spacing: .16em; }
+.hud-context { display: flex; max-width: min(52vw, 560px); align-items: center; gap: 11px; color: var(--muted); font-size: .66rem; font-weight: 750; letter-spacing: .1em; text-align: right; text-transform: uppercase; }
+.hud-context-mark { width: 7px; height: 7px; border: 1px solid var(--gold-bright); transform: rotate(45deg); background: var(--gold); box-shadow: 0 0 10px #c9a65b80; }
+.hud-context-divider { width: 1px; height: 20px; background: linear-gradient(transparent, var(--gold-deep), transparent); }
+
+/* Page and panels */
+main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 0 auto; padding: 28px 0 56px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+.panel {
+  position: relative;
+  border: 1px solid #a68a4a4a;
+  border-radius: 5px;
+  background: linear-gradient(145deg, #18202aeF, #11161deF 72%);
+  box-shadow: var(--shadow-deep), inset 0 1px #ffffff08;
+}
+.panel::before, .panel::after { position: absolute; width: 15px; height: 15px; pointer-events: none; content: ""; }
+.panel::before { top: -1px; left: -1px; border-top: 1px solid var(--gold); border-left: 1px solid var(--gold); }
+.panel::after { right: -1px; bottom: -1px; border-right: 1px solid var(--gold); border-bottom: 1px solid var(--gold); }
+.planner { display: block; margin-top: 22px; }
+.controls-panel { padding: clamp(14px, 2.2vw, 24px); }
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(190px, 1fr));
+  align-items: stretch;
+  gap: 14px;
+}
+
+/* Era and civilization controls */
+.era-selector { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; align-self: stretch; }
+.era-selector select[hidden] { display: none !important; }
+.era-button {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 70px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  overflow: hidden;
+  padding: 8px 10px 11px;
+  border: 1px solid #65717a70;
+  border-radius: 4px;
+  color: var(--muted);
+  background: linear-gradient(155deg, #26303a, #131920 68%);
+  box-shadow: inset 0 1px #ffffff0a, inset 0 -8px 18px #0002;
+  font: 750 .76rem var(--serif);
+  letter-spacing: .035em;
+  cursor: pointer;
+  transition: color .2s ease, border-color .2s ease, background .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.era-button::after { position: absolute; right: 16%; bottom: 0; left: 16%; height: 2px; content: ""; background: transparent; box-shadow: 0 -3px 12px transparent; transition: background .2s ease, box-shadow .2s ease; }
+.era-button img { width: 36px; height: 36px; object-fit: contain; filter: saturate(.72) drop-shadow(0 2px 3px #0008); transition: transform .2s ease, filter .2s ease; }
+.era-button:hover { z-index: 1; transform: translateY(-2px); border-color: #c9a65b9c; color: var(--text); box-shadow: 0 7px 18px #0005, inset 0 1px #ffffff10; }
+.era-button:hover img { transform: scale(1.07); filter: saturate(1) drop-shadow(0 0 6px #c9a65b65); }
+.era-button.active { border-color: var(--gold); color: var(--gold-bright); background: linear-gradient(155deg, #51432a80, #1a1e22 72%); box-shadow: inset 0 0 0 1px #c9a65b25, 0 4px 16px #0004; }
+.era-button.active::after { background: linear-gradient(90deg, transparent, var(--gold-bright), transparent); box-shadow: 0 -2px 12px #c9a65b80; }
+.era-button.active img { filter: saturate(1.08) drop-shadow(0 0 7px #c9a65b80); }
+.era-button:focus-visible, select:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
+.controls > label {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid #ffffff19;
+  border-radius: 4px;
+  color: var(--gold-bright);
+  background: linear-gradient(145deg, #202832, #141a21 76%);
+  font-size: .63rem;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.controls select {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  appearance: none;
+  padding: 0 40px 0 12px;
+  border: 1px solid #65717a75;
+  border-radius: 3px;
+  color: var(--text);
+  background-color: #10151b;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23c9a65b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  font: 600 .88rem var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+.controls select:hover { border-color: #b39351; background-color: #151b22; }
+.controls select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px #c9a65b25; outline: 0; }
+.controls select option { color: var(--text); background: #12171f; }
+#synLabel:not([style*="display: none"]) { animation: reveal-field .24s ease both; }
+@keyframes reveal-field { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* District plan heading and adjacency demand */
+.quarters { padding: clamp(16px, 2.5vw, 28px); }
+.district-plan-heading {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 0 0 14px;
+  padding: 0 0 16px;
+  border-bottom: 1px solid #c9a65b58;
+}
+.district-plan-heading h2 {
+  position: relative;
+  margin: 0;
+  color: var(--gold-bright);
+  font: 700 clamp(1.02rem, 1.7vw, 1.36rem) var(--serif);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.district-plan-heading h2::after { position: absolute; right: -10px; bottom: -23px; width: 7px; height: 7px; border: 1px solid var(--gold); content: ""; background: var(--panel); transform: rotate(45deg); }
+.adjacency-demand {
+  margin: 0 0 22px;
+  padding: 16px;
+  border: 1px solid #806b4070;
+  border-radius: 4px;
+  background: linear-gradient(145deg, #1a2028, #12171d 78%);
+  box-shadow: inset 0 1px #ffffff08, 0 6px 18px #0003;
+}
+.adjacency-demand-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 13px; }
+.adjacency-demand-title h3 { margin: 0; color: var(--gold-bright); font: 700 .84rem var(--serif); letter-spacing: .14em; text-transform: uppercase; }
+.adjacency-demand-title p { margin: 4px 0 0; color: var(--muted); font-size: .68rem; }
+.adjacency-demand-meta { display: flex; flex: 0 0 auto; align-items: center; gap: 11px; }
+.district-total { display: flex; align-items: baseline; gap: 6px; color: var(--muted); font-size: .65rem; letter-spacing: .06em; text-transform: uppercase; }
+.district-total strong { color: var(--gold-bright); font: 700 1.16rem var(--serif); }
+.show-all-districts {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid #c9a65b8a;
+  border-radius: 3px;
+  color: var(--gold-bright);
+  background: #c9a65b12;
+  font: 750 .6rem var(--sans);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.show-all-districts:hover { border-color: var(--gold-bright); color: #17130b; background: var(--gold-bright); }
+.show-all-districts[hidden] { display: none !important; }
+.adjacency-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 8px;
+}
+.adjacency-demand-item {
+  display: grid;
+  min-width: 0;
+  min-height: 72px;
+  grid-template-columns: 44px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 9px;
+  padding: 8px;
+  border: 1px solid #6b5a3780;
+  border-radius: 3px;
+  color: var(--text);
+  background: linear-gradient(145deg, #252b30, #151a20 78%);
+  box-shadow: inset 0 1px #ffffff09, 0 3px 8px #0003;
+  font-family: var(--sans);
+  text-align: left;
+  cursor: pointer;
+  transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.adjacency-demand-item:hover { transform: translateY(-1px); border-color: #c9a65bb5; background: linear-gradient(145deg, #302b20, #191c20 78%); box-shadow: 0 6px 14px #0005, 0 0 10px #c9a65b12; }
+.adjacency-demand-item:focus-visible, .show-all-districts:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+.adjacency-demand-item.active { border-color: var(--gold-bright); background: linear-gradient(145deg, #51432a9c, #201e19); box-shadow: inset 0 0 0 1px #c9a65b30, 0 0 12px #c9a65b22; }
+.adjacency-demand-icon { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid #c9a65b70; border-radius: 3px; background: #0d1218; box-shadow: inset 0 1px #ffffff0c, 0 2px 5px #0006; }
+.adjacency-demand-icon img { width: 40px; height: 40px; object-fit: contain; }
+.adjacency-demand-copy { display: grid; min-width: 0; gap: 4px; }
+.adjacency-demand-copy strong { color: var(--text); font-size: .72rem; font-weight: 760; line-height: 1.15; }
+.adjacency-demand-copy small { color: var(--muted); font-size: .61rem; }
+.adjacency-demand-count { display: grid; width: 34px; height: 36px; place-items: center; border: 1px solid #d5b66d; border-radius: 2px; color: #17130b; background: linear-gradient(145deg, #f0d892, #b78e43); box-shadow: inset 0 1px #fff8, 0 2px 5px #0006; font: 800 .85rem var(--serif); }
+.adjacency-demand-item.active .adjacency-demand-count { color: var(--gold-bright); background: linear-gradient(145deg, #5b4927, #342916); }
+.adjacency-filter-status { min-height: 0; margin: 0; color: var(--muted); font-size: .66rem; }
+.adjacency-filter-status:empty { display: none; }
+
+/* District cards */
+.district-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 15px; }
+.district-card {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+  padding: 18px 16px 15px;
+  border: 1px solid #53606a7d;
+  border-radius: 4px;
+  background: linear-gradient(145deg, #1b232c, #11171e 76%);
+  box-shadow: inset 0 1px #ffffff09, 0 7px 20px #0003;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.district-card[hidden] { display: none !important; }
+.district-card::after { position: absolute; top: 0; right: 0; width: 25px; height: 25px; border-top: 1px solid #c9a65b75; border-right: 1px solid #c9a65b75; content: ""; pointer-events: none; }
+.district-card:hover { z-index: 1; transform: translateY(-2px); border-color: #c9a65bb0; box-shadow: inset 0 1px #ffffff10, 0 12px 26px #0006, 0 0 16px #c9a65b12; }
+.district-card.standard-quarter { border-color: #56616b88; }
+.district-card.warehouse-quarter:not(.unique-quarter) { border-color: #a77a4385; background: linear-gradient(145deg, #29251f, #171a1d 78%); }
+.district-card.unique-quarter { border-color: #c9a65bba; background: linear-gradient(145deg, #30291e, #171a1f 76%); box-shadow: inset 0 0 0 1px #c9a65b19, 0 8px 22px #0004; }
+.district-card-head { display: flex; min-width: 0; min-height: 24px; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px; }
+.district-kind-list { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.district-kind { padding: 4px 7px; border: 1px solid #c9a65b8c; border-radius: 2px; color: var(--gold-bright); background: #c9a65b12; font-size: .53rem; font-weight: 850; letter-spacing: .11em; text-transform: uppercase; white-space: nowrap; }
+.district-kind.warehouse { border-color: #a77a4385; color: #c59a61; background: #a77a4312; }
+.district-tags { display: flex; min-height: 0; flex-wrap: wrap; align-items: center; gap: 6px; }
+.district-tags span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid #c9a65b57;
+  border-radius: 2px;
+  color: #e2c985;
+  background: #c9a65b0c;
+  font-size: .59rem;
+  font-weight: 850;
+  letter-spacing: .12em;
+}
+.district-tags span::before { width: 4px; height: 4px; border-radius: 50%; content: ""; background: var(--gold); box-shadow: 0 0 5px #c9a65b75; }
+.district-buildings { display: grid; width: 100%; min-width: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 10px; }
+.district-card.individual .district-buildings { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.district-card.individual .district-building { width: min(100%, 360px); }
+.district-building {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  min-width: 0;
+  min-height: 300px;
+  flex-direction: column;
+  align-items: center;
+  padding: 13px 10px 11px;
+  overflow: hidden;
+  border: 1px solid #ffffff27;
+  border-radius: 3px;
+  box-shadow: inset 0 1px #ffffff12, inset 0 -25px 35px #0b0e1370, 0 5px 13px #0003;
+  text-align: center;
+}
+.district-building::before { position: absolute; z-index: -1; inset: 0; content: ""; background: linear-gradient(155deg, #ffffff0c, transparent 36%, #080b1059 100%), radial-gradient(ellipse at 50% 22%, #ffffff12, transparent 53%); pointer-events: none; }
+.district-roles { display: flex; min-height: 28px; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; justify-content: center; gap: 4px; margin: 0 0 7px; }
+.role-chip {
+  padding: 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--role-color) 60%, #1a2027);
+  border-radius: 2px;
+  color: var(--role-color);
+  background: color-mix(in srgb, var(--role-color) 18%, #11171f);
+  box-shadow: inset 0 1px #ffffff0b;
+  font-size: .59rem;
+  font-weight: 800;
+  letter-spacing: .05em;
+  white-space: nowrap;
+}
+.building-icon { flex: 0 0 auto; object-fit: contain; }
+.district-building .building-icon.district-icon {
+  width: 86px;
+  height: 86px;
+  margin: 4px auto 9px;
+  padding: 5px;
+  border: 1px solid #c9a65b7d;
+  border-radius: 50%;
+  object-fit: contain;
+  background: radial-gradient(circle at 38% 30%, #525047, #1d242a 72%);
+  box-shadow: 0 5px 12px #0007, inset 0 1px #ffffff25, 0 0 0 4px #0b0e1370;
+}
+.district-name { display: flex; min-height: 38px; align-items: center; justify-content: center; }
+.district-building strong { color: #f3eddf; font-size: .8rem; font-weight: 800; line-height: 1.3; letter-spacing: .075em; overflow-wrap: anywhere; text-transform: uppercase; }
+.district-adjacency { width: 100%; min-height: 70px; margin-top: auto; padding-top: 8px; color: var(--muted); font-size: .65rem; line-height: 1.35; overflow-wrap: anywhere; }
+.district-adjacency > span { display: block; margin-bottom: 5px; color: var(--gold-bright); font-size: .58rem; font-weight: 850; letter-spacing: .15em; text-transform: uppercase; }
+.district-adjacency-icons { display: flex; min-height: 52px; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px; }
+.adjacency-icon { display: inline-block; width: 48px; height: 48px; flex: 0 0 auto; padding: 4px; border: 1px solid #c9a65b35; border-radius: 4px; object-fit: contain; background: #0d1218d9; box-shadow: 0 2px 5px #0007, inset 0 1px #ffffff0a; filter: drop-shadow(0 2px 3px #0008); transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.adjacency-icon:hover { transform: translateY(-2px) scale(1.04); border-color: #c9a65b9c; box-shadow: 0 4px 9px #0008, 0 0 9px #c9a65b30; }
+.district-effects { width: 100%; min-height: 44px; margin-top: 7px; padding-top: 7px; border-top: 1px solid #c9a65b38; }
+.district-effects-label { display: block; color: var(--gold-bright); font-size: .58rem; font-weight: 850; letter-spacing: .15em; text-transform: uppercase; }
+.district-effect { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 5px; color: var(--text); font-size: .69rem; }
+.district-effect b { color: var(--gold-bright); }
+.district-effect img { width: 28px; height: 28px; object-fit: contain; }
+.district-effect span { color: var(--muted); font-size: .6rem; font-weight: 800; }
+.district-card.unpaired .district-building { min-height: 280px; }
+.district-card.unpaired .district-adjacency { min-height: 70px; }
+.pair-list-empty { padding: 22px; border: 1px dashed #7a613080; color: var(--muted); text-align: center; }
+
+/* Responsive layout */
+@media (max-width: 1100px) {
+  main { width: min(100% - 32px, 1580px); }
+  .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .era-selector { grid-column: 1 / -1; }
+  .district-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .district-plan-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .adjacency-summary { width: 100%; }
+}
+@media (max-width: 600px) {
+  .hud-header { min-height: 64px; gap: 10px; padding: 10px 16px; }
+  .brand-emblem { width: 32px; height: 32px; }
+  .brand-kicker { font-size: .52rem; }
+  .brand-title { font-size: .77rem; letter-spacing: .11em; }
+  .hud-context { max-width: 50vw; gap: 7px; font-size: .54rem; letter-spacing: .05em; }
+  .hud-context-divider { display: none; }
+  .hud-context-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  main { width: min(100% - 24px, 1580px); padding: 16px 0 32px; }
+  .planner { margin-top: 14px; }
+  .controls-panel { padding: 12px; }
+  .controls { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  .era-selector { grid-column: 1; gap: 6px; }
+  .era-button { min-height: 60px; flex-direction: column; gap: 3px; padding: 5px 3px 9px; font-size: .57rem; }
+  .era-button img { width: 29px; height: 29px; }
+  .controls > label { min-height: 82px; padding: 10px 12px; }
+  .controls select { height: 42px; font-size: .82rem; }
+  .quarters { padding: 15px 11px; }
+  .district-plan-heading { gap: 9px; margin-bottom: 15px; padding-bottom: 12px; }
+  .district-plan-heading h2 { font-size: 1rem; }
+  .district-plan-heading h2::after { bottom: -19px; }
+  .adjacency-demand { margin-bottom: 16px; padding: 12px; }
+  .adjacency-demand-head { align-items: flex-start; flex-direction: column; gap: 9px; }
+  .adjacency-demand-meta { width: 100%; justify-content: space-between; }
+  .adjacency-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .adjacency-demand-item { min-height: 66px; grid-template-columns: 39px minmax(0, 1fr) 31px; gap: 6px; padding: 6px; }
+  .adjacency-demand-icon { width: 39px; height: 39px; }
+  .adjacency-demand-icon img { width: 36px; height: 36px; }
+  .adjacency-demand-copy strong { font-size: .64rem; }
+  .adjacency-demand-copy small { font-size: .56rem; }
+  .adjacency-demand-count { width: 30px; height: 32px; font-size: .76rem; }
+  .district-list { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+  .district-card { gap: 9px; padding: 15px 12px 12px; }
+  .district-buildings { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .district-card.individual .district-building, .district-building { width: 100%; min-height: 0; padding: 12px 10px; }
+  .district-roles { min-height: 22px; margin-bottom: 4px; }
+  .district-building .building-icon.district-icon { width: 76px; height: 76px; margin: 4px auto 7px; padding: 4px; }
+  .district-name { min-height: 30px; }
+  .district-adjacency { min-height: 60px; padding-top: 6px; }
+  .district-adjacency-icons { min-height: 48px; }
+  .adjacency-icon { width: 44px; height: 44px; padding: 3px; }
+  .district-card.unpaired .district-building { min-height: 0; }
+}
+@media (max-width: 370px) {
+  .hud-context { font-size: .48rem; }
+  .brand-title { font-size: .7rem; }
+  .district-building strong { font-size: .73rem; }
+  .adjacency-icon { width: 42px; height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<header class="hud-header">
+  <div class="hud-brand">
+    <svg class="brand-emblem" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M20 2 36 11v18L20 38 4 29V11L20 2Z" fill="#141a20" stroke="#c9a65b" stroke-width="1.5"/>
+      <path d="m20 7 11 6.3v13.4L20 33 9 26.7V13.3L20 7Z" fill="none" stroke="#7a6130" stroke-width="1"/>
+      <path d="m20 11 7 9-7 9-7-9 7-9Z" fill="#c9a65b"/>
+    </svg>
+    <div class="brand-copy"><span class="brand-kicker">CIVILIZATION VII</span><span class="brand-title">DISTRICT PLANNER</span></div>
+  </div>
+  <div class="hud-context" id="hudContext" aria-live="polite">
+    <span class="hud-context-mark" aria-hidden="true"></span><span class="hud-context-divider" aria-hidden="true"></span><span class="hud-context-text" id="hudContextText"></span>
+  </div>
+</header>
+<main>
+<h1 class="sr-only">Civilization VII District Planner</h1>
+<section id="planner">
+  <section class="panel controls-panel" aria-label="Planner configuration">
+    <div class="controls">
+      <div class="era-selector" role="group" aria-label="Era">
+        <button type="button" class="era-button active" data-era="Antiquity" aria-pressed="true"><img src="assets/antiquity.png" alt=""><span>Antiquity</span></button>
+        <button type="button" class="era-button" data-era="Exploration" aria-pressed="false"><img src="assets/exploration.png" alt=""><span>Exploration</span></button>
+        <button type="button" class="era-button" data-era="Modern" aria-pressed="false"><img src="assets/modern_age.png" alt=""><span>Modern</span></button>
+        <select id="eraSelect" hidden aria-hidden="true" tabindex="-1"><option>Antiquity</option><option>Exploration</option><option>Modern</option></select>
+      </div>
+      <label>Main Civilization<select id="mainCiv"></select></label>
+      <label id="synLabel">Syncretism<select id="synCiv"></select></label>
+    </div>
+  </section>
+  <div class="planner">
+    <section class="panel quarters" aria-labelledby="planHeading">
+      <div class="district-plan-heading"><h2 id="planHeading">Optimized District Plan</h2></div>
+      <section class="adjacency-demand" aria-labelledby="adjacencyDemandHeading">
+        <div class="adjacency-demand-head">
+          <div class="adjacency-demand-title">
+            <h3 id="adjacencyDemandHeading">Adjacency Demand</h3>
+            <p>Select an adjacency to filter districts that require it.</p>
+          </div>
+          <div class="adjacency-demand-meta">
+            <div class="district-total"><strong id="districtTotal">0</strong><span>districts in plan</span></div>
+            <button type="button" class="show-all-districts" id="showAllDistricts" hidden>Show All Districts</button>
+          </div>
+        </div>
+        <div class="adjacency-summary" id="adjacencySummary" role="group" aria-label="Filter districts by adjacency"></div>
+        <p class="adjacency-filter-status" id="adjacencyFilterStatus" aria-live="polite"></p>
+      </section>
+      <div class="district-list" id="pairList"></div>
+    </section>
+  </div>
+</section>
+</main>
+<script>
+const CIVILIZATIONS={"Antiquity":["Achaemenid Persian","Aksumite","Assyrian","Babylonian","Carthaginian","Egyptian","Gallic","Greek","Han","Heian","Khmer","Mauryan","Maya","Mississippian","Roman","Silla","Tongan"],"Exploration":["Abbasid","Bulgarian","Chola","English","Goryeo","Hawaiian","Icelandic","Incan","Majapahit","Ming","Mongolian","Norman","Pirate","Sengoku","Shawnee","Songhai","Spanish","Vietnamese"],"Modern":["American","British","Bugandan","French Imperial","Joseon","Meiji Japanese","Mexican","Mughal","Nepalese","Ottoman","Prussian","Qajar","Qing","Russian","Siamese"]};
+const BUILDINGS=[{"name":"Academy","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+4 Science. 3 Great Work slots.","adjacency":"+1 Science per Wonder & Resource.","types":["Science"],"placement":"N/A"},{"name":"Altar","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+3 Happiness. Beneficios adicionales de Pantheons.","adjacency":"+1 Culture per Hawilt; +1 Science per Vegetation; +1 Happiness per Wonder, Unique Quarter o cualquier rasgo de terreno estándar.","types":["Happiness"],"placement":"N/A. Se puede colocar en Towns."},{"name":"Amphitheater","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+4 Culture. +10% Production hacia Wonders.","adjacency":"+1 Culture per Mountain, Wonder o Natural Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Ancient Bridge","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+4 Gold. Permite cruzar a Land Units sin embarcar.","adjacency":"N/A","types":["Bridge"],"placement":"Navigable River. Se puede comprar en Towns."},{"name":"Ancient Walls","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+100 HP al District. Actúa como Fortified District (debe conquistarse para capturar el Settlement).","adjacency":"N/A","types":["Fortification"],"placement":"City Center o adyacente a otro Fortified District."},{"name":"Arena","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+4 Happiness.","adjacency":"+1 Happiness en Quarters; +1 Happiness per Mountain, Natural Wonder o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Barracks","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+3 Production. Punto de aparición de Land Units entrenadas. +10% Production hacia Land Units.","adjacency":"+1 Production per Resource o Wonder.","types":["Production","Military"],"placement":"N/A"},{"name":"Bath","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+4 Food. +10% Growth Rate.","adjacency":"+1 Food per Coast, Navigable River o Wonder.","types":["Food"],"placement":"River"},{"name":"Blacksmith","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+4 Production.","adjacency":"+1 Production en Quarters; +1 Production per Resource o Wonder.","types":["Production"],"placement":"N/A"},{"name":"Brickyard","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+1 Production.","adjacency":"+1 Production en Clay Pits, Mines y Quarries.","types":["Production Warehouse"],"placement":"N/A"},{"name":"City Hall","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+3 Food per Age; +3 Happiness per Age; +3 Production per Age (solo en City).","adjacency":"N/A","types":["Central"],"placement":"N/A"},{"name":"Fishing Quay","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+1 Food.","adjacency":"+1 Food en Fishing Boats.","types":["Food Warehouse"],"placement":"Coast, Lake, Navigable River."},{"name":"Garden","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+3 Food; +2 Happiness.","adjacency":"+1 Food per Coast, Navigable River o Wonder.","types":["Food","Happiness"],"placement":"N/A"},{"name":"Granary","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+1 Food.","adjacency":"+1 Food en Farms, Pastures y Plantations.","types":["Food Warehouse"],"placement":"N/A"},{"name":"Harbor","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+1 Production.","adjacency":"+1 Production en Fishing Boats.","types":["Production Warehouse"],"placement":"Coast, Lake, Navigable River."},{"name":"Library","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+3 Science. 2 Great Work slots.","adjacency":"+1 Science per Resource o Wonder.","types":["Science"],"placement":"N/A"},{"name":"Lighthouse","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+4 Gold. 2 Resource slots.","adjacency":"+1 Gold per Coast, Navigable River o Wonder.","types":["Gold"],"placement":"Coast"},{"name":"Market","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+3 Gold. 1 Resource slot.","adjacency":"+1 Gold per Coast, Navigable River o Wonder.","types":["Gold"],"placement":"N/A"},{"name":"Monument","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+3 Culture; +2 Influence.","adjacency":"+1 Culture per Mountain, Natural Wonder o Wonder.","types":["Culture","Diplomacy"],"placement":"N/A"},{"name":"Palace","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+5 Food per Age; +5 Production per Age; +5 Happiness per Age.","adjacency":"+1 Science y Culture per Quarter.","types":["Central"],"placement":"N/A"},{"name":"Saw Pit","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+1 Production.","adjacency":"+1 Production en Camps y Woodcutters.","types":["Production Warehouse"],"placement":"N/A"},{"name":"Villa","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+3 Influence; +3 Happiness.","adjacency":"+1 Happiness per Mountain, Natural Wonder o Wonder.","types":["Happiness","Diplomacy"],"placement":"N/A"},{"name":"Citadel","age":"Antiquity","category":"Unique","uniqueTo":"Assyrian","effects":"+3 Production. Actúa como Fortified District (debe conquistarse para capturar el Settlement).","adjacency":"+2 Happiness si se construye en Flat tile; +1 Production per Wonder.","types":["Production","Fortification"],"placement":"N/A"},{"name":"Royal Library","age":"Antiquity","category":"Unique","uniqueTo":"Assyrian","effects":"+3 Science. 2 Great Work slots.","adjacency":"+1 Happiness per River; +1 Science per Wonder.","types":["Science"],"placement":"N/A"},{"name":"Cothon","age":"Antiquity","category":"Unique","uniqueTo":"Carthaginian","effects":"+2 Production.","adjacency":"+1 Production per Coastal o Navigable River Tile; +1 Production per Wonder.","types":["Production","Water"],"placement":"Coast"},{"name":"Dockyard","age":"Antiquity","category":"Unique","uniqueTo":"Carthaginian","effects":"+2 Gold.","adjacency":"+1 Food per District, Resource o Wonder.","types":["Gold","Water"],"placement":"Coast"},{"name":"Mastaba","age":"Antiquity","category":"Unique","uniqueTo":"Egyptian","effects":"+3 Culture.","adjacency":"+1 Gold per Desert o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Mortuary Temple","age":"Antiquity","category":"Unique","uniqueTo":"Egyptian","effects":"+3 Gold.","adjacency":"+1 Happiness per Navigable River o Wonder.","types":["Gold"],"placement":"N/A"},{"name":"Goben","age":"Antiquity","category":"Unique","uniqueTo":"Gallic","effects":"+2 Happiness. +15% Production y Gold al entrenar/producir Military Units si está en Rough Terrain. Convierte el District en Fortified District.","adjacency":"+2 Production desde casillas de otra Civilization; +1 Production desde Wonders.","types":["Happiness"],"placement":"N/A"},{"name":"Parthenon (Coligny Quinquennium)","age":"Antiquity","category":"Unique","uniqueTo":"Gallic","effects":"+2 Happiness. Convierte el District en Fortified District.","adjacency":"+1 Culture per Breathtaking tile o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Odeon","age":"Antiquity","category":"Unique","uniqueTo":"Greek","effects":"+3 Happiness.","adjacency":"+1 Culture per Quarters o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Parthenon (Agoge)","age":"Antiquity","category":"Unique","uniqueTo":"Greek","effects":"+3 Culture. +2 Influence si se coloca en Rough Terrain.","adjacency":"+1 Culture per Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Dharamshala","age":"Antiquity","category":"Unique","uniqueTo":"Mauryan","effects":"+3 Happiness.","adjacency":"+1 Science per Quarters o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Vihara","age":"Antiquity","category":"Unique","uniqueTo":"Mauryan","effects":"+3 Happiness.","adjacency":"+1 Culture per Mountain o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Jalaw","age":"Antiquity","category":"Unique","uniqueTo":"Maya","effects":"+3 Happiness.","adjacency":"+1 Culture per Quarters o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"K'uh Nah","age":"Antiquity","category":"Unique","uniqueTo":"Maya","effects":"+3 Science. +2 Science adicionales si se coloca en Vegetation.","adjacency":"+1 Science per Wonder.","types":["Science"],"placement":"N/A"},{"name":"Basilica","age":"Antiquity","category":"Unique","uniqueTo":"Roman","effects":"+3 Influence.","adjacency":"+1 Gold per Culture Building o Wonder.","types":["Diplomacy"],"placement":"N/A"},{"name":"Temple of Jupiter","age":"Antiquity","category":"Unique","uniqueTo":"Roman","effects":"+3 Happiness.","adjacency":"+1 Culture per Happiness Building o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Lecture Hall","age":"Antiquity","category":"Unique","uniqueTo":"Silla","effects":"+3 Culture. +1 Resource Capacity si se construye en Rough Terrain.","adjacency":"+1 Culture per Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Pagoda","age":"Antiquity","category":"Unique","uniqueTo":"Silla","effects":"+3 Happiness.","adjacency":"+1 Influence per Mountain tile, Natural Wonder o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Langi","age":"Antiquity","category":"Unique","uniqueTo":"Tongan","effects":"+3 Culture.","adjacency":"+1 Food per Resource o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Vaikaukau","age":"Antiquity","category":"Unique","uniqueTo":"Tongan","effects":"+3 Happiness.","adjacency":"+1 Culture per Coastal tile o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Armorer","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+8 Production. Punto de aparición de Military Units entrenadas. +10% Production hacia Land Units.","adjacency":"+1 Production per Resource (+2 Production para Iron y Horses) o Wonder.","types":["Production","Military"],"placement":"N/A"},{"name":"Bank","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+8 Gold.","adjacency":"+1 Gold en Quarters; +1 Gold per Coast, Navigable River o Wonder.","types":["Gold"],"placement":"N/A"},{"name":"Bazaar","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+6 Gold. 1 Resource slot.","adjacency":"+1 Gold per Coast, Navigable River o Wonder.","types":["Gold"],"placement":"N/A"},{"name":"Dungeon","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+6 Production; +4 Influence.","adjacency":"+1 Production per Resource y Wonder.","types":["Production","Diplomacy"],"placement":"N/A"},{"name":"Gristmill","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+4 Food.","adjacency":"+1 Food en Farms, Pastures y Plantations.","types":["Food Warehouse"],"placement":"River"},{"name":"Guildhall","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+6 Influence; +6 Gold.","adjacency":"+1 Gold per Coast, Navigable River o Wonder.","types":["Gold","Diplomacy"],"placement":"N/A"},{"name":"Hospital","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+8 Food. +15% Growth Rate.","adjacency":"+1 Food per Coast, Navigable River o Wonder.","types":["Food"],"placement":"N/A"},{"name":"Inn","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+6 Food; +4 Happiness.","adjacency":"+1 Food per Coast, Navigable River o Wonder.","types":["Food","Happiness"],"placement":"N/A"},{"name":"Kiln","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+6 Culture. +10% Production hacia Wonders.","adjacency":"+1 Culture per Mountain, Natural Wonder o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Medieval Bridge","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+4 Gold. Permite cruzar Navigable river a Land Units sin embarcar.","adjacency":"N/A","types":["Bridge"],"placement":"Navigable River. Se puede comprar en Towns."},{"name":"Medieval Walls","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"Añade 100 HP al District. Actúa como Fortified District (debe conquistarse para capturar el Settlement).","adjacency":"N/A","types":["Fortification"],"placement":"City Center o adyacente a otro Fortified District."},{"name":"Menagerie","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+8 Happiness.","adjacency":"+1 Happiness en Camps y Pastures; +1 Happiness per Mountain, Natural Wonder o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Observatory","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+6 Science.","adjacency":"+1 Science per Resource, Wonder o Mountain.","types":["Science"],"placement":"N/A"},{"name":"Pavilion","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+8 Culture.","adjacency":"+1 Happiness en Quarters; +1 Culture per Mountain, Natural Wonder o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Sawmill","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+3 Production.","adjacency":"+1 Production en Camps y Woodcutters.","types":["Production Warehouse"],"placement":"River"},{"name":"Shipyard","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+8 Production. +10% Production hacia Naval Units. Punto de aparición de Naval Units entrenadas.","adjacency":"+1 Production per Resource (+2 Production para Hardwood y Niter) o Wonder.","types":["Production","Military"],"placement":"Coast o Navigable River"},{"name":"Stonecutter","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+3 Production.","adjacency":"+1 Production en Mines y Quarries.","types":["Production Warehouse"],"placement":"N/A"},{"name":"Temple","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+6 Happiness. 1 Great Work slot. Permite entrenar Missionaries en este Settlement.","adjacency":"+1 Happiness per Mountain, Natural Wonder o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"University","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+8 Science.","adjacency":"+1 Science en Quarters; +1 Science per Resource o Wonder.","types":["Science"],"placement":"N/A"},{"name":"Wharf","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+6 Food. 2 Resource slots.","adjacency":"N/A","types":["Food"],"placement":"Coast o Navigable River"},{"name":"Mosque","age":"Exploration","category":"Unique","uniqueTo":"Abbasid","effects":"+6 Happiness. Desbloquea la posibilidad de fundar una Religion.","adjacency":"+1 Culture per Happiness Building o Wonder; +1 Happiness per Culture Building o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Madrasa","age":"Exploration","category":"Unique","uniqueTo":"Abbasid","effects":"+6 Science.","adjacency":"+1 Science per Quarter, Science Building o Wonder.","types":["Science"],"placement":"N/A"},{"name":"Anjuvannam","age":"Exploration","category":"Unique","uniqueTo":"Chola","effects":"+6 Gold. +50% Production hacia Naval Units.","adjacency":"+1 Gold per Coast, Navigable River o Wonder.","types":["Gold","Military"],"placement":"Adjacent to Coast"},{"name":"Manigramam","age":"Exploration","category":"Unique","uniqueTo":"Chola","effects":"+6 Happiness.","adjacency":"+1 Happiness per Gold Building o Wonder; +1 Gold per Wonder.","types":["Happiness"],"placement":"Adjacent to Coast"},{"name":"Chapel","age":"Exploration","category":"Unique","uniqueTo":"English","effects":"+3 Gold. 2 Great Work Slots.","adjacency":"+1 Happiness per Culture Building o Wonder.","types":["Gold"],"placement":"N/A"},{"name":"Chapter House","age":"Exploration","category":"Unique","uniqueTo":"English","effects":"+3 Culture.","adjacency":"+1 Culture per Happiness Building o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Candi Bentar","age":"Exploration","category":"Unique","uniqueTo":"Majapahit","effects":"+6 Culture.","adjacency":"+1 Culture per Coast, Navigable River o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Meru","age":"Exploration","category":"Unique","uniqueTo":"Majapahit","effects":"+6 Happiness.","adjacency":"+2 Happiness en Natural Wonders; +1 Happiness per Mountain o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Bailey","age":"Exploration","category":"Unique","uniqueTo":"Norman","effects":"+6 Culture. Actúa como Fortified District (debe conquistarse para capturar el Settlement).","adjacency":"+1 Culture per Fortification o Wonder.","types":["Culture","Fortification"],"placement":"N/A"},{"name":"Motte","age":"Exploration","category":"Unique","uniqueTo":"Norman","effects":"+6 Happiness o +10 Happiness si se coloca en Rough Terrain. Actúa como Fortified District (debe conquistarse para capturar el Settlement).","adjacency":"+1 Happiness per Wonder.","types":["Happiness","Fortification"],"placement":"N/A"},{"name":"Naval Arsenal","age":"Exploration","category":"Unique","uniqueTo":"Pirate","effects":"4 Gold.","adjacency":"+1 Gold per Resource o Wonder.","types":["Gold","Water"],"placement":"Coast"},{"name":"Naval Station","age":"Exploration","category":"Unique","uniqueTo":"Pirate","effects":"5 Production.","adjacency":"+1 Production per Military o Gold Building, y Wonder.","types":["Production","Water"],"placement":"Coast"},{"name":"Casa de Contratación","age":"Exploration","category":"Unique","uniqueTo":"Spanish","effects":"+6 Gold.","adjacency":"+1 Gold per Navigable River, Resource o Wonder.","types":["Gold"],"placement":"Adjacent to Coast en las homelands"},{"name":"Casa Consistorial","age":"Exploration","category":"Unique","uniqueTo":"Spanish","effects":"+6 Culture.","adjacency":"+1 Culture per Quarter y Wonder.","types":["Culture"],"placement":"Adjacent to Coast en las homelands"},{"name":"Aerodrome","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Production. Permite entrenar Air Units. Punto de aparición de Air Units entrenadas. Fighter Air Units asignadas tienen +1 Intercept Range.","adjacency":"N/A","types":["Production","Military"],"placement":"Flat Terrain. No se puede emparejar con otro Building."},{"name":"Cannery","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Food. +10% Growth Rate.","adjacency":"+1 Food per Coast, Navigable River, Fish o Wonder.","types":["Food"],"placement":"N/A"},{"name":"City Park","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Happiness.","adjacency":"+1 Happiness en Vegetation; +1 Happiness per Mountain, Natural Wonder o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Defensive Fortifications","age":"Modern","category":"Standard","uniqueTo":null,"effects":"Añade 100 HP al District. Actúa como Fortified District (debe conquistarse para capturar el Settlement).","adjacency":"N/A","types":["Fortification"],"placement":"City Center o adyacente a otro Fortified District."},{"name":"Department Store","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+12 Happiness. 1 Resource slot.","adjacency":"+1 Happiness per Mountain, Natural Wonder o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Factory","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+12 Production. Permite asignar un tipo de Factory Resource en este Settlement. 1 Resource slot.","adjacency":"+1 Production per Resource o Wonder.","types":["Production","Resource"],"placement":"Settlement conectado al Capital por Railroad. Se puede comprar en Towns."},{"name":"Grocer","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+4 Food.","adjacency":"+1 Food en Camps, Farms, Fishing Boats, Pastures, Plantations y Rural tiles sin cultivar.","types":["Food Warehouse"],"placement":"N/A"},{"name":"Ironworks","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+4 Production.","adjacency":"+1 Production en Mines, Quarries, Woodcutters, Clay Pits y Mountains.","types":["Production Warehouse"],"placement":"N/A"},{"name":"Laboratory","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+12 Science.","adjacency":"+1 Science en Quarters; +1 Science per Resource o Wonder; +1 Happiness per Quinine.","types":["Science"],"placement":"N/A"},{"name":"Launch Pad","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+18 Science. Desbloquea el proyecto Launch Satellite.","adjacency":"N/A","types":["Science"],"placement":"Flat Terrain. No se puede emparejar con otro Building."},{"name":"Military Academy","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Production. Otorga un Level gratuito a Commanders entrenados en esta City. Punto de aparición de Military Units entrenadas.","adjacency":"+1 Production per Resource o Wonder.","types":["Production","Military"],"placement":"N/A"},{"name":"Modern Bridge","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+6 Gold. Permite cruzar Navigable river a Land Units sin embarcar. No le afectan las Floods.","adjacency":"N/A","types":["Bridge"],"placement":"Navigable River. Se puede comprar en Towns."},{"name":"Museum","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Culture. 3 Great Work slots.","adjacency":"+1 Culture per Mountain, Natural Wonder o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Opera House","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+12 Culture; +6 Influence.","adjacency":"+1 Culture per Mountain, Natural Wonder o Wonder.","types":["Culture","Diplomacy"],"placement":"N/A"},{"name":"Port","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Gold. 2 Resource slots. Punto de aparición de Naval Units entrenadas.","adjacency":"+1 Gold per Coast, Navigable River o Wonder.","types":["Gold"],"placement":"Coast. Se puede comprar en Towns."},{"name":"Radio Station","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Influence; +9 Happiness.","adjacency":"+1 Happiness per Mountain, Natural Wonder o Wonder.","types":["Happiness","Diplomacy"],"placement":"N/A"},{"name":"Rail Station","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Gold; +9 Production. +10% Production al entrenar Units en Cities con Railroad. Convierte Roads hacia Settlements con Rail Station en Railroads. Permite mover Units entre Settlements con Rail Station.","adjacency":"+1 Gold per Quarter o Wonder.","types":["Gold"],"placement":"No se puede emparejar con otro Building. Se puede comprar en Towns."},{"name":"Schoolhouse","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Science.","adjacency":"+1 Science per Resource o Wonder.","types":["Science"],"placement":"N/A"},{"name":"Stock Exchange","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+12 Gold.","adjacency":"+1 Gold en Quarters; +1 Gold per Coast, Navigable River o Wonder.","types":["Gold"],"placement":"N/A"},{"name":"Tenement","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+12 Food.","adjacency":"+1 Happiness en Quarters; +1 Food per Coast, Navigable River o Wonder.","types":["Food"],"placement":"N/A"},{"name":"Railyard","age":"Modern","category":"Unique","uniqueTo":"American","effects":"+9 Production.","adjacency":"+1 Production per Quarter o Wonder.","types":["Production"],"placement":"N/A"},{"name":"Steel Mill","age":"Modern","category":"Unique","uniqueTo":"American","effects":"+9 Production.","adjacency":"+1 Gold per Resource o Wonder.","types":["Production"],"placement":"N/A"},{"name":"Manufactory","age":"Modern","category":"Unique","uniqueTo":"British","effects":"+9 Production.","adjacency":"+1 Production per Resource; +1 Gold per Navigable River Tile.","types":["Production"],"placement":"N/A"},{"name":"Royal Exchange","age":"Modern","category":"Unique","uniqueTo":"British","effects":"+9 Gold.","adjacency":"+1 Gold per Quarter o Wonder.","types":["Gold"],"placement":"N/A"},{"name":"Jardin à la Française","age":"Modern","category":"Unique","uniqueTo":"French Imperial","effects":"+9 Culture.","adjacency":"+1 Happiness per Culture Building o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Salon","age":"Modern","category":"Unique","uniqueTo":"French Imperial","effects":"+9 Happiness.","adjacency":"+1 Culture per Happiness Building o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Confucian Academy","age":"Modern","category":"Unique","uniqueTo":"Joseon","effects":"+9 Culture.","adjacency":"+1 Happiness per Mountain o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Printing House","age":"Modern","category":"Unique","uniqueTo":"Joseon","effects":"+9 Science.","adjacency":"+1 Culture per Quarter o Wonder.","types":["Science"],"placement":"N/A"},{"name":"Jukogyo","age":"Modern","category":"Unique","uniqueTo":"Meiji Japanese","effects":"+9 Production.","adjacency":"+1 Production per Coast o Wonder.","types":["Production"],"placement":"N/A"},{"name":"Ginkō","age":"Modern","category":"Unique","uniqueTo":"Meiji Japanese","effects":"+9 Gold.","adjacency":"+1 Gold per Gold Building o Wonder.","types":["Gold"],"placement":"N/A"},{"name":"Portal de Mercaderes","age":"Modern","category":"Unique","uniqueTo":"Mexican","effects":"+9 Culture.","adjacency":"+1 Gold per Gold Building o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Catedral","age":"Modern","category":"Unique","uniqueTo":"Mexican","effects":"+9 Happiness.","adjacency":"+1 Culture per Culture Building o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Cami","age":"Modern","category":"Unique","uniqueTo":"Ottoman","effects":"+9 Culture. 2 Artifact Slots.","adjacency":"+1 Happiness per Science Building; +1 Culture per Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Hammam","age":"Modern","category":"Unique","uniqueTo":"Ottoman","effects":"+9 Happiness.","adjacency":"+1 Gold per Culture Building; +1 Happiness per Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Ghahve Khane","age":"Modern","category":"Unique","uniqueTo":"Qajar","effects":"+9 Food.","adjacency":"+1 Happiness per Gold Building o Wonder.","types":["Food"],"placement":"N/A"},{"name":"Takyeh","age":"Modern","category":"Unique","uniqueTo":"Qajar","effects":"+9 Happiness.","adjacency":"+1 Influence per Culture Building o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Shiguan","age":"Modern","category":"Unique","uniqueTo":"Qing","effects":"+9 Science.","adjacency":"+1 Happiness per Happiness Building o Wonder.","types":["Science"],"placement":"N/A"},{"name":"Qianzhuang","age":"Modern","category":"Unique","uniqueTo":"Qing","effects":"+9 Gold.","adjacency":"+1 Gold per Gold Building o Wonder.","types":["Gold"],"placement":"N/A"}];
+BUILDINGS.find(building=>building.name==="Wharf").adjacency="+1 Food per Coast, Navigable River or Wonder.";
+const roleColors={Culture:"var(--culture)",Science:"var(--science)",Diplomacy:"var(--diplomacy)",Production:"var(--production)",Happiness:"var(--happiness)",Gold:"var(--gold)",Food:"var(--food)",Military:"var(--military)",Water:"var(--water)",Fortification:"var(--military)",Resource:"var(--production)",Central:"var(--gold)",Bridge:"var(--gold)",Warehouse:"var(--gold)"};
+const placementTypes=[["land","Tierra normal"],["flat","Terreno llano"],["rough","Terreno abrupto"],["riverbank","Ribera de río"],["navigable","Río navegable"],["coast","Costa"],["lake","Lago"],["coastland","Tierra junto a costa"],["vegetation","Vegetación"]];
+const adjacencyTypes=[["Mountain","Montaña"],["Natural Wonder","Maravilla natural"],["Wonder","Maravilla"],["Resource","Recurso"],["Coast","Costa"],["Navigable River","Río navegable"],["River","Río"],["Vegetation","Vegetación"],["Flat tile","Terreno llano"],["Rough Terrain","Terreno abrupto"],["Improvement","Mejora"],["Fortification","Fortificación"],["Camp","Campamento"],["Farm","Granja"],["Pasture","Pastizal"],["Plantation","Plantación"],["Fishing Boat","Barco pesquero"],["Woodcutter","Leñador"],["Mine","Mina"],["Quarry","Cantera"],["Clay Pit","Fosa de arcilla"],["Breathtaking tile","Casilla pintoresca"]];
+function roleKeys(types){const map={Cultura:"Culture",Ciencia:"Science",Diplomacia:"Diplomacy",Producción:"Production",Felicidad:"Happiness",Oro:"Gold",Comida:"Food"};return types.map(t=>Object.keys(map).find(k=>map[k]===t)?map[t]:t).filter(t=>roleColors[t]).slice(0,3)}
+const ICON_ALIASES={"Parthenon (Coligny Quinquennium)":"parthenon","Parthenon (Agoge)":"parthenon","K'uh Nah":"kuh_nah","Jardin à la Française":"jardin_faise"};
+function iconUrl(b){const slug=ICON_ALIASES[b.name]||b.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");return "assets/"+slug+".png"}
+function fallbackSvg(b){const roles=roleKeys(b.types),palette={Culture:"#9b7bd1",Science:"#3ddcce",Diplomacy:"#4d79b8",Production:"#ed8a38",Happiness:"#e1b84c",Gold:"#dfc64a",Food:"#67b84d",Military:"#d95a54",Water:"#70b7dc"};const label=(roles[0]||"Building").slice(0,2).toUpperCase();return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="'+(palette[roles[0]]||"#26313a")+'"/><circle cx="32" cy="32" r="24" fill="#151b21" opacity=".78"/><text x="32" y="38" text-anchor="middle" fill="white" font-family="Arial" font-size="18" font-weight="700">'+label+'</text></svg>')}
+function iconHtml(b,extra){return '<img class="building-icon '+(extra||'')+'" src="'+iconUrl(b)+'" alt="" onerror="this.onerror=null;this.src='+JSON.stringify(fallbackSvg(b)).replace(/"/g,"&quot;")+'">'
+}
+function escapeHtml(v){return String(v||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function displayBuildingName(name){
+  return {"Casa Consistorial":"Town Hall","Casa de Contratación":"House of Trade","Jardin à la Française":"French Garden","Portal de Mercaderes":"Merchants' Portal"}[name]||name
+}
+function englishText(value){
+  let text=String(value||"");
+  const replacements=[
+    [/cualquier rasgo de terreno estándar/gi,"any standard terrain feature"],
+    [/Convierte el District on Fortified District/gi,"Acts as a Fortified District"],
+    [/Convierte Roads toward Settlements with Rail Station on Railroads/gi,"Turns Roads toward Settlements with a Rail Station into Railroads"],
+    [/Allows mover Units entre Settlements with Rail Station/gi,"Allows Units to move between Settlements with a Rail Station"],
+    [/Allows asignar un tipo of Factory Resource on este Settlement/gi,"Allows assigning one type of Factory Resource to this Settlement"],
+    [/grants un Level gratuito a Commanders trained on esta City/gi,"grants one free Level to Commanders trained in this City"],
+    [/Fighter Air Units asignadas tienen \+1 Intercept Range/gi,"Assigned Fighter Air Units have +1 Intercept Range"],
+    [/unlocks la posibilidad of fundar una Religion/gi,"unlocks the ability to found a Religion"],
+    [/unlocks el proyecto/gi,"unlocks the project"],
+    [/\bel Settlement\b/gi,"the Settlement"],
+    [/\bel proyecto\b/gi,"the project"],
+    [/\besta City\b/gi,"this City"],
+    [/\beste Settlement\b/gi,"this Settlement"],
+    [/\buna Religion\b/gi,"a Religion"],
+    [/\bgratuito\b/gi,"free"],
+    [/\bgratuita\b/gi,"free"],
+    [/\bconvierte\b/gi,"turns"],
+    [/\basignar\b/gi,"assign"],
+    [/\bfundar\b/gi,"found"],
+    [/\bposibilidad\b/gi,"ability"],
+    [/\bmover\b/gi,"move"],
+    [/\bentre\b/gi,"between"],
+    [/\bcuando\b/gi,"when"],
+    [/\bcada\b/gi,"each"],
+    [/\bestos\b/gi,"these"],
+    [/\bestas\b/gi,"these"],
+    [/\beste\b/gi,"this"],
+    [/\besta\b/gi,"this"],
+    [/\bel\b/gi,"the"],
+    [/\bla\b/gi,"the"],
+    [/\blos\b/gi,"the"],
+    [/\blas\b/gi,"the"],
+    [/\buna\b/gi,"a"],
+    [/\bun\b/gi,"a"],
+    [/N\/A\. Se puede colocar en Towns/gi,"N/A. Can be built in Towns"],
+    [/Settlement conectado al Capital por Railroad/gi,"Settlement connected to the Capital by Railroad"],
+    [/City Center o adyacente a otro Fortified District/gi,"City Center or adjacent to another Fortified District"],
+    [/Flat Terrain\. No se puede emparejar con otro Building/gi,"Flat Terrain. Cannot be paired with another building"],
+    [/No se puede emparejar con otro Building/gi,"Cannot be paired with another building"],
+    [/Adjacent to Coast en las homelands/gi,"Adjacent to Coast in the homelands"],
+    [/se puede comprar en/gi,"can be purchased in"],
+    [/se puede colocar en/gi,"can be built in"],
+    [/Beneficios adicionales de Pantheons/gi,"Additional Pantheon benefits"],
+    [/Punto de aparición de/gi,"Spawn point for"],
+    [/al entrenar\/producir/gi,"when training or producing"],
+    [/al entrenar/gi,"when training"],
+    [/al producir/gi,"when producing"],
+    [/Permite cruzar a/gi,"Allows"],
+    [/sin embarcar/gi,"without embarking"],
+    [/No le afectan las/gi,"Unaffected by"],
+    [/debe conquistarse para capturar/gi,"must be conquered to capture"],
+    [/Actúa como/gi,"Acts as"],
+    [/si se construye en/gi,"if built on"],
+    [/si se coloca en/gi,"if placed on"],
+    [/si está en/gi,"if on"],
+    [/si está/gi,"if it is"],
+    [/se construye/gi,"is built"],
+    [/se coloca/gi,"is placed"],
+    [/Añade/gi,"Adds"],
+    [/Permite/gi,"Allows"],
+    [/desbloquea/gi,"unlocks"],
+    [/otorga/gi,"grants"],
+    [/recibe/gi,"receives"],
+    [/ganas/gi,"gain"],
+    [/adicionales/gi,"additional"],
+    [/adicional/gi,"additional"],
+    [/otra Civilization/gi,"another civilization"],
+    [/otras civilizaciones/gi,"other civilizations"],
+    [/otra civilización/gi,"another civilization"],
+    [/civilizaciones/gi,"civilizations"],
+    [/civilización/gi,"civilization"],
+    [/unidades/gi,"units"],
+    [/unidad/gi,"unit"],
+    [/casillas/gi,"tiles"],
+    [/casilla/gi,"tile"],
+    [/Vegetación/gi,"Vegetation"],
+    [/Maravillas naturales/gi,"Natural Wonders"],
+    [/Maravilla natural/gi,"Natural Wonder"],
+    [/maravillas/gi,"Wonders"],
+    [/maravilla/gi,"Wonder"],
+    [/montañas/gi,"Mountains"],
+    [/montaña/gi,"Mountain"],
+    [/ríos/gi,"Rivers"],
+    [/río/gi,"River"],
+    [/navegables/gi,"Navigable"],
+    [/navegable/gi,"Navigable"],
+    [/costas/gi,"Coasts"],
+    [/costa/gi,"Coast"],
+    [/felicidad/gi,"Happiness"],
+    [/comida/gi,"Food"],
+    [/producción/gi,"Production"],
+    [/ciencia/gi,"Science"],
+    [/cultura/gi,"Culture"],
+    [/oro/gi,"Gold"],
+    [/influencia/gi,"Influence"],
+    [/recursos/gi,"Resources"],
+    [/recurso/gi,"Resource"],
+    [/mejoras/gi,"Improvements"],
+    [/mejora/gi,"Improvement"],
+    [/edificios/gi,"buildings"],
+    [/edificio/gi,"building"],
+    [/terreno/gi,"terrain"],
+    [/rasgos/gi,"features"],
+    [/rasgo/gi,"feature"],
+    [/estándar/gi,"standard"],
+    [/entrenadas/gi,"trained"],
+    [/entrenados/gi,"trained"],
+    [/entrenar/gi,"train"],
+    [/conectado/gi,"connected"],
+    [/sin cultivar/gi,"uncultivated"],
+    [/añadir/gi,"add"],
+    [/aumenta/gi,"increases"],
+    [/hacia/gi,"toward"],
+    [/desde/gi,"from"],
+    [/cualquier/gi,"any"],
+    [/solo en City/gi,"only in a City"],
+    [/\ben\b/gi,"on"],
+    [/\by\b/gi,"and"],
+    [/\bo\b/gi,"or"],
+    [/\bpara\b/gi,"for"],
+    [/\bsi\b/gi,"if"],
+    [/\bdebe\b/gi,"must"],
+    [/\bde\b/gi,"of"],
+    [/\bcon\b/gi,"with"],
+    [/\bsin\b/gi,"without"],
+    [/\bal\b/gi,"to the"],
+    [/\botras\b/gi,"other"],
+    [/\botros\b/gi,"other"],
+    [/\botra\b/gi,"another"],
+    [/\botro\b/gi,"another"]
+  ];
+  replacements.forEach(([pattern,replacement])=>{text=text.replace(pattern,replacement)});
+  return text.replace(/\s+/g," ").replace(/\s+([.;,])/g,"$1").trim()
+}
+function initSelectors(){
+  const era=document.getElementById("eraSelect");const main=document.getElementById("mainCiv");const syn=document.getElementById("synCiv");
+  const eraButtons=[...document.querySelectorAll(".era-button")];
+  function civOptions(select,items){select.innerHTML=items.map(v=>'<option value="'+escapeHtml(v)+'">'+escapeHtml(v)+"</option>").join("")}
+  civOptions(main,[...CIVILIZATIONS.Antiquity,...CIVILIZATIONS.Exploration,...CIVILIZATIONS.Modern]);
+  main.value="Roman";era.value="Antiquity";syncEraButtons();
+  era.addEventListener("change",()=>{syncEraButtons();updateCivilizations()});
+  main.addEventListener("change",updateCivilizations);
+  syn.addEventListener("change",renderPlanner);
+  eraButtons.forEach(button=>button.addEventListener("click",()=>{era.value=button.dataset.era;era.dispatchEvent(new Event("change"))}));
+  function updateCivilizations(){
+    const eraName=era.value;const allEra=CIVILIZATIONS[eraName];const mainAge=Object.keys(CIVILIZATIONS).find(k=>CIVILIZATIONS[k].includes(main.value));
+    const synLabel=document.getElementById("synLabel");
+    if(mainAge===eraName){synLabel.style.display="none";syn.innerHTML="";syn.value=""}
+    else{synLabel.style.display="";civOptions(syn,allEra.filter(c=>c!==main.value));syn.value=allEra.find(c=>c!==main.value)||""}
+    renderPlanner();
+  }
+  function syncEraButtons(){
+    eraButtons.forEach(button=>{
+      const active=button.dataset.era===era.value;
+      button.classList.toggle("active",active);
+      button.setAttribute("aria-pressed",String(active))
+    })
+  }
+  updateCivilizations();
+}
+function isWarehouse(b){return b.types.some(t=>t.includes("Warehouse"))}
+const forcedStandaloneBuildings=new Set(["Bath","Altar","Lighthouse","Granary","Guildhall","Gristmill","Sawmill","Stonecutter"]);
+const forcedDistrictPairs=[["Arena","Monument"],["Villa","Amphitheater"],["Barracks","Library"],["Academy","Blacksmith"],["Bazaar","Inn"],["Hospital","Bank"]];
+const nonBuildingDefenses=new Set(["Ancient Walls","Medieval Walls","Defensive Fortifications"]);
+function availableBuildings(){
+  const era=document.getElementById("eraSelect").value,main=document.getElementById("mainCiv").value,syn=document.getElementById("synCiv").value;
+  const selected=[main,syn].filter(Boolean),allowed={Antiquity:0,Exploration:1,Modern:2},ageLevel=allowed[era];
+  return BUILDINGS.filter(b=>allowed[b.age]===ageLevel&&b.name!=="Palace"&&b.name!=="City Hall"&&!nonBuildingDefenses.has(b.name)&&!b.types.includes("Bridge")&&(b.category==="Standard"||selected.includes(b.uniqueTo)));
+}
+function placementOptions(b){
+  const p=(b.placement||"").toLowerCase();
+  if(p.includes("no se puede emparejar")||p.includes("city center"))return [];
+  if(b.name==="Lighthouse")return ["coast"];
+  if(b.name==="Bath")return ["riverbank","navigable"];
+  if(b.name==="Market"||b.name==="Brickyard"||b.name==="Sawmill")return ["land","flat","rough","riverbank","coastland","vegetation"];
+  if(p.includes("flat terrain"))return ["flat"];
+  if(p.includes("adjacent to coast"))return ["coastland"];
+  if(p.includes("coast, lake, navigable river"))return b.name==="Harbor"?["coast","navigable"]:["coast","lake","navigable"];
+  if(p.includes("coast o navigable river")||p.includes("coast or navigable river"))return ["coast","navigable"];
+  if(p.includes("navigable river"))return ["navigable"];
+  if(p.includes("coast"))return ["coast"];
+  if(p.includes("river"))return ["riverbank"];
+  const options=["land","flat","rough","riverbank","coastland","vegetation"],terrainText=normalizeText((b.effects||"")+" "+(b.adjacency||""));
+  if(terrainText.includes("flat tile")||terrainText.includes("flat terrain"))options.push("flat");
+  if(terrainText.includes("rough terrain"))options.push("rough");
+  if(terrainText.includes("vegetation"))options.push("vegetation");
+  return [...new Set(options)];
+}
+function normalizeText(text){return String(text||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
+function canonicalAdjacencyText(text){
+  return normalizeText(text).replace(/\bnatural wonders?\b/g," naturalwonder ").replace(/\bnavigable rivers?\b/g," navigableriver ").replace(/\bbreathtaking tiles?\b/g," breathtakingtile ").replace(/\bflat tiles?\b/g," flattile ").replace(/\brough terrain\b/g," roughterrain ")
+}
+const ADJACENCY_TERMS=[
+  ["Natural Wonder","naturalwonder"],["Navigable River","navigableriver"],["Breathtaking tile","breathtakingtile"],["Flat tile","flattile"],["Rough Terrain","roughterrain"],
+  ["Mountain","mountains?"],["Wonder","wonders?"],["Resource","resources?"],["Coast","coasts?|coastal tiles?"],["River","rivers?"],["Vegetation","vegetation"],["Improvement","improvements?"],
+  ["Fortification","fortifications?"],["Camp","camps?"],["Farm","farms?"],["Pasture","pastures?"],["Plantation","plantations?"],["Fishing Boat","fishing boats?"],["Woodcutter","woodcutters?"],["Mine","mines?"],["Quarry","quarries"],["Clay Pit","clay pits?"]
+];
+const ADJACENCY_ROLE_TERMS=[["Science Building","science buildings?"],["Culture Building","culture buildings?"],["Gold Building","gold buildings?"],["Food Building","food buildings?"],["Happiness Building","happiness buildings?"],["Production Building","production buildings?"],["Military Building","military buildings?"]];
+function buildingRoleSet(b){
+  const known=["Culture","Science","Diplomacy","Production","Happiness","Gold","Food","Military","Water","Fortification","Resource","Central","Bridge"];
+  return [...new Set(b.types.flatMap(type=>{
+    const role=known.find(value=>type===value||type.startsWith(value+" "));
+    return role?[role]:[]
+  }))]
+}
+function roleLabel(role){
+  return {Culture:"Culture",Science:"Science",Diplomacy:"Diplomacy",Production:"Production",Happiness:"Happiness",Gold:"Gold",Food:"Food",Military:"Military",Water:"Water",Fortification:"Fortification",Resource:"Resource",Central:"Central",Bridge:"Bridge"}[role]||role
+}
+function adjacencyTargetSet(b){
+  const text=canonicalAdjacencyText(b.adjacency),targets=new Set();
+  ADJACENCY_TERMS.forEach(([key,pattern])=>{if(new RegExp("\\b(?:"+pattern+")\\b","i").test(text)&&!(key==="Wonder"&&text.includes("naturalwonder"))&&!(key==="River"&&text.includes("navigableriver")))targets.add(key)});
+  if(text.includes("naturalwonder"))targets.add("Wonder");
+  if(text.includes("navigableriver"))targets.add("River");
+  if(/\bquarters?\b/i.test(text))targets.add("Quarter");
+  ADJACENCY_ROLE_TERMS.forEach(([key,pattern])=>{if(new RegExp("\\b"+pattern+"\\b","i").test(text))targets.add(key)});
+  if(/\bdistricts?\b/i.test(text))targets.add("District");
+  return targets
+}
+function adjacencyTermCount(clause,building,partner,counts){
+  const text=canonicalAdjacencyText(clause);
+  let total=0, matched=false;
+  for(const [key,pattern] of ADJACENCY_TERMS){
+    if(new RegExp("\\b(?:"+pattern+")\\b","i").test(text)){
+      matched=true;
+      if(key==="Wonder"&&text.includes("naturalwonder"))continue;
+      if(key==="River"&&text.includes("navigableriver"))continue;
+      total+=Number(counts[key]||0);
+    }
+  }
+  if(/\bunique quarters?\b/i.test(text)){matched=true;if(building.category==="Unique"&&partner&&partner.category==="Unique"&&building.uniqueTo===partner.uniqueTo)total+=1}
+  else if(/\bquarters?\b/i.test(text)){matched=true;total+=1}
+  const roleTerms=ADJACENCY_ROLE_TERMS.map(([key,pattern])=>[key.replace(" Building",""),pattern]);
+  for(const [role,pattern] of roleTerms)if(new RegExp("\\b"+pattern+"\\b","i").test(text)){matched=true;if(partner&&buildingRoleSet(partner).includes(role))total++}
+  if(/\bquarters?\b/i.test(text)&&partner&&!/\bunique quarters?\b/i.test(text))total=Math.max(1,total);
+  return matched?total:0
+}
+function statMap(){return {Culture:0,Science:0,Gold:0,Food:0,Happiness:0,Production:0,Influence:0}}
+function parseAdjacency(b,partner,counts,age){
+  const values=statMap();
+  if(isWarehouse(b)||b.age!==age)return values;
+  const adjacency=String(b.adjacency||"");
+  adjacency.split(";").forEach(clause=>{
+    if(/\b(if|when|si se|si esta|si está)\b/i.test(normalizeText(clause)))return;
+    const matches=[...clause.matchAll(/\+(\d+)\s+(Culture|Science|Gold|Food|Happiness|Production|Influence)\b/gi)];
+    matches.forEach(m=>{
+      const stat=m[2][0].toUpperCase()+m[2].slice(1).toLowerCase(),amount=Number(m[1])*adjacencyTermCount(clause,b,partner,counts);
+      values[stat]+=amount;
+      const continuation=clause.slice(m.index+m[0].length).match(/^\s*(?:y|and)\s+(Culture|Science|Gold|Food|Happiness|Production|Influence)\b/i);
+      if(continuation){const next=continuation[1][0].toUpperCase()+continuation[1].slice(1).toLowerCase();values[next]+=amount}
+    });
+  });
+  if(!/\bwonders?\b/i.test(adjacency)){
+    const yields=new Set(b.types.filter(t=>["Culture","Science","Gold","Food","Happiness","Production"].includes(t)));
+    String(b.effects||"").split(/[.;]/).forEach(effect=>{
+      const m=effect.match(/\+\d+\s+(Culture|Science|Gold|Food|Happiness|Production|Influence)\b/i);
+      if(m)yields.add(m[1][0].toUpperCase()+m[1].slice(1).toLowerCase());
+    });
+    yields.forEach(stat=>{values[stat]+=Number(counts.Wonder||0)});
+  }
+  return values
+}
+function placementBonus(b,key){
+  const values=statMap(),names={flat:["flat tile","flat terrain"],rough:["rough terrain"],vegetation:["vegetation"]},text=normalizeText((b.effects||"")+"; "+(b.adjacency||""));
+  const markers=names[key]||[];
+  if(!markers.some(x=>text.includes(x)))return values;
+  const chunks=text.split(/[.;]/);
+  chunks.forEach(chunk=>{
+    if(!markers.some(x=>chunk.includes(x)))return;
+    const matches=[...chunk.matchAll(/\+(\d+)\s+(culture|science|gold|food|happiness|production|influence)\b/gi)];
+    const amounts={};
+    matches.forEach(m=>{const stat=m[2][0].toUpperCase()+m[2].slice(1).toLowerCase();(amounts[stat]||(amounts[stat]=[])).push(Number(m[1]))});
+    Object.keys(amounts).forEach(stat=>{
+      const candidates=amounts[stat],extra=candidates.length>1?Math.max(...candidates)-Math.min(...candidates):(/\b(adicional|additional)\b/i.test(chunk)||/\b(si se|if|when)\b/i.test(chunk)?candidates[0]:0);
+      values[stat]+=Math.max(0,extra)
+    });
+  });
+  return values
+}
+function addStats(...maps){const result=statMap();maps.forEach(map=>Object.keys(result).forEach(k=>result[k]+=map[k]||0));return result}
+function scoreStats(stats){return Object.values(stats).reduce((sum,n)=>sum+n,0)}
+function pairPlacementOptions(a,b,capacities,counts,age){
+  const uniqueA=a.category==="Unique",uniqueB=b.category==="Unique";
+  if(uniqueA!==uniqueB||(uniqueA&&a.uniqueTo!==b.uniqueTo))return null;
+  if(age==="Antiquity"&&
+    (a.name==="Barracks"||a.name==="Blacksmith"||b.name==="Barracks"||b.name==="Blacksmith")&&
+    !((a.name==="Barracks"&&b.name==="Blacksmith")||(a.name==="Blacksmith"&&b.name==="Barracks")))return null;
+  if(forcedStandaloneBuildings.has(a.name)||forcedStandaloneBuildings.has(b.name))return null;
+  if((a.name==="Saw Pit"||a.name==="Brickyard"||b.name==="Saw Pit"||b.name==="Brickyard")&&
+    !((a.name==="Saw Pit"&&b.name==="Brickyard")||(a.name==="Brickyard"&&b.name==="Saw Pit")))return null;
+  if((a.name==="Harbor"||a.name==="Fishing Quay"||b.name==="Harbor"||b.name==="Fishing Quay")&&
+    !((a.name==="Harbor"&&b.name==="Fishing Quay")||(a.name==="Fishing Quay"&&b.name==="Harbor")))return null;
+  if((a.name==="Market"||a.name==="Garden"||b.name==="Market"||b.name==="Garden")&&
+    !((a.name==="Market"&&b.name==="Garden")||(a.name==="Garden"&&b.name==="Market")))return null;
+  const uniqueQuarter=uniqueA&&uniqueB;
+  let best=null;
+  const adjacencyA=parseAdjacency(a,b,counts,age),adjacencyB=parseAdjacency(b,a,counts,age);
+  const potentialCounts=Object.fromEntries(adjacencyTypes.map(([k])=>[k,1]));
+  const potentialA=parseAdjacency(a,b,potentialCounts,age),potentialB=parseAdjacency(b,a,potentialCounts,age);
+  const sharedRoles=buildingRoleSet(a).filter(role=>buildingRoleSet(b).includes(role));
+  const targetsA=adjacencyTargetSet(a),targetsB=adjacencyTargetSet(b);
+  const commonTargets=[...targetsA].filter(target=>targetsB.has(target));
+  const targetUnion=new Set([...targetsA,...targetsB]);
+  const similarity=targetUnion.size?commonTargets.length/targetUnion.size:0;
+  const placementsB=new Set(placementOptions(b));
+  for(const location of placementOptions(a)){
+    if(!placementsB.has(location)||(capacities[location]||0)<2)continue;
+    const keyA=location,keyB=location;
+    const afterA={...capacities,[keyA]:capacities[keyA]-1};
+    if((afterA[keyB]||0)<1)continue;
+    const terrainA=placementBonus(a,location),terrainB=placementBonus(b,location);
+    const statsA=addStats(adjacencyA,terrainA),statsB=addStats(adjacencyB,terrainB);
+    const total=addStats(statsA,statsB);
+    const candidate={a,b,keyA,keyB,statsA,statsB,total,score:scoreStats(total),potential:scoreStats(addStats(potentialA,potentialB,terrainA,terrainB)),sharedRoles,commonTargets,similarity,uniqueQuarter,warehousePair:isWarehouse(a)&&isWarehouse(b)};
+    if(!best||candidate.score>best.score||(candidate.score===best.score&&candidate.potential>best.potential))best=candidate;
+  }
+  return best
+}
+function consumePair(pair,capacities){capacities[pair.keyA]--;capacities[pair.keyB]--;return capacities}
+function releasePair(pair,capacities){capacities[pair.keyA]++;capacities[pair.keyB]++;return capacities}
+function pairAdjacencyScore(pair,hasProfile){return hasProfile?pair.score:pair.potential}
+function pairConstraintScore(pair){return placementTypes.length*2-placementOptions(pair.a).length-placementOptions(pair.b).length}
+function comparePairPriority(a,b,hasProfile){
+  return Number(b.uniqueQuarter)-Number(a.uniqueQuarter)||
+    pairConstraintScore(b)-pairConstraintScore(a)||
+    Number(b.warehousePair)-Number(a.warehousePair)||
+    pairAdjacencyScore(b,hasProfile)-pairAdjacencyScore(a,hasProfile)||
+    b.sharedRoles.length-a.sharedRoles.length||
+    b.commonTargets.length-a.commonTargets.length||
+    b.similarity-a.similarity;
+}
+function planMetrics(pairs,hasProfile){
+  return [
+    pairs.length,
+    pairs.filter(pair=>pair.warehousePair).length,
+    pairs.reduce((sum,pair)=>sum+pairAdjacencyScore(pair,hasProfile),0),
+    pairs.reduce((sum,pair)=>sum+pair.sharedRoles.length,0),
+    pairs.reduce((sum,pair)=>sum+pair.commonTargets.length,0)
+  ]
+}
+function comparePlanMetrics(a,b){
+  for(let i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]-b[i];
+  return 0
+}
+function optimizePairing(buildings,candidates,initialCapacities,counts,age,hasProfile){
+  const remaining={...initialCapacities},used=new Set(),pairs=[];
+  candidates.sort((a,b)=>comparePairPriority(a,b,hasProfile));
+  for(const candidate of candidates){
+    if(used.has(candidate.a.name)||used.has(candidate.b.name))continue;
+    const placed=pairPlacementOptions(candidate.a,candidate.b,remaining,counts,age);
+    if(!placed)continue;
+    pairs.push(placed);used.add(placed.a.name);used.add(placed.b.name);consumePair(placed,remaining);
+  }
+  let augmented=true;
+  while(augmented){
+    augmented=false;
+    const unmatched=buildings.filter(b=>b.category==="Standard"&&!used.has(b.name));
+    for(let i=0;i<pairs.length&&!augmented;i++){
+      const current=pairs[i];
+      if(current.uniqueQuarter)continue;
+      for(let u=0;u<unmatched.length&&!augmented;u++)for(let v=u+1;v<unmatched.length&&!augmented;v++){
+        for(const [first,second] of [[unmatched[u],unmatched[v]],[unmatched[v],unmatched[u]]]){
+          const trial={...remaining};releasePair(current,trial);
+          const left=pairPlacementOptions(current.a,first,trial,counts,age);
+          if(!left)continue;
+          consumePair(left,trial);
+          const right=pairPlacementOptions(current.b,second,trial,counts,age);
+          if(!right)continue;
+          consumePair(right,trial);
+          pairs.splice(i,1,left,right);used.add(first.name);used.add(second.name);
+          Object.keys(remaining).forEach(key=>remaining[key]=trial[key]);
+          augmented=true;break
+        }
+      }
+    }
+  }
+  let improved=true,passes=0;
+  while(improved&&passes++<5){
+    improved=false;
+    outer: for(let i=0;i<pairs.length;i++)for(let j=i+1;j<pairs.length;j++){
+      const oldA=pairs[i],oldB=pairs[j];
+      if(oldA.uniqueQuarter||oldB.uniqueQuarter)continue;
+      const baseline=planMetrics([oldA,oldB],hasProfile);
+      for(const [leftA,leftB,rightA,rightB] of [[oldA.a,oldB.a,oldA.b,oldB.b],[oldA.a,oldB.b,oldA.b,oldB.a]]){
+        const trial={...remaining};releasePair(oldA,trial);releasePair(oldB,trial);
+        const left=pairPlacementOptions(leftA,leftB,trial,counts,age);
+        if(!left)continue;
+        consumePair(left,trial);
+        const right=pairPlacementOptions(rightA,rightB,trial,counts,age);
+        if(!right)continue;
+        consumePair(right,trial);
+        if(comparePlanMetrics(planMetrics([left,right],hasProfile),baseline)>0){
+          pairs[i]=left;pairs[j]=right;
+          Object.keys(remaining).forEach(key=>remaining[key]=trial[key]);
+          improved=true;break outer
+        }
+      }
+    }
+  }
+  return {pairs,unpaired:buildings.filter(b=>!used.has(b.name)),remaining}
+}
+function roleChips(building){
+  return buildingRoleSet(building).map(role=>'<span class="role-chip" style="--role-color:'+roleColors[role]+'">'+escapeHtml(roleLabel(role))+"</span>").join("")
+}
+function displayAdjacency(building){
+  return String(building.adjacency||"").split(";").filter(clause=>/\bper\b/i.test(clause)).join("; ")
+}
+// Terrain labels are derived from placement and effects, never adjacency requirements.
+const terrainTagRules=[
+  [/\brough terrain\b/i,"ROUGH"],
+  [/\bflat terrain\b|\bflat tiles?\b/i,"FLAT"],
+  [/\bvegetation\b/i,"VEGETATED"],
+  [/\bcoasts?\b|\bcoastal(?: tiles?)?\b/i,"COASTAL"],
+  [/\bnavigable rivers?\b/i,"MARINE"],
+  [/\bdesert\b/i,"DESERT"]
+];
+const districtTagOverrides={
+  Garden:["LAND"],Market:["LAND"],Altar:["LAND"],Bath:["RIVER"],Lighthouse:["COASTAL"],
+  "Fishing Quay":["MARINE"],Harbor:["MARINE"],Bazaar:["LAND"],Inn:["LAND"],Hospital:["LAND"],Bank:["LAND"],
+  Shipyard:["COASTAL","NAVIGABLE RIVER"],Wharf:["COASTAL","NAVIGABLE RIVER"],Guildhall:["LAND"],
+  "Stock Exchange":["LAND"],Tenement:["LAND"],Cannery:["LAND"],"City Park":["LAND","VEGETATED"],"Department Store":["LAND","VEGETATED"],
+  Museum:["LAND"],"Opera House":["LAND"],Port:["COASTAL"],Aerodrome:["FLAT"],"Launch Pad":["FLAT"]
+};
+let activeAdjacencyFilter=null;
+function districtLocationTags(buildings){
+  const tags=new Set();
+  let hasRestriction=false;
+  buildings.forEach(building=>{
+    const placement=normalizeText(englishText(building.placement||""));
+    if(!placement||/\bn\/a\b/.test(placement))return;
+    hasRestriction=true;
+    const hasCoast=/\bcoast(?:al)?\b/.test(placement);
+    const hasNavigableRiver=/\bnavigable river\b/.test(placement);
+    const hasRiver=/\briver\b/.test(placement);
+    const hasLake=/\blake\b/.test(placement);
+    if(hasCoast)tags.add("COASTAL");
+    if(hasNavigableRiver||hasLake)tags.add("MARINE");
+    if(hasRiver&&!hasNavigableRiver)tags.add("RIVER");
+    if(!hasCoast&&!hasNavigableRiver&&!hasRiver&&!hasLake)tags.add("LAND");
+  });
+  if(!hasRestriction)tags.add("LAND");
+  return [...tags]
+}
+function terrainEffectDetails(building){
+  const effectStats=["Culture","Science","Gold","Food","Happiness","Production","Influence","Resource Capacity"];
+  return String(building.effects||"").split(/[.;]/).flatMap(clause=>{
+    const terrainTags=terrainTagRules.filter(([pattern])=>pattern.test(clause)).map(([,tag])=>tag);
+    if(!terrainTags.length)return [];
+    const yields=[...clause.matchAll(/\+(\d+(?:\.\d+)?%?)\s+(Culture|Science|Gold|Food|Happiness|Production|Influence|Resource Capacity)\b/gi)];
+    const effects=new Map();
+    yields.forEach(match=>{
+      const stat=effectStats.find(value=>value.toLowerCase()===match[2].toLowerCase());
+      effects.set(stat,{amount:match[1],stat});
+      const continuation=clause.slice(match.index+match[0].length).match(/^\s*(?:and|y)\s+(Culture|Science|Gold|Food|Happiness|Production|Influence|Resource Capacity)\b/i);
+      if(continuation){
+        const nextStat=effectStats.find(value=>value.toLowerCase()===continuation[1].toLowerCase());
+        effects.set(nextStat,{amount:match[1],stat:nextStat});
+      }
+    });
+    return [...effects.values()].map(effect=>({...effect,terrainTags}))
+  })
+}
+function districtTags(buildings){
+  const overrides=buildings.flatMap(building=>districtTagOverrides[building.name]||[]);
+  const hasOverrides=overrides.length>0;
+  const tags=new Set(hasOverrides?overrides:districtLocationTags(buildings));
+  if(!hasOverrides)buildings.forEach(building=>{
+    const text=String(building.effects||"")+" "+String(building.placement||"");
+    terrainTagRules.forEach(([pattern,tag])=>{if(pattern.test(text))tags.add(tag)});
+    terrainEffectDetails(building).forEach(effect=>effect.terrainTags.forEach(tag=>tags.add(tag)));
+  });
+  if(buildings.some(building=>building.uniqueTo==="Roman"))tags.add("ROUGH");
+  const hasLandPlacement=tags.has("LAND")||buildings.some(building=>
+    placementOptions(building).some(option=>["land","flat","rough"].includes(option))
+  );
+  if(hasLandPlacement)tags.delete("MARINE");
+  tags.delete("LAND");
+  const order=["MARINE","COASTAL","NAVIGABLE RIVER","RIVER","ROUGH","FLAT","VEGETATED","DESERT"];
+  return [...tags].sort((a,b)=>order.indexOf(a)-order.indexOf(b))
+}
+function terrainEffectHtml(building){
+  const assets={Culture:"culture",Science:"science",Gold:"gold",Food:"food",Happiness:"happiness",Production:"production",Influence:"influence","Resource Capacity":"resource"};
+  const effects=terrainEffectDetails(building);
+  if(!effects.length)return "";
+  return '<div class="district-effects"><span class="district-effects-label">Effects</span>'+effects.map(effect=>
+    '<span class="district-effect"><b>+'+escapeHtml(effect.amount)+'</b><img src="assets/'+assets[effect.stat]+'.png" alt="'+escapeHtml(effect.stat)+'"><span># '+escapeHtml(effect.terrainTags.join(" / "))+"</span></span>"
+  ).join("")+"</div>"
+}
+function buildingBackground(building){
+  const roles=buildingRoleSet(building);
+  if(!roles.length)return "#26313a";
+  const stops=roles.map((role,index)=>{
+    const start=Math.round(index*100/roles.length),end=Math.round((index+1)*100/roles.length);
+    const tint="color-mix(in srgb,"+roleColors[role]+" 28%,#171d24)";
+    return tint+" "+start+"% "+end+"%"
+  });
+  return "linear-gradient(120deg,"+stops.join(",")+")"
+}
+function districtBuilding(building){
+  const adjacency=displayAdjacency(building);
+  const icons=adjacencyIconEntries(adjacency);
+  return '<div class="district-building" style="background:'+buildingBackground(building)+'"><div class="district-roles">'+roleChips(building)+'</div>'+iconHtml(building,"district-icon")+'<div class="district-name"><strong>'+escapeHtml(displayBuildingName(building.name))+'</strong></div>'+(icons.length?'<div class="district-adjacency"><span>Adjacency</span><div class="district-adjacency-icons">'+adjacencyIcons(icons)+"</div></div>":"")+terrainEffectHtml(building)+"</div>"
+}
+function adjacencyIconEntries(text){
+  const icons=[
+    [/\bNavigable Rivers?\b/gi,"navigable_river","Navigable River"],
+    [/\bNatural Wonders?\b/gi,"natural_wonder","Natural Wonder"],
+    [/\bBreathtaking tiles?\b/gi,"natural_wonder","Breathtaking tile"],
+    [/\bFlat tiles?\b/gi,"farm","Flat tile"],
+    [/\bRough Terrain\b/gi,"mine","Rough Terrain"],
+    [/\bMountains?\b/gi,"mount_everest","Mountain"],
+    [/\bResources?\b/gi,"resource","Resource"],
+    [/\bCoasts?\b|\bCoastal(?: tiles?)?\b/gi,"coastal","Coast"],
+    [/\bRivers?\b/gi,"navigable_river","River"],
+    [/\bDesert\b/gi,"dates","Desert"],
+    [/\bFish\b/gi,"fish","Fish"],
+    [/\bQuinine\b/gi,"quinine","Quinine"],
+    [/\b(?:any standard )?terrain features?\b/gi,"redwood_forest","Terrain Feature"],
+    [/\bVegetation\b/gi,"redwood_forest","Vegetation"],
+    [/\bImprovements?\b/gi,"warehouse","Improvement"],
+    [/\bFortifications?\b/gi,"defensive_fortifications","Fortification"],
+    [/\bDistricts?\b/gi,"quarter","District"],
+    [/\bHawilt\b/gi,"hawilt","Hawilt"],
+    [/\bCamps?\b/gi,"camp","Camp"],
+    [/\bFarms?\b/gi,"farm","Farm"],
+    [/\bPastures?\b/gi,"pasture","Pasture"],
+    [/\bPlantations?\b/gi,"plantation","Plantation"],
+    [/\bFishing Boats?\b/gi,"fishing_boat","Fishing Boat"],
+    [/\bWoodcutters?\b/gi,"woodcutter","Woodcutter"],
+    [/\bMines?\b/gi,"mine","Mine"],
+    [/\bQuarr(?:y|ies)\b/gi,"quarry","Quarry"],
+    [/\bClay Pits?\b/gi,"clay_pit","Clay Pit"],
+    [/\bUnique Quarters?\b/gi,"quarter","Unique Quarter"],
+    [/\bQuarters?\b/gi,"quarter","Quarter"],
+    [/\bScience Buildings?\b/gi,"science","Science Building"],
+    [/\bCulture Buildings?\b/gi,"culture","Culture Building"],
+    [/\bGold Buildings?\b/gi,"gold","Gold Building"],
+    [/\bFood Buildings?\b/gi,"food","Food Building"],
+    [/\bHappiness Buildings?\b/gi,"happiness","Happiness Building"],
+    [/\bProduction Buildings?\b/gi,"production","Production Building"],
+    [/\bMilitary Buildings?\b/gi,"barracks","Military Building"]
+  ];
+  const combined=new RegExp(icons.map(([pattern])=>pattern.source).join("|"),"gi");
+  const seen=new Set();
+  const entries=[];
+  let match;
+  while((match=combined.exec(text))){
+    const [,asset,label]=icons.find(([pattern])=>new RegExp("^(?:"+pattern.source+")$","i").test(match[0]));
+    if(seen.has(label))continue;
+    seen.add(label);
+    entries.push({asset,label});
+  }
+  return entries
+}
+function adjacencyIcons(entries){
+  return entries.map(({asset,label})=>'<img class="adjacency-icon" src="assets/'+asset+'.png" alt="'+escapeHtml(label)+'" title="'+escapeHtml(label)+'">').join("")
+}
+function renderDistrictCard(buildings){
+  const isUnique=buildings.some(building=>building.category==="Unique");
+  const isWarehouseQuarter=buildings.some(isWarehouse);
+  const classes=["district-card",isUnique?"unique-quarter":"standard-quarter",isWarehouseQuarter?"warehouse-quarter":"",buildings.length===1?"individual unpaired":""].filter(Boolean).join(" ");
+  const tags=districtTags(buildings);
+  const badges=[isUnique?'<span class="district-kind">Unique Quarter</span>':"",isWarehouseQuarter?'<span class="district-kind warehouse">Warehouse</span>':""].filter(Boolean).join("");
+  const head=badges||tags.length?'<div class="district-card-head">'+(badges?'<div class="district-kind-list">'+badges+"</div>":"")+(tags.length?'<div class="district-tags">'+tags.map(tag=>'<span>'+escapeHtml(tag)+"</span>").join("")+"</div>":"")+"</div>":"";
+  return '<article class="'+classes+'">'+
+    head+'<div class="district-buildings">'+buildings.map(districtBuilding).join("")+"</div></article>"
+}
+function renderPairList(pairs,unpaired,standalone){
+  const groups=[...pairs.map(pair=>[pair.a,pair.b]),...unpaired.map(building=>[building]),...standalone.map(building=>[building])];
+  const ordered=groups.map((buildings,index)=>({
+    buildings,
+    index,
+    priority:buildings.some(building=>building.category==="Unique")?0:buildings.some(isWarehouse)?2:1
+  })).sort((a,b)=>a.priority-b.priority||a.index-b.index);
+  document.getElementById("pairList").innerHTML=ordered.map(({buildings})=>renderDistrictCard(buildings)).join("")||'<div class="pair-list-empty">No buildings available for this selection.</div>';
+  renderAdjacencySummary(ordered.map(({buildings})=>buildings))
+}
+function renderAdjacencySummary(districtGroups){
+  const counts=new Map();
+  districtGroups.forEach(buildings=>{
+    const targets=new Set(buildings.flatMap(building=>adjacencyIconEntries(displayAdjacency(building)).map(({label})=>label)));
+    targets.forEach(label=>counts.set(label,(counts.get(label)||0)+1));
+  });
+  const icons=new Map();
+  districtGroups.flatMap(buildings=>buildings.flatMap(building=>adjacencyIconEntries(displayAdjacency(building)))).forEach(({asset,label})=>icons.set(label,asset));
+  document.getElementById("districtTotal").textContent=String(districtGroups.length);
+  document.getElementById("adjacencySummary").innerHTML=[...counts.entries()].sort(([a,countA],[b,countB])=>countB-countA||a.localeCompare(b)).map(([label,count])=>
+    '<button type="button" class="adjacency-demand-item" data-adjacency="'+escapeHtml(label)+'" aria-pressed="false" title="Filter districts requiring '+escapeHtml(label)+'">'+
+    '<span class="adjacency-demand-icon"><img src="assets/'+icons.get(label)+'.png" alt=""></span>'+
+    '<span class="adjacency-demand-copy"><strong>'+escapeHtml(label)+'</strong><small>'+count+' '+(count===1?"district":"districts")+'</small></span>'+
+    '<span class="adjacency-demand-count" aria-hidden="true">'+count+"</span></button>"
+  ).join("");
+  applyAdjacencyFilter()
+}
+function applyAdjacencyFilter(){
+  const cards=[...document.querySelectorAll("#pairList .district-card")];
+  cards.forEach(card=>{
+    const matches=!activeAdjacencyFilter||[...card.querySelectorAll(".district-adjacency-icons .adjacency-icon")].some(icon=>icon.alt===activeAdjacencyFilter);
+    card.hidden=!matches
+  });
+  document.querySelectorAll(".adjacency-demand-item").forEach(button=>{
+    const active=button.dataset.adjacency===activeAdjacencyFilter;
+    button.classList.toggle("active",active);
+    button.setAttribute("aria-pressed",String(active))
+  });
+  const showAll=document.getElementById("showAllDistricts");
+  showAll.hidden=!activeAdjacencyFilter;
+  const visibleCount=cards.filter(card=>!card.hidden).length;
+  document.getElementById("adjacencyFilterStatus").textContent=activeAdjacencyFilter?
+    visibleCount+" "+(visibleCount===1?"district":"districts")+" shown for "+activeAdjacencyFilter+" adjacency.":""
+}
+function initAdjacencyControls(){
+  document.getElementById("adjacencySummary").addEventListener("click",event=>{
+    const button=event.target.closest(".adjacency-demand-item");
+    if(!button)return;
+    activeAdjacencyFilter=activeAdjacencyFilter===button.dataset.adjacency?null:button.dataset.adjacency;
+    applyAdjacencyFilter()
+  });
+  document.getElementById("showAllDistricts").addEventListener("click",()=>{
+    activeAdjacencyFilter=null;
+    applyAdjacencyFilter()
+  })
+}
+function updateHudContext(){
+  const era=document.getElementById("eraSelect").value;
+  const main=document.getElementById("mainCiv").value;
+  const syn=document.getElementById("synCiv");
+  const synVisible=document.getElementById("synLabel").style.display!=="none"&&syn.value;
+  const context=[era,main,synVisible?"Syncretism "+syn.value:""].filter(Boolean).join(" · ");
+  document.getElementById("hudContextText").textContent=context;
+  document.getElementById("hudContext").setAttribute("aria-label","Active selection: "+context)
+}
+function renderPlanner(){
+  activeAdjacencyFilter=null;
+  updateHudContext();
+  const counts=Object.fromEntries(adjacencyTypes.map(([key])=>[key,0]));
+  const age=document.getElementById("eraSelect").value,eligible=availableBuildings();
+  const byName=new Map(eligible.map(building=>[building.name,building]));
+  const fixedPairs=forcedDistrictPairs.flatMap(([a,b])=>byName.has(a)&&byName.has(b)?[{a:byName.get(a),b:byName.get(b)}]:[]);
+  const fixedPairNames=new Set(fixedPairs.flatMap(pair=>[pair.a.name,pair.b.name]));
+  const pairable=eligible.filter(b=>placementOptions(b).length>0&&!forcedStandaloneBuildings.has(b.name)&&!fixedPairNames.has(b.name)),standalone=eligible.filter(b=>placementOptions(b).length===0||forcedStandaloneBuildings.has(b.name));
+  const planningCapacities=Object.fromEntries(placementTypes.map(([key])=>[key,pairable.length*2]));
+  const candidates=[];
+  for(let i=0;i<pairable.length;i++)for(let j=i+1;j<pairable.length;j++){
+    const pair=pairPlacementOptions(pairable[i],pairable[j],planningCapacities,counts,age);
+    if(pair)candidates.push(pair);
+  }
+  const plan=optimizePairing(pairable,candidates,planningCapacities,counts,age,false);
+  renderPairList([...fixedPairs,...plan.pairs],plan.unpaired,standalone);
+}
+initAdjacencyControls();
+initSelectors();
+</script>
+</body></html>
