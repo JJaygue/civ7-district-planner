@@ -24,6 +24,8 @@
   --gold-bright: #e6cb86;
   --gold-deep: #7a6130;
   --bronze: #a77a43;
+  --passive: #8fd0ee;
+  --passive-border: #70b7dc52;
   --science: #3ddcce;
   --culture: #9b7bd1;
   --diplomacy: #4d79b8;
@@ -319,7 +321,7 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
   z-index: 0;
   display: flex;
   min-width: 0;
-  min-height: 300px;
+  min-height: 312px;
   flex-direction: column;
   align-items: center;
   padding: 13px 10px 11px;
@@ -355,20 +357,127 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
   background: radial-gradient(circle at 38% 30%, #525047, #1d242a 72%);
   box-shadow: 0 5px 12px #0007, inset 0 1px #ffffff25, 0 0 0 4px #0b0e1370;
 }
-.district-name { display: flex; min-height: 38px; align-items: center; justify-content: center; }
+.district-name { display: flex; min-height: 36px; align-items: center; justify-content: center; }
 .district-building strong { color: #f3eddf; font-size: .8rem; font-weight: 800; line-height: 1.3; letter-spacing: .075em; overflow-wrap: anywhere; }
+
+/* Compact base yields line */
+.district-base-yields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 6px 0 4px;
+}
+.base-yield-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px 2px 6px;
+  border: 1px solid color-mix(in srgb, var(--yield-color) 52%, #242e38);
+  border-radius: 3px;
+  background: #0c1118d9;
+  box-shadow: inset 0 1px #ffffff0c, 0 2px 5px #0005;
+  color: var(--text);
+  font-size: .75rem;
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: .02em;
+}
+.base-yield-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px #0009);
+}
+
+/* Placement adjacency block (gold) */
 .district-adjacency { width: 100%; min-height: 70px; margin-top: auto; padding-top: 8px; color: var(--muted); font-size: .65rem; line-height: 1.35; overflow-wrap: anywhere; }
 .district-adjacency > span { display: block; margin-bottom: 5px; color: var(--gold-bright); font-size: .58rem; font-weight: 850; letter-spacing: .15em; }
 .district-adjacency-icons { display: flex; min-height: 52px; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px; }
 .adjacency-icon { display: inline-block; width: 48px; height: 48px; flex: 0 0 auto; padding: 4px; border: 1px solid #c9a65b35; border-radius: 4px; object-fit: contain; background: #0d1218d9; box-shadow: 0 2px 5px #0007, inset 0 1px #ffffff0a; filter: drop-shadow(0 2px 3px #0008); transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
 .adjacency-icon:hover { transform: translateY(-2px) scale(1.04); border-color: #c9a65b9c; box-shadow: 0 4px 9px #0008, 0 0 9px #c9a65b30; }
+
+/* Passive city-wide tile bonuses (cool steel-cyan accent, distinct from placement adjacency) */
+.district-passive {
+  width: 100%;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--passive-border);
+}
+.district-name + .district-passive,
+.district-base-yields + .district-passive {
+  margin-top: auto;
+  padding-top: 10px;
+}
+.district-passive-label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--passive);
+  font-size: .55rem;
+  font-weight: 850;
+  letter-spacing: .15em;
+}
+.passive-bonus-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.passive-bonus-pill {
+  display: inline-flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border: 1px solid var(--passive-border);
+  border-radius: 3px;
+  background: #0b121ac9;
+  box-shadow: inset 0 1px #ffffff0a;
+}
+.passive-yield {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--text);
+  font-size: .72rem;
+  font-weight: 850;
+}
+.passive-yield img { width: 22px; height: 22px; object-fit: contain; }
+.passive-on {
+  color: var(--passive);
+  font-size: .54rem;
+  font-weight: 850;
+  letter-spacing: .1em;
+  opacity: .9;
+}
+.passive-targets {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.passive-target-icon {
+  display: inline-block;
+  width: 26px;
+  height: 26px;
+  padding: 2px;
+  border: 1px solid #70b7dc38;
+  border-radius: 3px;
+  background: #101924;
+  object-fit: contain;
+}
+
 .district-effects { width: 100%; min-height: 44px; margin-top: 7px; padding-top: 7px; border-top: 1px solid #c9a65b38; }
 .district-effects-label { display: block; color: var(--gold-bright); font-size: .58rem; font-weight: 850; letter-spacing: .15em; }
 .district-effect { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 5px; color: var(--text); font-size: .69rem; }
 .district-effect b { color: var(--gold-bright); }
 .district-effect img { width: 28px; height: 28px; object-fit: contain; }
 .district-effect span { color: var(--muted); font-size: .6rem; font-weight: 800; }
-.district-card.unpaired .district-building { min-height: 280px; }
+.district-card.unpaired .district-building { min-height: 292px; }
 .district-card.unpaired .district-adjacency { min-height: 70px; }
 .pair-list-empty { grid-column: 1 / -1; padding: 22px; border: 1px dashed #7a613080; color: var(--muted); text-align: center; }
 
@@ -447,11 +556,23 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
   }
   .district-name { min-height: 0; margin-bottom: 2px; }
   .district-building strong { font-size: .66rem; line-height: 1.2; letter-spacing: .04em; }
+  .district-base-yields { gap: 3px; margin: 4px 0 3px; }
+  .base-yield-pill { gap: 3px; padding: 2px 5px 2px 4px; font-size: .62rem; }
+  .base-yield-icon { width: 16px; height: 16px; }
   .district-adjacency,
   .district-card.unpaired .district-adjacency { min-height: 0; padding-top: 6px; }
   .district-adjacency > span { margin-bottom: 4px; font-size: .49rem; letter-spacing: .1em; }
   .district-adjacency-icons { min-height: 0; gap: 4px; }
   .adjacency-icon { width: 33px; height: 33px; padding: 2px; border-radius: 3px; }
+  .district-passive { margin-top: 6px; padding-top: 6px; }
+  .district-name + .district-passive,
+  .district-base-yields + .district-passive { margin-top: auto; padding-top: 6px; }
+  .district-passive-label { margin-bottom: 4px; font-size: .47rem; letter-spacing: .1em; }
+  .passive-bonus-pill { gap: 4px; padding: 3px 5px; }
+  .passive-yield { font-size: .6rem; gap: 2px; }
+  .passive-yield img { width: 17px; height: 17px; }
+  .passive-on { font-size: .46rem; }
+  .passive-target-icon { width: 21px; height: 21px; padding: 1px; }
   .district-effects { min-height: 0; margin-top: 6px; padding-top: 5px; }
   .district-effects-label { font-size: .49rem; letter-spacing: .1em; }
   .district-effect { flex-wrap: wrap; gap: 4px; margin-top: 4px; font-size: .58rem; }
@@ -465,7 +586,9 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
   .district-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .district-building .building-icon.district-icon { width: 56px; height: 56px; }
   .district-building strong { font-size: .68rem; }
+  .base-yield-pill { font-size: .64rem; }
   .adjacency-icon { width: 34px; height: 34px; }
+  .passive-target-icon { width: 22px; height: 22px; }
 }
 
 @media (max-width: 370px) {
@@ -475,7 +598,11 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
   .district-card { padding: 8px 6px 7px; }
   .district-building .building-icon.district-icon { width: 48px; height: 48px; }
   .district-building strong { font-size: .62rem; }
+  .base-yield-pill { padding: 2px 4px; font-size: .56rem; }
+  .base-yield-icon { width: 14px; height: 14px; }
   .adjacency-icon { width: 30px; height: 30px; }
+  .passive-yield img { width: 15px; height: 15px; }
+  .passive-target-icon { width: 19px; height: 19px; }
   .adjacency-demand-item { grid-template-columns: 30px minmax(0, 1fr) 24px; gap: 5px; padding: 4px 5px; }
   .adjacency-demand-icon { width: 30px; height: 30px; }
   .adjacency-demand-icon img { width: 26px; height: 26px; }
@@ -544,6 +671,15 @@ const CIVILIZATIONS={"Antiquity":["Achaemenid Persian","Aksumite","Assyrian","Ba
 const BUILDINGS=[{"name":"Academy","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+4 Science. 3 Great Work slots.","adjacency":"+1 Science per Wonder & Resource.","types":["Science"],"placement":"N/A"},{"name":"Altar","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+3 Happiness. Beneficios adicionales de Pantheons.","adjacency":"+1 Culture per Hawilt; +1 Science per Vegetation; +1 Happiness per Wonder, Unique Quarter o cualquier rasgo de terreno estándar.","types":["Happiness"],"placement":"N/A. Se puede colocar en Towns."},{"name":"Amphitheater","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+4 Culture. +10% Production hacia Wonders.","adjacency":"+1 Culture per Mountain, Wonder o Natural Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Ancient Bridge","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+4 Gold. Permite cruzar a Land Units sin embarcar.","adjacency":"N/A","types":["Bridge"],"placement":"Navigable River. Se puede comprar en Towns."},{"name":"Ancient Walls","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+100 HP al District. Actúa como Fortified District (debe conquistarse para capturar el Settlement).","adjacency":"N/A","types":["Fortification"],"placement":"City Center o adyacente a otro Fortified District."},{"name":"Arena","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+4 Happiness.","adjacency":"+1 Happiness en Quarters; +1 Happiness per Mountain, Natural Wonder o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Barracks","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+3 Production. Punto de aparición de Land Units entrenadas. +10% Production hacia Land Units.","adjacency":"+1 Production per Resource o Wonder.","types":["Production","Military"],"placement":"N/A"},{"name":"Bath","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+4 Food. +10% Growth Rate.","adjacency":"+1 Food per Coast, Navigable River o Wonder.","types":["Food"],"placement":"River"},{"name":"Blacksmith","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+4 Production.","adjacency":"+1 Production en Quarters; +1 Production per Resource o Wonder.","types":["Production"],"placement":"N/A"},{"name":"Brickyard","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+1 Production.","adjacency":"+1 Production en Clay Pits, Mines y Quarries.","types":["Production Warehouse"],"placement":"N/A"},{"name":"City Hall","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+3 Food per Age; +3 Happiness per Age; +3 Production per Age (solo en City).","adjacency":"N/A","types":["Central"],"placement":"N/A"},{"name":"Fishing Quay","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+1 Food.","adjacency":"+1 Food en Fishing Boats.","types":["Food Warehouse"],"placement":"Coast, Lake, Navigable River."},{"name":"Garden","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+3 Food; +2 Happiness.","adjacency":"+1 Food per Coast, Navigable River o Wonder.","types":["Food","Happiness"],"placement":"N/A"},{"name":"Granary","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+1 Food.","adjacency":"+1 Food en Farms, Pastures y Plantations.","types":["Food Warehouse"],"placement":"N/A"},{"name":"Harbor","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+1 Production.","adjacency":"+1 Production en Fishing Boats.","types":["Production Warehouse"],"placement":"Coast, Lake, Navigable River."},{"name":"Library","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+3 Science. 2 Great Work slots.","adjacency":"+1 Science per Resource o Wonder.","types":["Science"],"placement":"N/A"},{"name":"Lighthouse","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+4 Gold. 2 Resource slots.","adjacency":"+1 Gold per Coast, Navigable River o Wonder.","types":["Gold"],"placement":"Coast"},{"name":"Market","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+3 Gold. 1 Resource slot.","adjacency":"+1 Gold per Coast, Navigable River o Wonder.","types":["Gold"],"placement":"N/A"},{"name":"Monument","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+3 Culture; +2 Influence.","adjacency":"+1 Culture per Mountain, Natural Wonder o Wonder.","types":["Culture","Diplomacy"],"placement":"N/A"},{"name":"Palace","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+5 Food per Age; +5 Production per Age; +5 Happiness per Age.","adjacency":"+1 Science y Culture per Quarter.","types":["Central"],"placement":"N/A"},{"name":"Saw Pit","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+1 Production.","adjacency":"+1 Production en Camps y Woodcutters.","types":["Production Warehouse"],"placement":"N/A"},{"name":"Villa","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+3 Influence; +3 Happiness.","adjacency":"+1 Happiness per Mountain, Natural Wonder o Wonder.","types":["Happiness","Diplomacy"],"placement":"N/A"},{"name":"Citadel","age":"Antiquity","category":"Unique","uniqueTo":"Assyrian","effects":"+3 Production. Actúa como Fortified District (debe conquistarse para capturar el Settlement).","adjacency":"+2 Happiness si se construye en Flat tile; +1 Production per Wonder.","types":["Production","Fortification"],"placement":"N/A"},{"name":"Royal Library","age":"Antiquity","category":"Unique","uniqueTo":"Assyrian","effects":"+3 Science. 2 Great Work slots.","adjacency":"+1 Happiness per River; +1 Science per Wonder.","types":["Science"],"placement":"N/A"},{"name":"Cothon","age":"Antiquity","category":"Unique","uniqueTo":"Carthaginian","effects":"+2 Production.","adjacency":"+1 Production per Coastal o Navigable River Tile; +1 Production per Wonder.","types":["Production","Water"],"placement":"Coast"},{"name":"Dockyard","age":"Antiquity","category":"Unique","uniqueTo":"Carthaginian","effects":"+2 Gold.","adjacency":"+1 Food per District, Resource o Wonder.","types":["Gold","Water"],"placement":"Coast"},{"name":"Mastaba","age":"Antiquity","category":"Unique","uniqueTo":"Egyptian","effects":"+3 Culture.","adjacency":"+1 Gold per Desert o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Mortuary Temple","age":"Antiquity","category":"Unique","uniqueTo":"Egyptian","effects":"+3 Gold.","adjacency":"+1 Happiness per Navigable River o Wonder.","types":["Gold"],"placement":"N/A"},{"name":"Goben","age":"Antiquity","category":"Unique","uniqueTo":"Gallic","effects":"+2 Happiness. +15% Production y Gold al entrenar/producir Military Units si está en Rough Terrain. Convierte el District en Fortified District.","adjacency":"+2 Production desde casillas de otra Civilization; +1 Production desde Wonders.","types":["Happiness"],"placement":"N/A"},{"name":"Parthenon (Coligny Quinquennium)","age":"Antiquity","category":"Unique","uniqueTo":"Gallic","effects":"+2 Happiness. Convierte el District en Fortified District.","adjacency":"+1 Culture per Breathtaking tile o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Odeon","age":"Antiquity","category":"Unique","uniqueTo":"Greek","effects":"+3 Happiness.","adjacency":"+1 Culture per Quarters o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Parthenon (Agoge)","age":"Antiquity","category":"Unique","uniqueTo":"Greek","effects":"+3 Culture. +2 Influence si se coloca en Rough Terrain.","adjacency":"+1 Culture per Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Dharamshala","age":"Antiquity","category":"Unique","uniqueTo":"Mauryan","effects":"+3 Happiness.","adjacency":"+1 Science per Quarters o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Vihara","age":"Antiquity","category":"Unique","uniqueTo":"Mauryan","effects":"+3 Happiness.","adjacency":"+1 Culture per Mountain o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Jalaw","age":"Antiquity","category":"Unique","uniqueTo":"Maya","effects":"+3 Happiness.","adjacency":"+1 Culture per Quarters o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"K'uh Nah","age":"Antiquity","category":"Unique","uniqueTo":"Maya","effects":"+3 Science. +2 Science adicionales si se coloca en Vegetation.","adjacency":"+1 Science per Wonder.","types":["Science"],"placement":"N/A"},{"name":"Basilica","age":"Antiquity","category":"Unique","uniqueTo":"Roman","effects":"+3 Influence.","adjacency":"+1 Gold per Culture Building o Wonder.","types":["Diplomacy"],"placement":"N/A"},{"name":"Temple of Jupiter","age":"Antiquity","category":"Unique","uniqueTo":"Roman","effects":"+3 Happiness.","adjacency":"+1 Culture per Happiness Building o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Lecture Hall","age":"Antiquity","category":"Unique","uniqueTo":"Silla","effects":"+3 Culture. +1 Resource Capacity si se construye en Rough Terrain.","adjacency":"+1 Culture per Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Pagoda","age":"Antiquity","category":"Unique","uniqueTo":"Silla","effects":"+3 Happiness.","adjacency":"+1 Influence per Mountain tile, Natural Wonder o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Langi","age":"Antiquity","category":"Unique","uniqueTo":"Tongan","effects":"+3 Culture.","adjacency":"+1 Food per Resource o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Vaikaukau","age":"Antiquity","category":"Unique","uniqueTo":"Tongan","effects":"+3 Happiness.","adjacency":"+1 Culture per Coastal tile o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Armorer","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+8 Production. Punto de aparición de Military Units entrenadas. +10% Production hacia Land Units.","adjacency":"+1 Production per Resource (+2 Production para Iron y Horses) o Wonder.","types":["Production","Military"],"placement":"N/A"},{"name":"Bank","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+8 Gold.","adjacency":"+1 Gold en Quarters; +1 Gold per Coast, Navigable River o Wonder.","types":["Gold"],"placement":"N/A"},{"name":"Bazaar","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+6 Gold. 1 Resource slot.","adjacency":"+1 Gold per Coast, Navigable River o Wonder.","types":["Gold"],"placement":"N/A"},{"name":"Dungeon","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+6 Production; +4 Influence.","adjacency":"+1 Production per Resource y Wonder.","types":["Production","Diplomacy"],"placement":"N/A"},{"name":"Gristmill","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+4 Food.","adjacency":"+1 Food en Farms, Pastures y Plantations.","types":["Food Warehouse"],"placement":"River"},{"name":"Guildhall","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+6 Influence; +6 Gold.","adjacency":"+1 Gold per Coast, Navigable River o Wonder.","types":["Gold","Diplomacy"],"placement":"N/A"},{"name":"Hospital","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+8 Food. +15% Growth Rate.","adjacency":"+1 Food per Coast, Navigable River o Wonder.","types":["Food"],"placement":"N/A"},{"name":"Inn","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+6 Food; +4 Happiness.","adjacency":"+1 Food per Coast, Navigable River o Wonder.","types":["Food","Happiness"],"placement":"N/A"},{"name":"Kiln","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+6 Culture. +10% Production hacia Wonders.","adjacency":"+1 Culture per Mountain, Natural Wonder o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Medieval Bridge","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+4 Gold. Permite cruzar Navigable river a Land Units sin embarcar.","adjacency":"N/A","types":["Bridge"],"placement":"Navigable River. Se puede comprar en Towns."},{"name":"Medieval Walls","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"Añade 100 HP al District. Actúa como Fortified District (debe conquistarse para capturar el Settlement).","adjacency":"N/A","types":["Fortification"],"placement":"City Center o adyacente a otro Fortified District."},{"name":"Menagerie","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+8 Happiness.","adjacency":"+1 Happiness en Camps y Pastures; +1 Happiness per Mountain, Natural Wonder o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Observatory","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+6 Science.","adjacency":"+1 Science per Resource, Wonder o Mountain.","types":["Science"],"placement":"N/A"},{"name":"Pavilion","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+8 Culture.","adjacency":"+1 Happiness en Quarters; +1 Culture per Mountain, Natural Wonder o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Sawmill","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+3 Production.","adjacency":"+1 Production en Camps y Woodcutters.","types":["Production Warehouse"],"placement":"River"},{"name":"Shipyard","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+8 Production. +10% Production hacia Naval Units. Punto de aparición de Naval Units entrenadas.","adjacency":"+1 Production per Resource (+2 Production para Hardwood y Niter) o Wonder.","types":["Production","Military"],"placement":"Coast o Navigable River"},{"name":"Stonecutter","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+3 Production.","adjacency":"+1 Production en Mines y Quarries.","types":["Production Warehouse"],"placement":"N/A"},{"name":"Temple","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+6 Happiness. 1 Great Work slot. Permite entrenar Missionaries en este Settlement.","adjacency":"+1 Happiness per Mountain, Natural Wonder o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"University","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+8 Science.","adjacency":"+1 Science en Quarters; +1 Science per Resource o Wonder.","types":["Science"],"placement":"N/A"},{"name":"Wharf","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+6 Food. 2 Resource slots.","adjacency":"N/A","types":["Food"],"placement":"Coast o Navigable River"},{"name":"Mosque","age":"Exploration","category":"Unique","uniqueTo":"Abbasid","effects":"+6 Happiness. Desbloquea la posibilidad de fundar una Religion.","adjacency":"+1 Culture per Happiness Building o Wonder; +1 Happiness per Culture Building o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Madrasa","age":"Exploration","category":"Unique","uniqueTo":"Abbasid","effects":"+6 Science.","adjacency":"+1 Science per Quarter, Science Building o Wonder.","types":["Science"],"placement":"N/A"},{"name":"Anjuvannam","age":"Exploration","category":"Unique","uniqueTo":"Chola","effects":"+6 Gold. +50% Production hacia Naval Units.","adjacency":"+1 Gold per Coast, Navigable River o Wonder.","types":["Gold","Military"],"placement":"Adjacent to Coast"},{"name":"Manigramam","age":"Exploration","category":"Unique","uniqueTo":"Chola","effects":"+6 Happiness.","adjacency":"+1 Happiness per Gold Building o Wonder; +1 Gold per Wonder.","types":["Happiness"],"placement":"Adjacent to Coast"},{"name":"Chapel","age":"Exploration","category":"Unique","uniqueTo":"English","effects":"+3 Gold. 2 Great Work Slots.","adjacency":"+1 Happiness per Culture Building o Wonder.","types":["Gold"],"placement":"N/A"},{"name":"Chapter House","age":"Exploration","category":"Unique","uniqueTo":"English","effects":"+3 Culture.","adjacency":"+1 Culture per Happiness Building o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Candi Bentar","age":"Exploration","category":"Unique","uniqueTo":"Majapahit","effects":"+6 Culture.","adjacency":"+1 Culture per Coast, Navigable River o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Meru","age":"Exploration","category":"Unique","uniqueTo":"Majapahit","effects":"+6 Happiness.","adjacency":"+2 Happiness en Natural Wonders; +1 Happiness per Mountain o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Bailey","age":"Exploration","category":"Unique","uniqueTo":"Norman","effects":"+6 Culture. Actúa como Fortified District (debe conquistarse para capturar el Settlement).","adjacency":"+1 Culture per Fortification o Wonder.","types":["Culture","Fortification"],"placement":"N/A"},{"name":"Motte","age":"Exploration","category":"Unique","uniqueTo":"Norman","effects":"+6 Happiness o +10 Happiness si se coloca en Rough Terrain. Actúa como Fortified District (debe conquistarse para capturar el Settlement).","adjacency":"+1 Happiness per Wonder.","types":["Happiness","Fortification"],"placement":"N/A"},{"name":"Naval Arsenal","age":"Exploration","category":"Unique","uniqueTo":"Pirate","effects":"4 Gold.","adjacency":"+1 Gold per Resource o Wonder.","types":["Gold","Water"],"placement":"Coast"},{"name":"Naval Station","age":"Exploration","category":"Unique","uniqueTo":"Pirate","effects":"5 Production.","adjacency":"+1 Production per Military Building o Gold Building, y Wonder.","types":["Production","Water"],"placement":"Coast"},{"name":"Casa de Contratación","age":"Exploration","category":"Unique","uniqueTo":"Spanish","effects":"+6 Gold.","adjacency":"+1 Gold per Navigable River, Resource o Wonder.","types":["Gold"],"placement":"Adjacent to Coast en las homelands"},{"name":"Casa Consistorial","age":"Exploration","category":"Unique","uniqueTo":"Spanish","effects":"+6 Culture.","adjacency":"+1 Culture per Quarter y Wonder.","types":["Culture"],"placement":"Adjacent to Coast en las homelands"},{"name":"Aerodrome","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Production. Permite entrenar Air Units. Punto de aparición de Air Units entrenadas. Fighter Air Units asignadas tienen +1 Intercept Range.","adjacency":"N/A","types":["Production","Military"],"placement":"Flat Terrain. No se puede emparejar con otro Building."},{"name":"Cannery","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Food. +10% Growth Rate.","adjacency":"+1 Food per Coast, Navigable River, Fish o Wonder.","types":["Food"],"placement":"N/A"},{"name":"City Park","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Happiness.","adjacency":"+1 Happiness en Vegetation; +1 Happiness per Mountain, Natural Wonder o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Defensive Fortifications","age":"Modern","category":"Standard","uniqueTo":null,"effects":"Añade 100 HP al District. Actúa como Fortified District (debe conquistarse para capturar el Settlement).","adjacency":"N/A","types":["Fortification"],"placement":"City Center o adyacente a otro Fortified District."},{"name":"Department Store","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+12 Happiness. 1 Resource slot.","adjacency":"+1 Happiness per Mountain, Natural Wonder o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Factory","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+12 Production. Permite asignar un tipo de Factory Resource en este Settlement. 1 Resource slot.","adjacency":"+1 Production per Resource o Wonder.","types":["Production","Resource"],"placement":"Settlement conectado al Capital por Railroad. Se puede comprar en Towns."},{"name":"Grocer","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+4 Food.","adjacency":"+1 Food en Camps, Farms, Fishing Boats, Pastures, Plantations y Rural tiles sin cultivar.","types":["Food Warehouse"],"placement":"N/A"},{"name":"Ironworks","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+4 Production.","adjacency":"+1 Production en Mines, Quarries, Woodcutters, Clay Pits y Mountains.","types":["Production Warehouse"],"placement":"N/A"},{"name":"Laboratory","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+12 Science.","adjacency":"+1 Science en Quarters; +1 Science per Resource o Wonder; +1 Happiness per Quinine.","types":["Science"],"placement":"N/A"},{"name":"Launch Pad","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+18 Science. Desbloquea el proyecto Launch Satellite.","adjacency":"N/A","types":["Science"],"placement":"Flat Terrain. No se puede emparejar con otro Building."},{"name":"Military Academy","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Production. Otorga un Level gratuito a Commanders entrenados en esta City. Punto de aparición de Military Units entrenadas.","adjacency":"+1 Production per Resource o Wonder.","types":["Production","Military"],"placement":"N/A"},{"name":"Modern Bridge","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+6 Gold. Permite cruzar Navigable river a Land Units sin embarcar. No le afectan las Floods.","adjacency":"N/A","types":["Bridge"],"placement":"Navigable River. Se puede comprar en Towns."},{"name":"Museum","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Culture. 3 Great Work slots.","adjacency":"+1 Culture per Mountain, Natural Wonder o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Opera House","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+12 Culture; +6 Influence.","adjacency":"+1 Culture per Mountain, Natural Wonder o Wonder.","types":["Culture","Diplomacy"],"placement":"N/A"},{"name":"Port","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Gold. 2 Resource slots. Punto de aparición de Naval Units entrenadas.","adjacency":"+1 Gold per Coast, Navigable River o Wonder.","types":["Gold"],"placement":"Coast. Se puede comprar en Towns."},{"name":"Radio Station","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Influence; +9 Happiness.","adjacency":"+1 Happiness per Mountain, Natural Wonder o Wonder.","types":["Happiness","Diplomacy"],"placement":"N/A"},{"name":"Rail Station","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Gold; +9 Production. +10% Production al entrenar Units en Cities con Railroad. Convierte Roads hacia Settlements con Rail Station en Railroads. Permite mover Units entre Settlements con Rail Station.","adjacency":"+1 Gold per Quarter o Wonder.","types":["Gold"],"placement":"No se puede emparejar con otro Building. Se puede comprar en Towns."},{"name":"Schoolhouse","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Science.","adjacency":"+1 Science per Resource o Wonder.","types":["Science"],"placement":"N/A"},{"name":"Stock Exchange","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+12 Gold.","adjacency":"+1 Gold en Quarters; +1 Gold per Coast, Navigable River o Wonder.","types":["Gold"],"placement":"N/A"},{"name":"Tenement","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+12 Food.","adjacency":"+1 Happiness en Quarters; +1 Food per Coast, Navigable River o Wonder.","types":["Food"],"placement":"N/A"},{"name":"Railyard","age":"Modern","category":"Unique","uniqueTo":"American","effects":"+9 Production.","adjacency":"+1 Production per Quarter o Wonder.","types":["Production"],"placement":"N/A"},{"name":"Steel Mill","age":"Modern","category":"Unique","uniqueTo":"American","effects":"+9 Production.","adjacency":"+1 Gold per Resource o Wonder.","types":["Production"],"placement":"N/A"},{"name":"Manufactory","age":"Modern","category":"Unique","uniqueTo":"British","effects":"+9 Production.","adjacency":"+1 Production per Resource; +1 Gold per Navigable River Tile.","types":["Production"],"placement":"N/A"},{"name":"Royal Exchange","age":"Modern","category":"Unique","uniqueTo":"British","effects":"+9 Gold.","adjacency":"+1 Gold per Quarter o Wonder.","types":["Gold"],"placement":"N/A"},{"name":"Jardin à la Française","age":"Modern","category":"Unique","uniqueTo":"French Imperial","effects":"+9 Culture.","adjacency":"+1 Happiness per Culture Building o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Salon","age":"Modern","category":"Unique","uniqueTo":"French Imperial","effects":"+9 Happiness.","adjacency":"+1 Culture per Happiness Building o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Confucian Academy","age":"Modern","category":"Unique","uniqueTo":"Joseon","effects":"+9 Culture.","adjacency":"+1 Happiness per Mountain o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Printing House","age":"Modern","category":"Unique","uniqueTo":"Joseon","effects":"+9 Science.","adjacency":"+1 Culture per Quarter o Wonder.","types":["Science"],"placement":"N/A"},{"name":"Jukogyo","age":"Modern","category":"Unique","uniqueTo":"Meiji Japanese","effects":"+9 Production.","adjacency":"+1 Production per Coast o Wonder.","types":["Production"],"placement":"N/A"},{"name":"Ginkō","age":"Modern","category":"Unique","uniqueTo":"Meiji Japanese","effects":"+9 Gold.","adjacency":"+1 Gold per Gold Building o Wonder.","types":["Gold"],"placement":"N/A"},{"name":"Portal de Mercaderes","age":"Modern","category":"Unique","uniqueTo":"Mexican","effects":"+9 Culture.","adjacency":"+1 Gold per Gold Building o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Catedral","age":"Modern","category":"Unique","uniqueTo":"Mexican","effects":"+9 Happiness.","adjacency":"+1 Culture per Culture Building o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Cami","age":"Modern","category":"Unique","uniqueTo":"Ottoman","effects":"+9 Culture. 2 Artifact Slots.","adjacency":"+1 Happiness per Science Building; +1 Culture per Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Hammam","age":"Modern","category":"Unique","uniqueTo":"Ottoman","effects":"+9 Happiness.","adjacency":"+1 Gold per Culture Building; +1 Happiness per Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Ghahve Khane","age":"Modern","category":"Unique","uniqueTo":"Qajar","effects":"+9 Food.","adjacency":"+1 Happiness per Gold Building o Wonder.","types":["Food"],"placement":"N/A"},{"name":"Takyeh","age":"Modern","category":"Unique","uniqueTo":"Qajar","effects":"+9 Happiness.","adjacency":"+1 Influence per Culture Building o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Shiguan","age":"Modern","category":"Unique","uniqueTo":"Qing","effects":"+9 Science.","adjacency":"+1 Happiness per Happiness Building o Wonder.","types":["Science"],"placement":"N/A"},{"name":"Qianzhuang","age":"Modern","category":"Unique","uniqueTo":"Qing","effects":"+9 Gold.","adjacency":"+1 Gold per Gold Building o Wonder.","types":["Gold"],"placement":"N/A"}];
 BUILDINGS.find(building=>building.name==="Wharf").adjacency="+1 Food per Coast, Navigable River or Wonder.";
 const roleColors={Culture:"var(--culture)",Science:"var(--science)",Diplomacy:"var(--diplomacy)",Production:"var(--production)",Happiness:"var(--happiness)",Gold:"var(--yield-gold)",Food:"var(--food)",Military:"var(--military)",Water:"var(--water)",Fortification:"var(--military)",Resource:"var(--production)",Central:"var(--yield-gold)",Bridge:"var(--yield-gold)",Warehouse:"var(--yield-gold)"};
+const YIELD_META={
+  Culture:{asset:"culture",color:"var(--culture)"},
+  Science:{asset:"science",color:"var(--science)"},
+  Gold:{asset:"gold",color:"var(--yield-gold)"},
+  Food:{asset:"food",color:"var(--food)"},
+  Happiness:{asset:"happiness",color:"var(--happiness)"},
+  Production:{asset:"production",color:"var(--production)"},
+  Influence:{asset:"influence",color:"var(--diplomacy)"}
+};
 const placementTypes=[["land","Tierra normal"],["flat","Terreno llano"],["rough","Terreno abrupto"],["riverbank","Ribera de río"],["navigable","Río navegable"],["coast","Costa"],["lake","Lago"],["coastland","Tierra junto a costa"],["vegetation","Vegetación"]];
 const adjacencyTypes=[["Mountain","Montaña"],["Natural Wonder","Maravilla natural"],["Wonder","Maravilla"],["Resource","Recurso"],["Coast","Costa"],["Navigable River","Río navegable"],["River","Río"],["Vegetation","Vegetación"],["Flat tile","Terreno llano"],["Rough Terrain","Terreno abrupto"],["Improvement","Mejora"],["Fortification","Fortificación"],["Camp","Campamento"],["Farm","Granja"],["Pasture","Pastizal"],["Plantation","Plantación"],["Fishing Boat","Barco pesquero"],["Woodcutter","Leñador"],["Mine","Mina"],["Quarry","Cantera"],["Clay Pit","Fosa de arcilla"],["Breathtaking tile","Casilla pintoresca"]];
 function roleKeys(types){const map={Cultura:"Culture",Ciencia:"Science",Diplomacia:"Diplomacy",Producción:"Production",Felicidad:"Happiness",Oro:"Gold",Comida:"Food"};return types.map(t=>Object.keys(map).find(k=>map[k]===t)?map[t]:t).filter(t=>roleColors[t]).slice(0,3)}
@@ -552,11 +688,12 @@ function iconUrl(b){const slug=ICON_ALIASES[b.name]||b.name.toLowerCase().normal
 function fallbackSvg(b){const roles=roleKeys(b.types),palette={Culture:"#9b7bd1",Science:"#3ddcce",Diplomacy:"#4d79b8",Production:"#ed8a38",Happiness:"#e1b84c",Gold:"#dfc64a",Food:"#67b84d",Military:"#d95a54",Water:"#70b7dc"};const label=(roles[0]||"Building").slice(0,2).toUpperCase();return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="'+(palette[roles[0]]||"#26313a")+'"/><circle cx="32" cy="32" r="24" fill="#151b21" opacity=".78"/><text x="32" y="38" text-anchor="middle" fill="white" font-family="Arial" font-size="18" font-weight="700">'+label+'</text></svg>')}
 function adjacencyFallbackSvg(label){const initials=String(label||"?").trim().split(/\s+/).map(word=>word[0]).join("").slice(0,2).toUpperCase();return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#18202a"/><rect x="3" y="3" width="58" height="58" rx="8" fill="none" stroke="#c9a65b" stroke-width="2.5"/><text x="32" y="39" text-anchor="middle" fill="#e6cb86" font-family="Arial,sans-serif" font-size="22" font-weight="700">'+initials+'</text></svg>')}
 function iconHtml(b,extra){return '<img class="building-icon '+(extra||'')+'" src="'+iconUrl(b)+'" alt="" onerror="this.onerror=null;this.src='+JSON.stringify(fallbackSvg(b)).replace(/"/g,"&quot;")+'">'}
-function adjacencyImgHtml(asset,label,className){
+function adjacencyImgHtml(asset,label,className,customTitle){
   const fallback=JSON.stringify(adjacencyFallbackSvg(label)).replace(/"/g,"&quot;");
   const cls=className?' class="'+className+'"':"";
   const alt=className?escapeHtml(label):"";
-  const title=className?' title="'+escapeHtml(label.toUpperCase())+'"':"";
+  const tip=customTitle||label;
+  const title=className?' title="'+escapeHtml(tip.toUpperCase())+'"':"";
   return '<img'+cls+' src="assets/'+asset+'.png" alt="'+alt+'"'+title+' onerror="this.onerror=null;this.src='+fallback+'">';
 }
 function escapeHtml(v){return String(v||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
@@ -968,12 +1105,69 @@ function optimizePairing(buildings,candidates,initialCapacities,counts,age,hasPr
 function roleChips(building){
   return buildingRoleSet(building).map(role=>'<span class="role-chip" style="--role-color:'+roleColors[role]+'">'+escapeHtml(roleLabel(role))+"</span>").join("")
 }
+// Flat base yields only (excludes percentage modifiers and conditional terrain bonuses).
+function baseYieldDetails(building){
+  return String(building.effects||"").split(/[.;]/).flatMap(rawClause=>{
+    let clause=rawClause.trim();
+    if(!clause||clause.includes("%"))return [];
+    const norm=normalizeText(clause);
+    if(/\b(?:adicional(?:es)?|additional)\b/i.test(norm))return [];
+    if(/\b(?:si se|si esta|if|when)\b/i.test(norm)){
+      const alt=clause.split(/\s+(?:o|or)\s+/i);
+      if(alt.length<2)return [];
+      clause=alt[0].trim();
+    }
+    const match=clause.match(/^\+?(\d+)\s+(Culture|Science|Gold|Food|Happiness|Production|Influence)\b/i);
+    if(!match)return [];
+    const stat=match[2][0].toUpperCase()+match[2].slice(1).toLowerCase();
+    const meta=YIELD_META[stat];
+    return meta?[{amount:match[1],stat,asset:meta.asset,color:meta.color}]:[];
+  })
+}
+function baseYieldsHtml(building){
+  const yields=baseYieldDetails(building);
+  if(!yields.length)return "";
+  return '<div class="district-base-yields" aria-label="BASE YIELDS">'+yields.map(y=>
+    '<span class="base-yield-pill" style="--yield-color:'+y.color+'" title="+'+escapeHtml(y.amount)+' '+escapeHtml(y.stat.toUpperCase())+'">+'+escapeHtml(y.amount)+adjacencyImgHtml(y.asset,y.stat,"base-yield-icon","+"+y.amount+" "+y.stat)+'</span>'
+  ).join("")+"</div>";
+}
+// True placement adjacencies only ("per ..."), excluding Altar and warehouses.
 function displayAdjacency(building){
   if(building.name==="Altar"||isWarehouse(building))return "";
   return String(building.adjacency||"").split(";").filter(clause=>{
     const text=normalizeText(clause);
-    return /\b(?:per|en)\b/i.test(text)&&!/\b(?:if|when|si se|si esta)\b/i.test(text);
+    return /\bper\b/i.test(text)&&!/\b(?:if|when|si se|si esta)\b/i.test(text);
   }).join("; ")
+}
+// Passive city-wide tile yield bonuses ("en Quarters", "en Farms/Mines/Fishing Boats", "en Vegetation", "en Natural Wonders"), including Warehouses.
+function passiveBonusDetails(building){
+  if(building.name==="Altar")return [];
+  return String(building.adjacency||"").split(";").flatMap(clause=>{
+    const text=normalizeText(clause);
+    if(!/\ben\b/i.test(text)||/\bper\b/i.test(text)||/\b(?:if|when|si se|si esta)\b/i.test(text))return [];
+    const match=clause.match(/\+(\d+)\s+(Culture|Science|Gold|Food|Happiness|Production|Influence)\b/i);
+    if(!match)return [];
+    const stat=match[2][0].toUpperCase()+match[2].slice(1).toLowerCase();
+    const meta=YIELD_META[stat];
+    const targets=adjacencyIconEntries(clause);
+    if(!meta||!targets.length)return [];
+    return [{amount:match[1],stat,yieldAsset:meta.asset,targets}];
+  })
+}
+function passiveBonusHtml(building){
+  const bonuses=passiveBonusDetails(building);
+  if(!bonuses.length)return "";
+  return '<div class="district-passive"><span class="district-passive-label">PASSIVE BONUS</span><div class="passive-bonus-list">'+
+    bonuses.map(bonus=>{
+      const targetNames=bonus.targets.map(target=>target.label).join(" & ");
+      const pillTitle="+"+bonus.amount+" "+bonus.stat+" ON "+targetNames;
+      return '<div class="passive-bonus-pill" title="'+escapeHtml(pillTitle.toUpperCase())+'">'+
+        '<span class="passive-yield">+'+escapeHtml(bonus.amount)+adjacencyImgHtml(bonus.yieldAsset,bonus.stat,"passive-yield-icon",bonus.stat)+'</span>'+
+        '<span class="passive-on">ON</span>'+
+        '<span class="passive-targets">'+bonus.targets.map(({asset,label})=>adjacencyImgHtml(asset,label,"passive-target-icon",label)).join("")+'</span>'+
+        '</div>';
+    }).join("")+
+    '</div></div>';
 }
 // Terrain labels are derived from placement and effects, never adjacency requirements.
 const terrainTagRules=[
@@ -1068,7 +1262,7 @@ function buildingBackground(building){
 function districtBuilding(building){
   const adjacency=displayAdjacency(building);
   const icons=adjacencyIconEntries(adjacency);
-  return '<div class="district-building" style="background:'+buildingBackground(building)+'"><div class="district-roles">'+roleChips(building)+'</div>'+iconHtml(building,"district-icon")+'<div class="district-name"><strong>'+escapeHtml(displayBuildingName(building.name))+'</strong></div>'+(icons.length?'<div class="district-adjacency"><span>ADJACENCY</span><div class="district-adjacency-icons">'+adjacencyIcons(icons)+"</div></div>":"")+terrainEffectHtml(building)+"</div>"
+  return '<div class="district-building" style="background:'+buildingBackground(building)+'"><div class="district-roles">'+roleChips(building)+'</div>'+iconHtml(building,"district-icon")+'<div class="district-name"><strong>'+escapeHtml(displayBuildingName(building.name))+'</strong></div>'+baseYieldsHtml(building)+(icons.length?'<div class="district-adjacency"><span>ADJACENCY</span><div class="district-adjacency-icons">'+adjacencyIcons(icons)+"</div></div>":"")+passiveBonusHtml(building)+terrainEffectHtml(building)+"</div>"
 }
 function adjacencyIconEntries(text){
   const icons=[
@@ -1086,6 +1280,7 @@ function adjacencyIconEntries(text){
     [/\bQuinine\b/gi,"quinine","Quinine"],
     [/\b(?:any standard )?terrain features?\b/gi,"redwood_forest","Terrain Feature"],
     [/\bVegetation\b/gi,"redwood_forest","Vegetation"],
+    [/\bRural tiles?(?: sin cultivar)?\b/gi,"warehouse","Rural Tile"],
     [/\bImprovements?\b/gi,"warehouse","Improvement"],
     [/\bFortifications?\b/gi,"defensive_fortifications","Fortification"],
     [/\bDistricts?\b/gi,"quarter","District"],
