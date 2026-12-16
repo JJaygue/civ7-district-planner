@@ -1,0 +1,146 @@
+# Copilot Instructions — Civilization VII District Planner
+
+Este repositorio contiene una aplicación estática monolítica (`index.html` + iconos en `assets/`) para planificar distritos, edificios individuales y maravillas en **Civilization VII** a lo largo de las tres Eras (*Antiquity*, *Exploration*, *Modern*). No utiliza frameworks, bundler ni backend.
+
+Respeta estrictamente las reglas de dominio, el modelo de datos y las normas de limpieza descritas a continuación en cualquier modificación futura.
+
+---
+
+## 1. Arquitectura y separación de responsabilidades
+
+- **Archivo principal**: toda la UI, CSS, catálogo (`CIVILIZATIONS`, `BUILDINGS`) y motor lógico residen en `index.html`.
+- **Separación estricta entre las dos vistas**:
+  1. **Mapa Hexagonal e Inspector**: operan sobre **edificios individuales** (máximo 2 por casilla para formar un *Quarter*) y maravillas construibles (`BUILT WONDER`). Mantienen el sistema táctico completo: resaltado de mejores casillas, puntuaciones y distancia (`D1`–`D3`) en el SVG, métricas en el inspector y ranking `TOP OPTIMAL TILES (RINGS 1–3)`.
+  2. **Sección inferior (`DISTRICT CLUSTERS BY ADJACENCY`)**: mantiene la agrupación estratégica por clústeres y el filtro de demanda de adyacencias intactos, **sin** badge ni botón de `TOP SCORE`.
+- **Símbolos y contratos vigentes**:
+  - Constantes: `HEX_RADIUS`, `BUILD_RADIUS`, `BLOCKED_DISTRICT_TYPES`, `ALL_WONDER_TILES`, `STORAGE_KEY` y `WONDER_CLUSTER_ID` (solo compatibilidad de migración).
+  - Flujo de datos: `normalizeSettlementRecord()`, `setTileData()`, `saveState()` y `loadState()`.
+  - Colocación y táctica: `canPlaceBuildingOnHex()`, `resolveBuildingPlacementOnTile()`, `countNeighborFeatures()`, `evaluateHexForBuilding()`, `evaluateHexForWonder()`, `buildingAdjacencyYieldMap()`, `buildingTerrainYieldMap()`, `buildingTerrainPlacementBonus()` y `buildingAdjacencyDeltaForNeighbors()`.
+  - Optimización: `pickVirtualWonderKeys()`, `calculateSettlementTacticalScore()`, `autoPlacePriority()`, `orderBuildingsForAutoPlace()`, `restoreSettlementTiles()` y `autoPlaceCurrentEra()`.
+- **IDs activos principales**: `#districtPicker`, `#hexSvg`, `#autoPlaceBtn`, `#clearDistrictsBtn`, `#optimalTilesList`, `#inspDist`, `#inspAdj`, `#inspProx`, `#inspScore`, `#inspNeighbors`, `#specialistBox`, `#specMinusBtn`, `#specCountText`, `#specPlusBtn`, `#pairList`, `#adjacencySummary` y `#showAllDistricts`.
+- **Clases CSS activas relevantes**: `.district-pick-btn`, `.hex-border.is-optimal`, `.hex-border.is-obsolete`, `.hex-border.is-ageless`, `.hex-border.is-selected`, `.hex-score-text`, `.hex-dist-text`, `.hex-era-badge`, `.hex-spec-badge`, `.optimal-list`, `.optimal-row`, `.specialist-btn`, `.adjacency-demand-item` y `.cluster-districts-badge`. `.cluster-map-badge` está retirado.
+
+---
+
+## 2. Modelo de datos y persistencia
+
+- **Clave de `localStorage`**: `civ7_district_planner_v2`.
+- **Payload guardado**: `settlements`, `activeSettlementId`, `settlementCounter`, `era`, `mainCiv` y `synCiv`.
+- **Registro de edificios**: cada elemento de `tile.buildings` se normaliza al formato:
+  ```json
+  { "name": "Library", "age": "Antiquity", "isAgeless": false, "singleSlot": false }
+  ```
+- `type` usa `center`, `empty`, `mountain`, `wonder`, `coast`, `river`, `minor_river`, `rough` o `vegetation`; `center` corresponde al Palacio. `buildings` admite como máximo 2 registros.
+- **Forma escrita por `setTileData()`**: `{ type, hasResource, buildings, placedAge, isAgeless, isWonder, specialists }`. Para casillas ordinarias, `placedAge` es `null`, `isAgeless` e `isWonder` son `false`; para maravillas, `buildings` está vacío, `placedAge` registra la Era y `isAgeless` e `isWonder` son `true`, con `specialists: 0`.
+- **Forma normalizada al cargar**: en casillas ordinarias `normalizeSettlementRecord()` elimina los metadatos de nivel superior `placedAge` e `isAgeless`; conserva `type`, `hasResource`, `buildings`, `isWonder: false` y `specialists`. En maravillas construidas conserva `placedAge` e `isAgeless: true`. La normalización limpia campos legacy conocidos, pero no elimina cualquier otra propiedad desconocida de un registro antiguo. Las casillas ordinarias vacías sin recurso se eliminan del mapa.
+  ```json
+  {
+    "type": "vegetation",
+    "hasResource": false,
+    "buildings": [{ "name": "Library", "age": "Antiquity", "isAgeless": false, "singleSlot": false }],
+    "placedAge": null,
+    "isAgeless": false,
+    "isWonder": false,
+    "specialists": 0
+  }
+  ```
+  Tras normalizar una casilla ordinaria al cargar, se eliminan `placedAge` e `isAgeless` del nivel superior; una maravilla conserva `type`, `hasResource: false`, `buildings: []`, `placedAge`, `isAgeless: true`, `isWonder: true` y `specialists: 0`.
+- **Reglas del modelo**:
+  - Cada edificio individual en `tile.buildings` registra su Era de colocación en `age`. Los flujos de colocación manual y `AUTO-PLACE` usan `activeEra()`; `setTileData()` aplica esa Era a registros nuevos sin `age` y preserva la Era explícita de los existentes al moverlos o guardarlos.
+  - Cada maravilla construida (`isWonder: true`) debe registrar `placedAge: activeEra()`.
+  - **No utilices `clusterId` ni `slotId` en el flujo activo** de edificios individuales, maravillas virtuales, `AUTO-PLACE` o `CLEAR DISTRICTS`. La compatibilidad antigua se limita a `WONDER_CLUSTER_ID`, `legacyClusterBuildingNames()` y la migración/limpieza realizada por `normalizeSettlementRecord()`; las tarjetas de la sección inferior mantienen su propio `card.dataset.clusterId`.
+  - Al limpiar una casilla que quede con `type === "empty"`, `!hasResource`, `!isWonder` y `buildings.length === 0`, elimina su clave de `settlement.tiles`.
+
+---
+
+## 3. Reglas del mapa hexagonal y Civilization VII
+
+### Anillos y casillas bloqueadas
+- **Palacio**: fijo en `(0, 0)` (`type: "center"`), nunca construible.
+- **Anillos 1–3 (`BUILD_RADIUS = 3`)**: única zona construible para edificios y maravillas.
+- **Anillo 4 (`HEX_RADIUS = 4`)**: solo aporta adyacencias al Anillo 3; no es construible.
+- **Terrenos bloqueados**: `center`, `mountain`, `wonder` (Maravilla Natural) y cualquier casilla con `hasResource: true`.
+
+### Resolver común de ocupación y *overbuilding*
+Toda comprobación de colocación (clic manual en `applyBrushToHex`, evaluación táctica en `evaluateHexForBuilding` y optimización en `autoPlaceCurrentEra`) **debe pasar por el mismo resolver común de ocupación y overbuilding**. Nunca dupliques lógica de validación en ramas paralelas.
+
+Reglas obligatorias del resolver:
+- **Unicidad**: un mismo edificio concreto solo puede existir una vez por asentamiento.
+- **Maravillas construibles (`isWonder: true`)**: ocupan la casilla completa, no se emparejan con edificios y nunca pueden sobreconstruirse.
+- **Estado por edificio según Era activa**:
+  - `ageless`: almacenes (`Warehouse`), `Altar`, `Rail Station` y edificios `Unique`. Nunca pueden sobreconstruirse.
+  - `current`: colocados en la Era activa. No se sobreconstruyen.
+  - `obsolete`: edificios no `ageless` de una Era anterior. Pueden sobreconstruirse individualmente.
+- **Casilla con 0 edificios**: válida (`empty`) si cumple las restricciones de terreno del edificio.
+- **Casilla con 1 edificio**:
+  - Si es `obsolete`: válido como **overbuild** (reemplaza al obsoleto, incluso si el saliente o el entrante es `singleSlot`).
+  - Si es `current` o `ageless`: válido como **pair** solo si **ni** el existente **ni** el entrante son `singleSlot` (`Aerodrome`, `Launch Pad`, `Rail Station`).
+- **Casilla con 2 edificios**:
+  - Solo permite **overbuild** si al menos uno está `obsolete` y **ni** el edificio que permanece **ni** el entrante son `singleSlot`.
+  - Prohibido generar *Quarters* ilegales donde un `singleSlot` comparta casilla con otro edificio.
+
+### Maravillas construibles (`BUILT WONDER`)
+- **Sin límite de cantidad**: existe un único botón `BUILT WONDER` en `#districtPicker` para colocar tantas maravillas como se desee en los anillos 1–3 (clicar sobre una maravilla existente la retira).
+- **Bloqueo estricto en ríos navegables**: las maravillas construibles **no pueden colocarse sobre `river`** (río navegable), ni manualmente, ni en `pickVirtualWonderKeys()`, ni en `normalizeSettlementRecord()`. Si una migración detecta una maravilla sobre `river`, debe limpiarse conservando el terreno `river`.
+
+### Especialistas y conteo de vecinos
+- **Especialistas (`0`–`4`)**: en `setTileData()`, consérvalos siempre que `!isWonder` y quede al menos un edificio `current` o `ageless` en `tile.buildings` (incluyendo cuando se hace *overbuild* de un edificio `obsolete` por uno de la Era actual). Si no queda ninguno activo/ageless, resetea `specialists` a `0`.
+- **`countNeighborFeatures()`**: filtra primero los edificios vecinos quedándote solo con `current` y `ageless`. Incrementa `district` solo si hay al menos 1 edificio activo/ageless y `quarter` solo si hay **2 edificios activos/ageless**. Los edificios `obsolete` nunca cuentan como distrito, Quarter ni rol vecino.
+
+---
+
+## 4. Comportamiento de `CLEAR DISTRICTS`
+
+Al pulsar `#clearDistrictsBtn`:
+- Elimina **únicamente** los edificios cuyo `age === activeEra()` y las maravillas construibles (`isWonder: true`) cuyo `placedAge === activeEra()`.
+- Conserva intactos los edificios (sean `ageless` u `obsolete`) y maravillas de otras Eras, así como el terreno base y recursos de cada casilla.
+- Si una casilla comparte un edificio de una Era anterior y uno de la Era actual, elimina solo el de la Era actual.
+- Limpia `specialists` si la casilla se queda sin edificios activos/ageless, guarda el estado y refresca mapa, selector e inspector.
+
+---
+
+## 5. Reglas de `AUTO-PLACE` y puntuación unificada
+
+- **Alineación Inspector ↔ `AUTO-PLACE`**: ambos deben compartir la misma valoración base (adyacencia propia + bonos condicionales de terreno propio, incluyendo ponderación moderada de `rough` para `Goben` y `Lecture Hall`, impacto delta sobre vecinos activos que escalan por Quarters/roles, bono por completar un *Quarter* en `D1` junto al Palacio —no por el primer edificio— y bono de *Unique Quarter* al juntar la pareja `Unique` de la misma civilización).
+- **Prioridad por escasez de terreno**: colocar antes edificios con terreno escaso (`coast`, adyacencia a costa, `minor_river`/`river`, `coast`/`river`, `flat`), después parejas `Unique` consecutivas y por último edificios genéricos de tierra.
+- **Maravillas virtuales**:
+  - `AUTO-PLACE` **nunca coloca maravillas en `settlement.tiles`**.
+  - `pickVirtualWonderKeys()` debe leer `tile.buildings` filtrando por `current`/`ageless`, excluir ríos navegables (`river`) y casillas ocupadas/bloqueadas, y descontar las maravillas reales ya colocadas.
+  - Las maravillas virtuales participan en el cálculo y refinamiento mediante **snapshots profundos** de `tiles`, revirtiendo limpiamente cualquier intento que no mejore el score global sin perder edificios `obsolete`, `ageless`, maravillas reales ni especialistas.
+- **Idempotencia**: ejecutar `AUTO-PLACE` dos veces seguidas sobre el mismo estado no debe mover, duplicar ni alterar ninguna casilla.
+- Si quedan edificios pendientes y la pasada inicial no logra colocar ninguno, `autoPlaceCurrentEra()` muestra los edificios con el terreno requerido y retorna antes del refinamiento y del guardado; las casillas de `settlement.tiles` permanecen intactas y repetir con el mismo estado vuelve a ser un no-op.
+- **Puntuación del refinamiento**: `calculateSettlementTacticalScore()` suma por *Quarter* activo (2 edificios `current`/`ageless`) el bono `+4.5`, el bono adicional `+4.4` si está en D1 y `+8` por el *Unique Quarter* completo de la misma civilización. El *overbuild* es solo una preferencia del evaluador individual y no se conserva como bono en el score global.
+
+---
+
+## 6. Elementos retirados (NO reintroducir)
+
+Salvo petición explícita del usuario, **no reintroduzcas** ninguno de los siguientes elementos ya eliminados:
+- Botón `RESET MAP` (`#resetSettlementBtn`).
+- Botón y cajón de importación/exportación `JSON` (`#toggleJsonBtn`, `#jsonDrawer`).
+- Tarjeta `SETTLEMENT YIELD SUMMARY` (`#yieldSummaryGrid`, `#yieldBreakdownNote`).
+- Badge/botón `TOP SCORE` (`.cluster-map-badge`) en la sección inferior de clústeres.
+- Contadores o límites numéricos de maravillas (`WONDERS -/+`).
+
+---
+
+## 7. Normas de limpieza y prevención de código muerto
+
+- **Cero código muerto**: al refactorizar o retirar una función, elimina completamente las funciones antiguas, helpers sin llamadores, variables globales/locales sin uso y selectores CSS huérfanos. No añadas funciones legacy ni bloques comentados "por si acaso" (Git ya guarda el historial). `legacyClusterBuildingNames()` es una excepción existente y necesaria para migrar asentamientos antiguos; no eliminarla mientras se mantenga esa compatibilidad.
+- **Seguridad con el DOM**: al eliminar cualquier elemento HTML, verifica y limpia todas sus referencias en `getElementById`, `querySelector`, listeners y hojas de estilo.
+- **No tocar lo que no se ha pedido**: evita reescribir CSS global o el catálogo `BUILDINGS` si la tarea no lo requiere.
+
+---
+
+## 8. Verificación obligatoria antes de entregar cambios
+
+Antes de dar por terminada cualquier edición en `index.html`, ejecuta y verifica:
+
+1. **Sintaxis del script inline**: extrae el contenido de `<script>...</script>` y valídalo con `node --check`.
+2. **Formato y diff limpio**: ejecuta `git diff --check` y revisa que no quedan referencias rotas a IDs o funciones eliminadas.
+3. **Simulación en seco con Node** (si modificas colocación, adyacencias, *overbuilding*, `CLEAR DISTRICTS` o `AUTO-PLACE`), comprobando como mínimo:
+   - Emparejamiento y *Unique Quarter* en *Antiquity*.
+   - Transición *Antiquity → Exploration*: *overbuild* de obsoleto conservando especialistas, respeto a `ageless` y maravillas reales, bloqueo de parejas `singleSlot` y exclusión de obsoletos en `countNeighborFeatures`.
+   - Bloqueo de `BUILT WONDER` en `river` y ausencia de maravillas escritas por `AUTO-PLACE`.
+   - `CLEAR DISTRICTS` selectivo solo para la Era activa.
+   - Idempotencia de `AUTO-PLACE`.

@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -166,7 +166,7 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
 .era-button.active { border-color: var(--gold); color: var(--gold-bright); background: linear-gradient(155deg, #51432a80, #1a1e22 72%); box-shadow: inset 0 0 0 1px #c9a65b25, 0 4px 16px #0004; }
 .era-button.active::after { background: linear-gradient(90deg, transparent, var(--gold-bright), transparent); box-shadow: 0 -2px 12px #c9a65b80; }
 .era-button.active img { filter: saturate(1.08) drop-shadow(0 0 7px #c9a65b80); }
-.era-button:focus-visible, select:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
+.era-button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
 .controls > label {
   display: flex;
   min-width: 0;
@@ -205,6 +205,559 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
 #synLabel:not([style*="display: none"]) { animation: reveal-field .24s ease both; }
 @keyframes reveal-field { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
+/* Settlement Hex Map Panel */
+.hex-map-panel {
+  margin-top: 22px;
+  padding: clamp(16px, 2.5vw, 26px);
+}
+.hex-map-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #c9a65b58;
+}
+.hex-map-heading h2 {
+  margin: 0;
+  color: var(--gold-bright);
+  font: 700 clamp(1rem, 1.6vw, 1.3rem) var(--serif);
+  letter-spacing: .09em;
+}
+.settlement-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.settlement-select {
+  height: 36px;
+  padding: 0 30px 0 11px;
+  border: 1px solid #c9a65b80;
+  border-radius: 3px;
+  color: var(--gold-bright);
+  background-color: #0e1319;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23c9a65b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  appearance: none;
+  font: 750 .72rem var(--sans);
+  letter-spacing: .06em;
+}
+.hex-action-btn {
+  height: 36px;
+  padding: 0 11px;
+  border: 1px solid #65717a85;
+  border-radius: 3px;
+  color: var(--text);
+  background: linear-gradient(145deg, #222b36, #141a22);
+  font: 750 .6rem var(--sans);
+  letter-spacing: .08em;
+  cursor: pointer;
+  transition: border-color .15s ease, color .15s ease, background .15s ease;
+}
+.hex-action-btn:hover { border-color: var(--gold-bright); color: var(--gold-bright); }
+.hex-action-btn.primary { border-color: #c9a65b90; color: var(--gold-bright); background: #c9a65b18; }
+.hex-action-btn.primary:hover { color: #17130b; background: var(--gold-bright); }
+.hex-action-btn.danger:hover { border-color: #d95a54; color: #f6b0ac; }
+.settlement-rename-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.settlement-rename-box[hidden] { display: none !important; }
+.settlement-rename-input {
+  height: 36px;
+  width: 190px;
+  padding: 0 9px;
+  border: 1px solid var(--gold);
+  border-radius: 3px;
+  color: var(--text);
+  background: #0b1016;
+  font: 700 .66rem var(--sans);
+  letter-spacing: .06em;
+}
+.hex-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(300px, .82fr);
+  gap: 18px;
+  align-items: start;
+}
+.hex-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.hex-eval-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 10px 11px;
+  border: 1px solid #c9a65b45;
+  border-radius: 4px;
+  background: #10161e;
+}
+.hex-eval-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hex-eval-label {
+  color: var(--gold-bright);
+  font-size: .58rem;
+  font-weight: 850;
+  letter-spacing: .12em;
+  white-space: nowrap;
+}
+.brush-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 9px;
+  border: 1px solid #53606a80;
+  border-radius: 3px;
+  color: var(--muted);
+  background: #131921;
+  font: 750 .58rem var(--sans);
+  letter-spacing: .07em;
+  cursor: pointer;
+  transition: border-color .15s ease, color .15s ease, background .15s ease;
+}
+.brush-btn img, .brush-btn svg { width: 20px; height: 20px; object-fit: contain; flex: 0 0 auto; }
+.brush-btn:hover { border-color: #c9a65b9c; color: var(--text); }
+.brush-btn.active {
+  border-color: var(--gold-bright);
+  color: #17130b;
+  background: linear-gradient(145deg, #f0d892, #b78e43);
+}
+.district-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
+  gap: 6px;
+}
+.district-pick-btn {
+  display: grid;
+  min-width: 0;
+  min-height: 48px;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 7px;
+  border: 1px solid #6b5a3780;
+  border-radius: 3px;
+  color: var(--text);
+  background: linear-gradient(145deg, #252b30, #151a20 78%);
+  box-shadow: inset 0 1px #ffffff09, 0 2px 6px #0003;
+  font-family: var(--sans);
+  text-align: left;
+  cursor: pointer;
+  transition: transform .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+.district-pick-btn:hover {
+  transform: translateY(-1px);
+  border-color: #c9a65bb5;
+  background: linear-gradient(145deg, #302b20, #191c20 78%);
+}
+.district-pick-btn:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+.district-pick-btn.is-placed {
+  border-color: #3ddcce80;
+  background: linear-gradient(145deg, #1b312f, #121b20 78%);
+}
+.district-pick-btn.active {
+  border-color: var(--gold-bright);
+  background: linear-gradient(145deg, #51432a9c, #201e19);
+  box-shadow: inset 0 0 0 1px #c9a65b35, 0 0 11px #c9a65b26;
+}
+.district-pick-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid #c9a65b70;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #45443c, #11171e 74%);
+  overflow: hidden;
+}
+.district-pick-icon img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.district-pick-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+.district-pick-copy strong {
+  color: var(--text);
+  font-size: .63rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: .04em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.district-pick-copy small {
+  color: var(--muted);
+  font-size: .48rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: .04em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.district-pick-status {
+  display: inline-grid;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 5px;
+  place-items: center;
+  border: 1px solid #d5b66d90;
+  border-radius: 2px;
+  color: var(--gold-bright);
+  background: #141921;
+  font: 800 .54rem var(--sans);
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+.district-pick-btn.active .district-pick-status {
+  color: #17130b;
+  background: linear-gradient(145deg, #f0d892, #b78e43);
+}
+.district-pick-btn.is-placed .district-pick-status {
+  border-color: #3ddcce99;
+  color: var(--science);
+  background: #0d1f21;
+}
+.cluster-quota-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid #3ddcce66;
+  border-radius: 3px;
+  color: var(--science);
+  background: #3ddcce14;
+  font-size: .56rem;
+  font-weight: 850;
+  letter-spacing: .09em;
+  white-space: nowrap;
+}
+.hex-eval-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hex-stage-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid #4856647a;
+  border-radius: 4px;
+  background: radial-gradient(circle at 50% 45%, #192432 0%, #0d1218 85%);
+  overflow-x: auto;
+}
+.hex-svg {
+  width: 100%;
+  max-width: 780px;
+  height: auto;
+  user-select: none;
+  display: block;
+}
+.hex-cell { cursor: pointer; }
+.hex-cell.is-outer-ring {
+  opacity: .42;
+  filter: saturate(.38);
+  transition: opacity .15s ease, filter .15s ease;
+}
+.hex-cell.is-outer-ring:hover {
+  opacity: .78;
+  filter: saturate(.76);
+}
+.hex-fill { transition: filter .15s ease; }
+.hex-cell:hover .hex-fill { filter: brightness(1.18); }
+.hex-border {
+  fill: none;
+  stroke: #7a8a9988;
+  stroke-width: 1.6;
+  pointer-events: none;
+  transition: stroke .15s ease, stroke-width .15s ease;
+}
+.hex-border.is-outer {
+  stroke: #7a8a994d;
+  stroke-width: 1.25;
+  stroke-dasharray: 4 3;
+}
+.hex-border.is-obsolete {
+  stroke: #ed8a38cc;
+  stroke-width: 2.2;
+  stroke-dasharray: 5 3;
+}
+.hex-border.is-ageless {
+  stroke: #c9a65bcc;
+  stroke-width: 2.1;
+}
+.hex-border.is-wonder {
+  stroke: #f0d892e6;
+  stroke-width: 2.3;
+}
+.hex-cell:hover .hex-border {
+  stroke: var(--gold-bright);
+  stroke-width: 2.4;
+  stroke-dasharray: none;
+}
+.hex-border.is-center { stroke: var(--gold-bright); stroke-width: 2.6; }
+.hex-border.is-optimal { stroke: var(--science); stroke-width: 2.5; }
+.hex-border.is-selected {
+  stroke: #ffffff;
+  stroke-width: 2.9;
+  stroke-dasharray: none;
+}
+.hex-spec-badge {
+  fill: var(--science);
+  font-size: 7.5px;
+  font-weight: 900;
+  pointer-events: none;
+  text-anchor: end;
+  paint-order: stroke;
+  stroke: #0b0e13f2;
+  stroke-width: 2.6px;
+}
+.hex-era-badge {
+  fill: #f3b562;
+  font-size: 6.8px;
+  font-weight: 900;
+  pointer-events: none;
+  text-anchor: start;
+  paint-order: stroke;
+  stroke: #0b0e13f2;
+  stroke-width: 2.5px;
+}
+.hex-era-badge.is-ageless { fill: var(--gold-bright); }
+.hex-bg-img { pointer-events: none; }
+.hex-bg-img.full-bleed { opacity: .82; }
+.hex-bg-img.full-bleed-dim { opacity: .44; }
+.hex-bg-img.center-icon { opacity: .98; }
+.hex-bg-img.badge-icon { opacity: .95; }
+.hex-res-backdrop {
+  fill: #0b0f15d9;
+  stroke: #e6cb86c9;
+  stroke-width: 1.35;
+  pointer-events: none;
+}
+.hex-coord-text {
+  fill: #e2e8f0;
+  font-size: 8px;
+  font-weight: 750;
+  pointer-events: none;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #0b0e13e6;
+  stroke-width: 2.6px;
+}
+.hex-outer-tag {
+  fill: #7f8e9d;
+  font-size: 7px;
+  font-weight: 800;
+  pointer-events: none;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #0b0e13e6;
+  stroke-width: 2.4px;
+}
+.hex-score-text {
+  fill: var(--gold-bright);
+  font-size: 9.5px;
+  font-weight: 850;
+  pointer-events: none;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #0b0e13f0;
+  stroke-width: 2.9px;
+}
+.hex-dist-text {
+  fill: var(--passive);
+  font-size: 7.5px;
+  font-weight: 800;
+  pointer-events: none;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #0b0e13f0;
+  stroke-width: 2.6px;
+}
+
+.hex-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 14px;
+  margin-top: 8px;
+  font-size: .56rem;
+  font-weight: 750;
+  color: var(--muted);
+  letter-spacing: .06em;
+}
+.hex-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend-swatch { width: 11px; height: 11px; border-radius: 2px; border: 1px solid #ffffff30; display: inline-block; }
+
+/* Tile inspector & optimal placement ranking */
+.hex-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #53606a78;
+  border-radius: 4px;
+  background: linear-gradient(145deg, #161d26, #10151c 80%);
+}
+.inspector-card {
+  padding: 11px 12px;
+  border: 1px solid #c9a65b55;
+  border-radius: 4px;
+  background: #0d1218d9;
+}
+.inspector-card h3 {
+  margin: 0 0 6px;
+  color: var(--gold-bright);
+  font: 700 .78rem var(--serif);
+  letter-spacing: .1em;
+}
+.inspector-notice {
+  margin: 0;
+  color: var(--muted);
+  font-size: .6rem;
+  line-height: 1.4;
+}
+.inspector-notice.is-warning {
+  color: #f4a49f;
+  font-weight: 750;
+}
+.inspector-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+.metric-box {
+  padding: 6px 8px;
+  border: 1px solid #ffffff14;
+  border-radius: 3px;
+  background: #141b24;
+}
+.metric-box small {
+  display: block;
+  color: var(--muted);
+  font-size: .5rem;
+  font-weight: 750;
+  letter-spacing: .08em;
+}
+.metric-box strong { color: var(--text); font-size: .78rem; font-weight: 800; }
+.neighbors-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.neighbor-chip {
+  padding: 3px 7px;
+  border: 1px solid #65717a70;
+  border-radius: 3px;
+  background: #151c26;
+  color: var(--text);
+  font-size: .55rem;
+  font-weight: 750;
+}
+.optimal-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.optimal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid #c9a65b45;
+  border-radius: 3px;
+  background: #131922;
+  font-size: .6rem;
+  cursor: pointer;
+}
+.optimal-row:hover { border-color: var(--gold-bright); }
+.optimal-row strong { color: var(--gold-bright); }
+.optimal-row span { color: var(--muted); }
+.optimal-row.is-placed {
+  border-color: #3ddcce66;
+  background: #142625;
+}
+.optimal-row.is-placed strong { color: var(--science); }
+.optimal-empty { color: var(--muted); font-size: .58rem; padding: 6px 0; }
+
+.specialist-box {
+  margin-top: 9px;
+  padding: 8px 9px;
+  border: 1px solid #3ddcce52;
+  border-radius: 3px;
+  background: #0d181e;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.specialist-box[hidden] { display: none !important; }
+.specialist-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.specialist-head strong {
+  color: var(--science);
+  font-size: .58rem;
+  font-weight: 850;
+  letter-spacing: .1em;
+}
+.specialist-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.specialist-btn {
+  width: 26px;
+  height: 24px;
+  border: 1px solid #3ddcce78;
+  border-radius: 2px;
+  color: var(--science);
+  background: #10242a;
+  font: 850 .78rem var(--sans);
+  cursor: pointer;
+}
+.specialist-btn:hover { background: var(--science); color: #0c171a; }
+.specialist-count {
+  min-width: 18px;
+  text-align: center;
+  color: var(--text);
+  font-size: .74rem;
+  font-weight: 850;
+}
+.specialist-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  line-height: 1.35;
+}
+
 /* District plan heading and adjacency demand */
 .quarters { padding: clamp(16px, 2.5vw, 28px); }
 .district-plan-heading {
@@ -225,13 +778,7 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
   letter-spacing: .09em;
 }
 .district-plan-heading h2::after { position: absolute; right: -10px; bottom: -23px; width: 7px; height: 7px; border: 1px solid var(--gold); content: ""; background: var(--panel); transform: rotate(45deg); }
-.plan-subtitle {
-  margin: 0;
-  color: var(--muted);
-  font-size: .62rem;
-  font-weight: 700;
-  letter-spacing: .09em;
-}
+.plan-subtitle { margin: 0; color: var(--muted); font-size: .62rem; font-weight: 700; letter-spacing: .09em; }
 .adjacency-demand {
   margin: 0 0 22px;
   padding: 15px 16px;
@@ -260,11 +807,7 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
 }
 .show-all-districts:hover { border-color: var(--gold-bright); color: #17130b; background: var(--gold-bright); }
 .show-all-districts[hidden] { display: none !important; }
-.adjacency-summary {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
-  gap: 8px;
-}
+.adjacency-summary { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 8px; }
 .adjacency-demand-item {
   display: grid;
   min-width: 0;
@@ -296,18 +839,8 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
 .adjacency-filter-status:empty { display: none; }
 
 /* Modular 12-column cluster layout */
-.cluster-list {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  align-items: stretch;
-  gap: 15px;
-}
-.cluster-list.is-filtered {
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-}
-.cluster-list.is-filtered .cluster-card {
-  grid-column: span 12;
-}
+.cluster-list { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: stretch; gap: 15px; }
+.cluster-list.is-filtered .cluster-card { grid-column: span 12; }
 .cluster-card {
   position: relative;
   display: flex;
@@ -325,43 +858,14 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
 .cluster-card[hidden] { display: none !important; }
 .cluster-card::after { position: absolute; top: 0; right: 0; width: 24px; height: 24px; border-top: 1px solid #c9a65b75; border-right: 1px solid #c9a65b75; content: ""; pointer-events: none; }
 .cluster-card:hover { z-index: 1; transform: translateY(-2px); border-color: #c9a65bb0; box-shadow: inset 0 1px #ffffff10, 0 12px 26px #0006, 0 0 16px #c9a65b12; }
-.cluster-card.kind-unique {
-  border-color: #c9a65bc2;
-  background: linear-gradient(145deg, #322a1e, #161a20 76%);
-  box-shadow: inset 0 0 0 1px #c9a65b22, 0 8px 24px #0005;
-}
-.cluster-card.kind-warehouse {
-  border-color: #a77a438c;
-  background: linear-gradient(145deg, #27221c, #15191f 78%);
-}
-.cluster-card.kind-restricted {
-  border-color: #70b7dc78;
-  background: linear-gradient(145deg, #182530, #11171f 78%);
-}
-.cluster-card.kind-standalone,
-.cluster-card.kind-free {
-  border-color: #828e9b75;
-  background: linear-gradient(145deg, #20262f, #131820 78%);
-}
+.cluster-card.kind-unique { border-color: #c9a65bc2; background: linear-gradient(145deg, #322a1e, #161a20 76%); box-shadow: inset 0 0 0 1px #c9a65b22, 0 8px 24px #0005; }
+.cluster-card.kind-warehouse { border-color: #a77a438c; background: linear-gradient(145deg, #27221c, #15191f 78%); }
+.cluster-card.kind-restricted { border-color: #70b7dc78; background: linear-gradient(145deg, #182530, #11171f 78%); }
+.cluster-card.kind-standalone, .cluster-card.kind-free { border-color: #828e9b75; background: linear-gradient(145deg, #20262f, #131820 78%); }
 
 /* Cluster header */
-.cluster-head {
-  display: flex;
-  min-width: 0;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px 14px;
-  padding-bottom: 11px;
-  border-bottom: 1px solid #ffffff14;
-}
-.cluster-head-main {
-  display: flex;
-  min-width: 0;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 10px;
-}
+.cluster-head { display: flex; min-width: 0; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 14px; padding-bottom: 11px; border-bottom: 1px solid #ffffff14; }
+.cluster-head-main { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
 .cluster-districts-badge {
   display: inline-flex;
   align-items: center;
@@ -376,53 +880,14 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
   letter-spacing: .07em;
   white-space: nowrap;
 }
-.cluster-card.kind-warehouse .cluster-districts-badge {
-  border-color: #c59a61;
-  background: linear-gradient(145deg, #deb77f, #9c6e38);
-}
-.cluster-card.kind-restricted .cluster-districts-badge {
-  border-color: #8fd0ee;
-  background: linear-gradient(145deg, #bfe7f8, #63a4c7);
-}
-.cluster-title-group {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 3px;
-}
-.cluster-title {
-  margin: 0;
-  color: var(--gold-bright);
-  font: 700 .86rem var(--serif);
-  letter-spacing: .09em;
-  line-height: 1.2;
-}
-.cluster-rule {
-  color: var(--muted);
-  font-size: .58rem;
-  font-weight: 750;
-  letter-spacing: .09em;
-}
-.cluster-head-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 7px;
-}
-.cluster-adj-strip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 5px;
-  border: 1px solid #c9a65b45;
-  border-radius: 3px;
-  background: #0d1218cc;
-}
-.cluster-adj-mini {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-}
+.cluster-card.kind-warehouse .cluster-districts-badge { border-color: #c59a61; background: linear-gradient(145deg, #deb77f, #9c6e38); }
+.cluster-card.kind-restricted .cluster-districts-badge { border-color: #8fd0ee; background: linear-gradient(145deg, #bfe7f8, #63a4c7); }
+.cluster-title-group { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
+.cluster-title { margin: 0; color: var(--gold-bright); font: 700 .86rem var(--serif); letter-spacing: .09em; line-height: 1.2; }
+.cluster-rule { color: var(--muted); font-size: .58rem; font-weight: 750; letter-spacing: .09em; }
+.cluster-head-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.cluster-adj-strip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 5px; border: 1px solid #c9a65b45; border-radius: 3px; background: #0d1218cc; }
+.cluster-adj-mini { width: 24px; height: 24px; object-fit: contain; }
 .district-tags { display: flex; min-height: 0; flex-wrap: wrap; align-items: center; gap: 5px; }
 .district-tags span {
   display: inline-flex;
@@ -456,22 +921,9 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
 .cluster-card.kind-warehouse .cluster-note { border-left-color: var(--bronze); }
 
 /* Buildings inside each cluster */
-.cluster-buildings {
-  display: grid;
-  flex: 1;
-  width: 100%;
-  min-width: 0;
-  grid-template-columns: repeat(var(--b-cols, 2), minmax(0, 1fr));
-  align-items: stretch;
-  gap: 10px;
-}
-.cluster-card.kind-unique .cluster-buildings {
-  grid-template-columns: repeat(2, minmax(0, 340px));
-  justify-content: center;
-}
-.cluster-card.single-building .cluster-buildings {
-  grid-template-columns: minmax(0, 1fr);
-}
+.cluster-buildings { display: grid; flex: 1; width: 100%; min-width: 0; grid-template-columns: repeat(var(--b-cols, 2), minmax(0, 1fr)); align-items: stretch; gap: 10px; }
+.cluster-card.kind-unique .cluster-buildings { grid-template-columns: repeat(2, minmax(0, 340px)); justify-content: center; }
+.cluster-card.single-building .cluster-buildings { grid-template-columns: minmax(0, 1fr); }
 .district-building {
   position: relative;
   z-index: 0;
@@ -489,14 +941,8 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
   transition: opacity .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease;
 }
 .district-building::before { position: absolute; z-index: -1; inset: 0; content: ""; background: linear-gradient(155deg, #ffffff0c, transparent 36%, #080b1059 100%), radial-gradient(ellipse at 50% 22%, #ffffff12, transparent 53%); pointer-events: none; }
-.district-building.adj-match {
-  border-color: var(--gold-bright);
-  box-shadow: inset 0 0 0 1px #e6cb8640, 0 0 14px #c9a65b33;
-}
-.district-building.adj-dim {
-  opacity: .38;
-  filter: saturate(.55);
-}
+.district-building.adj-match { border-color: var(--gold-bright); box-shadow: inset 0 0 0 1px #e6cb8640, 0 0 14px #c9a65b33; }
+.district-building.adj-dim { opacity: .38; filter: saturate(.55); }
 .district-roles { display: flex; min-height: 26px; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; justify-content: center; gap: 4px; margin: 0 0 6px; }
 .role-chip {
   padding: 3px 7px;
@@ -526,14 +972,7 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
 .district-building strong { color: #f3eddf; font-size: .79rem; font-weight: 800; line-height: 1.28; letter-spacing: .07em; overflow-wrap: anywhere; }
 
 /* Compact base yields line */
-.district-base-yields {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  margin: 6px 0 4px;
-}
+.district-base-yields { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px; margin: 6px 0 4px; }
 .base-yield-pill {
   display: inline-flex;
   align-items: center;
@@ -549,12 +988,7 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
   line-height: 1;
   letter-spacing: .02em;
 }
-.base-yield-icon {
-  width: 19px;
-  height: 19px;
-  object-fit: contain;
-  filter: drop-shadow(0 1px 2px #0009);
-}
+.base-yield-icon { width: 19px; height: 19px; object-fit: contain; filter: drop-shadow(0 1px 2px #0009); }
 
 /* Placement adjacency block (gold) */
 .district-adjacency { width: 100%; min-height: 66px; margin-top: auto; padding-top: 8px; color: var(--muted); font-size: .65rem; line-height: 1.35; overflow-wrap: anywhere; }
@@ -564,31 +998,10 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
 .adjacency-icon:hover { transform: translateY(-2px) scale(1.04); border-color: #c9a65b9c; box-shadow: 0 4px 9px #0008, 0 0 9px #c9a65b30; }
 
 /* Passive city-wide tile bonuses (cool steel-cyan accent) */
-.district-passive {
-  width: 100%;
-  margin-top: 8px;
-  padding-top: 7px;
-  border-top: 1px dashed var(--passive-border);
-}
-.district-name + .district-passive,
-.district-base-yields + .district-passive {
-  margin-top: auto;
-  padding-top: 9px;
-}
-.district-passive-label {
-  display: block;
-  margin-bottom: 5px;
-  color: var(--passive);
-  font-size: .54rem;
-  font-weight: 850;
-  letter-spacing: .15em;
-}
-.passive-bonus-list {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-}
+.district-passive { width: 100%; margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--passive-border); }
+.district-name + .district-passive, .district-base-yields + .district-passive { margin-top: auto; padding-top: 9px; }
+.district-passive-label { display: block; margin-bottom: 5px; color: var(--passive); font-size: .54rem; font-weight: 850; letter-spacing: .15em; }
+.passive-bonus-list { display: flex; flex-direction: column; align-items: center; gap: 5px; }
 .passive-bonus-pill {
   display: inline-flex;
   max-width: 100%;
@@ -602,39 +1015,11 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
   background: #0b121ac9;
   box-shadow: inset 0 1px #ffffff0a;
 }
-.passive-yield {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  color: var(--text);
-  font-size: .7rem;
-  font-weight: 850;
-}
+.passive-yield { display: inline-flex; align-items: center; gap: 3px; color: var(--text); font-size: .7rem; font-weight: 850; }
 .passive-yield img { width: 20px; height: 20px; object-fit: contain; }
-.passive-on {
-  color: var(--passive);
-  font-size: .52rem;
-  font-weight: 850;
-  letter-spacing: .1em;
-  opacity: .9;
-}
-.passive-targets {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-}
-.passive-target-icon {
-  display: inline-block;
-  width: 24px;
-  height: 24px;
-  padding: 2px;
-  border: 1px solid #70b7dc38;
-  border-radius: 3px;
-  background: #101924;
-  object-fit: contain;
-}
+.passive-on { color: var(--passive); font-size: .52rem; font-weight: 850; letter-spacing: .1em; opacity: .9; }
+.passive-targets { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; }
+.passive-target-icon { display: inline-block; width: 24px; height: 24px; padding: 2px; border: 1px solid #70b7dc38; border-radius: 3px; background: #101924; object-fit: contain; }
 
 .district-effects { width: 100%; min-height: 40px; margin-top: 7px; padding-top: 7px; border-top: 1px solid #c9a65b38; }
 .district-effects-label { display: block; color: var(--gold-bright); font-size: .56rem; font-weight: 850; letter-spacing: .15em; }
@@ -644,9 +1029,9 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
 .district-effect span { color: var(--muted); font-size: .58rem; font-weight: 800; }
 .pair-list-empty { grid-column: 1 / -1; padding: 22px; border: 1px dashed #7a613080; color: var(--muted); text-align: center; }
 
-/* Tablet breakpoint */
 @media (max-width: 1120px) {
   main { width: min(100% - 32px, 1580px); }
+  .hex-workspace { grid-template-columns: minmax(0, 1fr); }
   .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .controls.single-civ > label { grid-column: 1 / -1; }
   .era-selector { grid-column: 1 / -1; }
@@ -657,11 +1042,10 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
   .cluster-card[data-count="5"] .cluster-buildings { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .cluster-card[data-count="4"] .cluster-buildings { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .cluster-card[data-count="3"] .cluster-buildings { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .cluster-card[data-count="2"] .cluster-buildings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cluster-card[data-count="2"] .cluster-buildings,
   .cluster-card.kind-unique .cluster-buildings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* Mobile landscape & small tablet: 3 buildings per row inside clusters, 2-3 standalone per row */
 @media (max-width: 780px) {
   .hud-header { min-height: 60px; gap: 10px; padding: 9px 14px; }
   .brand-emblem { width: 32px; height: 32px; }
@@ -671,8 +1055,8 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
   .hud-context-divider { display: none; }
   .hud-context-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   main { width: min(100% - 16px, 1580px); padding: 14px 0 32px; }
-  .planner { margin-top: 12px; }
-  .controls-panel { padding: 11px; }
+  .planner, .hex-map-panel { margin-top: 12px; }
+  .controls-panel, .hex-map-panel { padding: 11px; }
   .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .controls.single-civ > label { grid-column: 1 / -1; }
   .era-selector { grid-column: 1 / -1; gap: 6px; }
@@ -700,6 +1084,13 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
   .adjacency-demand-copy strong { font-size: .58rem; letter-spacing: .03em; }
   .adjacency-demand-count { width: 26px; height: 28px; font-size: .72rem; }
   .adjacency-filter-status { margin-top: 8px; font-size: .56rem; }
+  .district-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+  .district-pick-btn { min-height: 42px; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 5px; padding: 4px 6px; }
+  .district-pick-icon { width: 30px; height: 30px; }
+  .district-pick-icon img { width: 25px; height: 25px; }
+  .district-pick-copy strong { font-size: .56rem; }
+  .district-pick-copy small { font-size: .44rem; }
+  .district-pick-status { min-width: 24px; height: 20px; font-size: .48rem; }
 
   .cluster-list { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px; }
   .cluster-list.is-filtered { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -728,13 +1119,7 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
   .district-building { min-height: 0; padding: 8px 6px 7px; }
   .district-roles { min-height: 0; gap: 3px; margin: 0 0 5px; }
   .role-chip { padding: 2px 5px; font-size: .49rem; letter-spacing: .04em; }
-  .district-building .building-icon.district-icon {
-    width: 54px;
-    height: 54px;
-    margin: 2px auto 6px;
-    padding: 3px;
-    box-shadow: 0 4px 10px #0007, inset 0 1px #ffffff25, 0 0 0 3px #0b0e1370;
-  }
+  .district-building .building-icon.district-icon { width: 54px; height: 54px; margin: 2px auto 6px; padding: 3px; box-shadow: 0 4px 10px #0007, inset 0 1px #ffffff25, 0 0 0 3px #0b0e1370; }
   .district-name { min-height: 0; margin-bottom: 2px; }
   .district-building strong { font-size: .65rem; line-height: 1.2; letter-spacing: .04em; }
   .district-base-yields { gap: 3px; margin: 4px 0 3px; }
@@ -745,8 +1130,7 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
   .district-adjacency-icons { min-height: 0; gap: 4px; }
   .adjacency-icon { width: 32px; height: 32px; padding: 2px; border-radius: 3px; }
   .district-passive { margin-top: 6px; padding-top: 6px; }
-  .district-name + .district-passive,
-  .district-base-yields + .district-passive { margin-top: auto; padding-top: 6px; }
+  .district-name + .district-passive, .district-base-yields + .district-passive { margin-top: auto; padding-top: 6px; }
   .district-passive-label { margin-bottom: 4px; font-size: .46rem; letter-spacing: .1em; }
   .passive-bonus-pill { gap: 4px; padding: 3px 5px; }
   .passive-yield { font-size: .59rem; gap: 2px; }
@@ -760,7 +1144,6 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
   .district-effect span { font-size: .49rem; }
 }
 
-/* Mobile portrait: 2 crisp buildings per row inside clusters, 2 standalone per row */
 @media (max-width: 540px) {
   .adjacency-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cluster-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -833,6 +1216,111 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
       <label id="synLabel">SYNCRETISM<select id="synCiv"></select></label>
     </div>
   </section>
+
+  <!-- Interactive Settlement Hex Map -->
+  <section class="panel hex-map-panel" aria-labelledby="hexMapHeading">
+    <div class="hex-map-heading">
+      <h2 id="hexMapHeading">SETTLEMENT HEX MAP · RINGS 1–3 BUILDABLE · RING 4 ADJACENCY ONLY</h2>
+      <div class="settlement-bar">
+        <select id="settlementSelect" class="settlement-select" aria-label="Active settlement"></select>
+        <div id="settlementRenameBox" class="settlement-rename-box" hidden>
+          <input type="text" id="settlementRenameInput" class="settlement-rename-input" maxlength="32" aria-label="Settlement name">
+          <button type="button" class="hex-action-btn primary" id="saveRenameBtn">SAVE</button>
+          <button type="button" class="hex-action-btn" id="cancelRenameBtn">CANCEL</button>
+        </div>
+        <button type="button" class="hex-action-btn" id="renameSettlementBtn">RENAME</button>
+        <button type="button" class="hex-action-btn primary" id="addSettlementBtn">+ NEW</button>
+        <button type="button" class="hex-action-btn danger" id="deleteSettlementBtn">DELETE</button>
+        <button type="button" class="hex-action-btn primary" id="autoPlaceBtn" title="AUTO-PLACE ALL UNPLACED DISTRICTS OF CURRENT ERA (OPTIMIZING FOR NEEDED WONDERS WITHOUT PLACING THEM)">AUTO-PLACE</button>
+        <button type="button" class="hex-action-btn" id="clearDistrictsBtn" title="REMOVE PLACED DISTRICTS &amp; WONDERS ONLY">CLEAR DISTRICTS</button>
+      </div>
+    </div>
+
+    <div class="hex-workspace">
+      <div>
+        <div class="hex-toolbar" id="hexToolbar" role="group" aria-label="Hex map brush tools">
+          <button type="button" class="brush-btn active" data-brush="mountain"><img src="assets/mountain.png" alt=""><span>MOUNTAIN</span></button>
+          <button type="button" class="brush-btn" data-brush="wonder"><img src="assets/natural_wonder.png" alt=""><span>NAT. WONDER</span></button>
+          <button type="button" class="brush-btn" data-brush="resource"><img src="assets/resource.png" alt=""><span>RESOURCE</span></button>
+          <button type="button" class="brush-btn" data-brush="coast"><img src="assets/coastal.png" alt=""><span>COASTAL</span></button>
+          <button type="button" class="brush-btn" data-brush="river"><img src="assets/navigable_river.png" alt=""><span>NAV. RIVER</span></button>
+          <button type="button" class="brush-btn" data-brush="minor_river" title="MINOR RIVER (VALID FOR BATH, GRISTMILL & SAWMILL)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" fill="#173036" stroke="#70b7dc88"/><path d="M5 19C8 14 10 14 12 11s3-3 7-6" fill="none" stroke="#70d4f0" stroke-width="3" stroke-linecap="round"/></svg>
+            <span>MINOR RIVER</span>
+          </button>
+          <button type="button" class="brush-btn" data-brush="rough" title="ROUGH TERRAIN (BONUS FOR PARTHENON, MOTTE, GOBEN & LECTURE HALL)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" fill="#2b251f" stroke="#a77a4388"/><path d="M4 17 9 9l4 5 3-4 4 7H4Z" fill="#a77a43"/></svg>
+            <span>ROUGH</span>
+          </button>
+          <button type="button" class="brush-btn" data-brush="vegetation" title="VEGETATION (BONUS FOR K'UH NAH & CITY PARK)"><img src="assets/redwood_forest.png" alt=""><span>VEGETATION</span></button>
+          <button type="button" class="brush-btn" data-brush="inspect"><span>INSPECT</span></button>
+          <button type="button" class="brush-btn" data-brush="clear"><span>CLEAR</span></button>
+        </div>
+
+        <div class="hex-eval-bar">
+          <div class="hex-eval-head">
+            <span class="hex-eval-label">ACTIVE URBAN DISTRICT / WONDER · CLICK TO PLACE OR EVALUATE</span>
+            <div class="hex-eval-controls">
+              <span id="clusterQuotaBadge" class="cluster-quota-badge" aria-live="polite">0 / 0 PLACED</span>
+            </div>
+          </div>
+          <div id="districtPicker" class="district-picker" role="group" aria-label="Select active district or wonder for evaluation and placement"></div>
+        </div>
+
+        <div class="hex-stage-box">
+          <svg id="hexSvg" class="hex-svg" viewBox="-356 -322 712 644" role="img" aria-label="Settlement hexagonal map with Palace at 0,0, buildable rings 1 to 3, and outer adjacency ring 4"></svg>
+          <div class="hex-legend">
+            <span><i class="legend-swatch" style="background:#5a4624;border-color:#e6cb86"></i>PALACE</span>
+            <span><i class="legend-swatch" style="background:#384452"></i>MOUNTAIN</span>
+            <span><i class="legend-swatch" style="background:#2d3c4c"></i>NAT. WONDER</span>
+            <span><i class="legend-swatch" style="background:#4b3b1c;border-color:#e6cb86"></i>BUILT WONDER (URBAN)</span>
+            <span><i class="legend-swatch" style="background:#3d3522"></i>RESOURCE</span>
+            <span><i class="legend-swatch" style="background:#193549"></i>COASTAL</span>
+            <span><i class="legend-swatch" style="background:#1b4353"></i>NAV. RIVER</span>
+            <span><i class="legend-swatch" style="background:#173238;border-color:#70d4f0"></i>MINOR RIVER</span>
+            <span><i class="legend-swatch" style="background:#2e2822"></i>ROUGH</span>
+            <span><i class="legend-swatch" style="background:#182e22"></i>VEGETATION</span>
+            <span><i class="legend-swatch" style="background:#263b34;border-color:#3ddcce"></i>PLACED</span>
+            <span><i class="legend-swatch" style="background:#2b2016;border-style:dashed;border-color:#ed8a38"></i>OBSOLETE (OVERBUILD)</span>
+            <span><i class="legend-swatch" style="background:#0d121a;border-style:dashed;border-color:#7a8a99;opacity:.5"></i>RING 4 (ADJ ONLY)</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="hex-inspector" aria-live="polite">
+        <div class="inspector-card">
+          <h3 id="inspTitle">TILE (0, 0) · PALACE</h3>
+          <p id="inspSummary" class="inspector-notice"></p>
+          <div class="inspector-metrics">
+            <div class="metric-box"><small>DISTANCE FROM PALACE</small><strong id="inspDist">0 HEX</strong></div>
+            <div class="metric-box"><small>DISTRICT ADJACENCY</small><strong id="inspAdj">+0</strong></div>
+            <div class="metric-box"><small>PROXIMITY WEIGHT</small><strong id="inspProx">100%</strong></div>
+            <div class="metric-box"><small>TACTICAL SCORE</small><strong id="inspScore">0.0</strong></div>
+          </div>
+          <div id="specialistBox" class="specialist-box" hidden>
+            <div class="specialist-head">
+              <strong>SPECIALISTS ON TILE</strong>
+              <div class="specialist-stepper">
+                <button type="button" class="specialist-btn" id="specMinusBtn" aria-label="Remove specialist">-</button>
+                <span id="specCountText" class="specialist-count">0</span>
+                <button type="button" class="specialist-btn" id="specPlusBtn" aria-label="Add specialist">+</button>
+              </div>
+            </div>
+            <p class="specialist-note">+2 SCI, +2 CULT &amp; +50% TILE ADJACENCY · -2 FOOD &amp; -2 HAPPINESS EACH.</p>
+          </div>
+          <div style="margin-top:8px;color:var(--gold-bright);font-size:.55rem;font-weight:800;letter-spacing:.1em">6 NEIGHBORS (AXIAL ADJACENCY)</div>
+          <div class="neighbors-list" id="inspNeighbors"></div>
+        </div>
+
+        <div class="inspector-card">
+          <h3>TOP OPTIMAL TILES (RINGS 1–3)</h3>
+          <p style="margin:0;color:var(--muted);font-size:.56rem;line-height:1.35">RANKED BY 1-DISTRICT 6-NEIGHBOR ADJACENCY (INCLUDING RING 4 &amp; NEIGHBOR BUILDINGS) &amp; PROXIMITY.</p>
+          <div class="optimal-list" id="optimalTilesList"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
   <div class="planner">
     <section class="panel quarters" aria-labelledby="planHeading">
       <div class="district-plan-heading">
@@ -859,6 +1347,7 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
 </section>
 </main>
 <script>
+// Core game catalog: civilizations and building definitions across all three ages
 const CIVILIZATIONS={"Antiquity":["Achaemenid Persian","Aksumite","Assyrian","Babylonian","Carthaginian","Egyptian","Gallic","Greek","Han","Heian","Khmer","Mauryan","Maya","Mississippian","Roman","Silla","Tongan"],"Exploration":["Abbasid","Bulgarian","Chola","English","Goryeo","Hawaiian","Icelandic","Incan","Majapahit","Ming","Mongolian","Norman","Pirate","Sengoku","Shawnee","Songhai","Spanish","Vietnamese"],"Modern":["American","British","Bugandan","French Imperial","Joseon","Meiji Japanese","Mexican","Mughal","Nepalese","Ottoman","Prussian","Qajar","Qing","Russian","Siamese"]};
 const BUILDINGS=[{"name":"Academy","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+4 Science. 3 Great Work slots.","adjacency":"+1 Science per Wonder & Resource.","types":["Science"],"placement":"N/A"},{"name":"Altar","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+3 Happiness. Beneficios adicionales de Pantheons.","adjacency":"+1 Culture per Hawilt; +1 Science per Vegetation; +1 Happiness per Wonder, Unique Quarter o cualquier rasgo de terreno estándar.","types":["Happiness"],"placement":"N/A. Se puede colocar en Towns."},{"name":"Amphitheater","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+4 Culture. +10% Production hacia Wonders.","adjacency":"+1 Culture per Mountain, Wonder o Natural Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Ancient Bridge","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+4 Gold. Permite cruzar a Land Units sin embarcar.","adjacency":"N/A","types":["Bridge"],"placement":"Navigable River. Se puede comprar en Towns."},{"name":"Ancient Walls","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+100 HP al District. Actúa como Fortified District (debe conquistarse para capturar el Settlement).","adjacency":"N/A","types":["Fortification"],"placement":"City Center o adyacente a otro Fortified District."},{"name":"Arena","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+4 Happiness.","adjacency":"+1 Happiness en Quarters; +1 Happiness per Mountain, Natural Wonder o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Barracks","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+3 Production. Punto de aparición de Land Units entrenadas. +10% Production hacia Land Units.","adjacency":"+1 Production per Resource o Wonder.","types":["Production","Military"],"placement":"N/A"},{"name":"Bath","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+4 Food. +10% Growth Rate.","adjacency":"+1 Food per Coast, Navigable River o Wonder.","types":["Food"],"placement":"River"},{"name":"Blacksmith","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+4 Production.","adjacency":"+1 Production en Quarters; +1 Production per Resource o Wonder.","types":["Production"],"placement":"N/A"},{"name":"Brickyard","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+1 Production.","adjacency":"+1 Production en Clay Pits, Mines y Quarries.","types":["Production Warehouse"],"placement":"N/A"},{"name":"City Hall","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+3 Food per Age; +3 Happiness per Age; +3 Production per Age (solo en City).","adjacency":"N/A","types":["Central"],"placement":"N/A"},{"name":"Fishing Quay","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+1 Food.","adjacency":"+1 Food en Fishing Boats.","types":["Food Warehouse"],"placement":"Coast, Lake, Navigable River."},{"name":"Garden","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+3 Food; +2 Happiness.","adjacency":"+1 Food per Coast, Navigable River o Wonder.","types":["Food","Happiness"],"placement":"N/A"},{"name":"Granary","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+1 Food.","adjacency":"+1 Food en Farms, Pastures y Plantations.","types":["Food Warehouse"],"placement":"N/A"},{"name":"Harbor","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+1 Production.","adjacency":"+1 Production en Fishing Boats.","types":["Production Warehouse"],"placement":"Coast, Lake, Navigable River."},{"name":"Library","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+3 Science. 2 Great Work slots.","adjacency":"+1 Science per Resource o Wonder.","types":["Science"],"placement":"N/A"},{"name":"Lighthouse","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+4 Gold. 2 Resource slots.","adjacency":"+1 Gold per Coast, Navigable River o Wonder.","types":["Gold"],"placement":"Coast"},{"name":"Market","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+3 Gold. 1 Resource slot.","adjacency":"+1 Gold per Coast, Navigable River o Wonder.","types":["Gold"],"placement":"N/A"},{"name":"Monument","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+3 Culture; +2 Influence.","adjacency":"+1 Culture per Mountain, Natural Wonder o Wonder.","types":["Culture","Diplomacy"],"placement":"N/A"},{"name":"Palace","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+5 Food per Age; +5 Production per Age; +5 Happiness per Age.","adjacency":"+1 Science y Culture per Quarter.","types":["Central"],"placement":"N/A"},{"name":"Saw Pit","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+1 Production.","adjacency":"+1 Production en Camps y Woodcutters.","types":["Production Warehouse"],"placement":"N/A"},{"name":"Villa","age":"Antiquity","category":"Standard","uniqueTo":null,"effects":"+3 Influence; +3 Happiness.","adjacency":"+1 Happiness per Mountain, Natural Wonder o Wonder.","types":["Happiness","Diplomacy"],"placement":"N/A"},{"name":"Citadel","age":"Antiquity","category":"Unique","uniqueTo":"Assyrian","effects":"+3 Production. Actúa como Fortified District (debe conquistarse para capturar el Settlement).","adjacency":"+2 Happiness si se construye en Flat tile; +1 Production per Wonder.","types":["Production","Fortification"],"placement":"N/A"},{"name":"Royal Library","age":"Antiquity","category":"Unique","uniqueTo":"Assyrian","effects":"+3 Science. 2 Great Work slots.","adjacency":"+1 Happiness per River; +1 Science per Wonder.","types":["Science"],"placement":"N/A"},{"name":"Cothon","age":"Antiquity","category":"Unique","uniqueTo":"Carthaginian","effects":"+2 Production.","adjacency":"+1 Production per Coastal o Navigable River Tile; +1 Production per Wonder.","types":["Production","Water"],"placement":"Coast"},{"name":"Dockyard","age":"Antiquity","category":"Unique","uniqueTo":"Carthaginian","effects":"+2 Gold.","adjacency":"+1 Food per District, Resource o Wonder.","types":["Gold","Water"],"placement":"Coast"},{"name":"Mastaba","age":"Antiquity","category":"Unique","uniqueTo":"Egyptian","effects":"+3 Culture.","adjacency":"+1 Gold per Desert o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Mortuary Temple","age":"Antiquity","category":"Unique","uniqueTo":"Egyptian","effects":"+3 Gold.","adjacency":"+1 Happiness per Navigable River o Wonder.","types":["Gold"],"placement":"N/A"},{"name":"Goben","age":"Antiquity","category":"Unique","uniqueTo":"Gallic","effects":"+2 Happiness. +15% Production y Gold al entrenar/producir Military Units si está en Rough Terrain. Convierte el District en Fortified District.","adjacency":"+2 Production desde casillas de otra Civilization; +1 Production desde Wonders.","types":["Happiness"],"placement":"N/A"},{"name":"Parthenon (Coligny Quinquennium)","age":"Antiquity","category":"Unique","uniqueTo":"Gallic","effects":"+2 Happiness. Convierte el District en Fortified District.","adjacency":"+1 Culture per Breathtaking tile o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Odeon","age":"Antiquity","category":"Unique","uniqueTo":"Greek","effects":"+3 Happiness.","adjacency":"+1 Culture per Quarters o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Parthenon (Agoge)","age":"Antiquity","category":"Unique","uniqueTo":"Greek","effects":"+3 Culture. +2 Influence si se coloca en Rough Terrain.","adjacency":"+1 Culture per Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Dharamshala","age":"Antiquity","category":"Unique","uniqueTo":"Mauryan","effects":"+3 Happiness.","adjacency":"+1 Science per Quarters o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Vihara","age":"Antiquity","category":"Unique","uniqueTo":"Mauryan","effects":"+3 Happiness.","adjacency":"+1 Culture per Mountain o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Jalaw","age":"Antiquity","category":"Unique","uniqueTo":"Maya","effects":"+3 Happiness.","adjacency":"+1 Culture per Quarters o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"K'uh Nah","age":"Antiquity","category":"Unique","uniqueTo":"Maya","effects":"+3 Science. +2 Science adicionales si se coloca en Vegetation.","adjacency":"+1 Science per Wonder.","types":["Science"],"placement":"N/A"},{"name":"Basilica","age":"Antiquity","category":"Unique","uniqueTo":"Roman","effects":"+3 Influence.","adjacency":"+1 Gold per Culture Building o Wonder.","types":["Diplomacy"],"placement":"N/A"},{"name":"Temple of Jupiter","age":"Antiquity","category":"Unique","uniqueTo":"Roman","effects":"+3 Happiness.","adjacency":"+1 Culture per Happiness Building o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Lecture Hall","age":"Antiquity","category":"Unique","uniqueTo":"Silla","effects":"+3 Culture. +1 Resource Capacity si se construye en Rough Terrain.","adjacency":"+1 Culture per Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Pagoda","age":"Antiquity","category":"Unique","uniqueTo":"Silla","effects":"+3 Happiness.","adjacency":"+1 Influence per Mountain tile, Natural Wonder o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Langi","age":"Antiquity","category":"Unique","uniqueTo":"Tongan","effects":"+3 Culture.","adjacency":"+1 Food per Resource o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Vaikaukau","age":"Antiquity","category":"Unique","uniqueTo":"Tongan","effects":"+3 Happiness.","adjacency":"+1 Culture per Coastal tile o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Armorer","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+8 Production. Punto de aparición de Military Units entrenadas. +10% Production hacia Land Units.","adjacency":"+1 Production per Resource (+2 Production para Iron y Horses) o Wonder.","types":["Production","Military"],"placement":"N/A"},{"name":"Bank","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+8 Gold.","adjacency":"+1 Gold en Quarters; +1 Gold per Coast, Navigable River o Wonder.","types":["Gold"],"placement":"N/A"},{"name":"Bazaar","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+6 Gold. 1 Resource slot.","adjacency":"+1 Gold per Coast, Navigable River o Wonder.","types":["Gold"],"placement":"N/A"},{"name":"Dungeon","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+6 Production; +4 Influence.","adjacency":"+1 Production per Resource y Wonder.","types":["Production","Diplomacy"],"placement":"N/A"},{"name":"Gristmill","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+4 Food.","adjacency":"+1 Food en Farms, Pastures y Plantations.","types":["Food Warehouse"],"placement":"River"},{"name":"Guildhall","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+6 Influence; +6 Gold.","adjacency":"+1 Gold per Coast, Navigable River o Wonder.","types":["Gold","Diplomacy"],"placement":"N/A"},{"name":"Hospital","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+8 Food. +15% Growth Rate.","adjacency":"+1 Food per Coast, Navigable River o Wonder.","types":["Food"],"placement":"N/A"},{"name":"Inn","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+6 Food; +4 Happiness.","adjacency":"+1 Food per Coast, Navigable River o Wonder.","types":["Food","Happiness"],"placement":"N/A"},{"name":"Kiln","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+6 Culture. +10% Production hacia Wonders.","adjacency":"+1 Culture per Mountain, Natural Wonder o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Medieval Bridge","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+4 Gold. Permite cruzar Navigable river a Land Units sin embarcar.","adjacency":"N/A","types":["Bridge"],"placement":"Navigable River. Se puede comprar en Towns."},{"name":"Medieval Walls","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"Añade 100 HP al District. Actúa como Fortified District (debe conquistarse para capturar el Settlement).","adjacency":"N/A","types":["Fortification"],"placement":"City Center o adyacente a otro Fortified District."},{"name":"Menagerie","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+8 Happiness.","adjacency":"+1 Happiness en Camps y Pastures; +1 Happiness per Mountain, Natural Wonder o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Observatory","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+6 Science.","adjacency":"+1 Science per Resource, Wonder o Mountain.","types":["Science"],"placement":"N/A"},{"name":"Pavilion","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+8 Culture.","adjacency":"+1 Happiness en Quarters; +1 Culture per Mountain, Natural Wonder o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Sawmill","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+3 Production.","adjacency":"+1 Production en Camps y Woodcutters.","types":["Production Warehouse"],"placement":"River"},{"name":"Shipyard","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+8 Production. +10% Production hacia Naval Units. Punto de aparición de Naval Units entrenadas.","adjacency":"+1 Production per Resource (+2 Production para Hardwood y Niter) o Wonder.","types":["Production","Military"],"placement":"Coast o Navigable River"},{"name":"Stonecutter","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+3 Production.","adjacency":"+1 Production en Mines y Quarries.","types":["Production Warehouse"],"placement":"N/A"},{"name":"Temple","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+6 Happiness. 1 Great Work slot. Permite entrenar Missionaries en este Settlement.","adjacency":"+1 Happiness per Mountain, Natural Wonder o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"University","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+8 Science.","adjacency":"+1 Science en Quarters; +1 Science per Resource o Wonder.","types":["Science"],"placement":"N/A"},{"name":"Wharf","age":"Exploration","category":"Standard","uniqueTo":null,"effects":"+6 Food. 2 Resource slots.","adjacency":"N/A","types":["Food"],"placement":"Coast o Navigable River"},{"name":"Mosque","age":"Exploration","category":"Unique","uniqueTo":"Abbasid","effects":"+6 Happiness. Desbloquea la posibilidad de fundar una Religion.","adjacency":"+1 Culture per Happiness Building o Wonder; +1 Happiness per Culture Building o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Madrasa","age":"Exploration","category":"Unique","uniqueTo":"Abbasid","effects":"+6 Science.","adjacency":"+1 Science per Quarter, Science Building o Wonder.","types":["Science"],"placement":"N/A"},{"name":"Anjuvannam","age":"Exploration","category":"Unique","uniqueTo":"Chola","effects":"+6 Gold. +50% Production hacia Naval Units.","adjacency":"+1 Gold per Coast, Navigable River o Wonder.","types":["Gold","Military"],"placement":"Adjacent to Coast"},{"name":"Manigramam","age":"Exploration","category":"Unique","uniqueTo":"Chola","effects":"+6 Happiness.","adjacency":"+1 Happiness per Gold Building o Wonder; +1 Gold per Wonder.","types":["Happiness"],"placement":"Adjacent to Coast"},{"name":"Chapel","age":"Exploration","category":"Unique","uniqueTo":"English","effects":"+3 Gold. 2 Great Work Slots.","adjacency":"+1 Happiness per Culture Building o Wonder.","types":["Gold"],"placement":"N/A"},{"name":"Chapter House","age":"Exploration","category":"Unique","uniqueTo":"English","effects":"+3 Culture.","adjacency":"+1 Culture per Happiness Building o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Candi Bentar","age":"Exploration","category":"Unique","uniqueTo":"Majapahit","effects":"+6 Culture.","adjacency":"+1 Culture per Coast, Navigable River o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Meru","age":"Exploration","category":"Unique","uniqueTo":"Majapahit","effects":"+6 Happiness.","adjacency":"+2 Happiness en Natural Wonders; +1 Happiness per Mountain o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Bailey","age":"Exploration","category":"Unique","uniqueTo":"Norman","effects":"+6 Culture. Actúa como Fortified District (debe conquistarse para capturar el Settlement).","adjacency":"+1 Culture per Fortification o Wonder.","types":["Culture","Fortification"],"placement":"N/A"},{"name":"Motte","age":"Exploration","category":"Unique","uniqueTo":"Norman","effects":"+6 Happiness o +10 Happiness si se coloca en Rough Terrain. Actúa como Fortified District (debe conquistarse para capturar el Settlement).","adjacency":"+1 Happiness per Wonder.","types":["Happiness","Fortification"],"placement":"N/A"},{"name":"Naval Arsenal","age":"Exploration","category":"Unique","uniqueTo":"Pirate","effects":"4 Gold.","adjacency":"+1 Gold per Resource o Wonder.","types":["Gold","Water"],"placement":"Coast"},{"name":"Naval Station","age":"Exploration","category":"Unique","uniqueTo":"Pirate","effects":"5 Production.","adjacency":"+1 Production per Military Building o Gold Building, y Wonder.","types":["Production","Water"],"placement":"Coast"},{"name":"Casa de Contratación","age":"Exploration","category":"Unique","uniqueTo":"Spanish","effects":"+6 Gold.","adjacency":"+1 Gold per Navigable River, Resource o Wonder.","types":["Gold"],"placement":"Adjacent to Coast en las homelands"},{"name":"Casa Consistorial","age":"Exploration","category":"Unique","uniqueTo":"Spanish","effects":"+6 Culture.","adjacency":"+1 Culture per Quarter y Wonder.","types":["Culture"],"placement":"Adjacent to Coast en las homelands"},{"name":"Aerodrome","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Production. Permite entrenar Air Units. Punto de aparición de Air Units entrenadas. Fighter Air Units asignadas tienen +1 Intercept Range.","adjacency":"N/A","types":["Production","Military"],"placement":"Flat Terrain. No se puede emparejar con otro Building."},{"name":"Cannery","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Food. +10% Growth Rate.","adjacency":"+1 Food per Coast, Navigable River, Fish o Wonder.","types":["Food"],"placement":"N/A"},{"name":"City Park","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Happiness.","adjacency":"+1 Happiness en Vegetation; +1 Happiness per Mountain, Natural Wonder o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Defensive Fortifications","age":"Modern","category":"Standard","uniqueTo":null,"effects":"Añade 100 HP al District. Actúa como Fortified District (debe conquistarse para capturar el Settlement).","adjacency":"N/A","types":["Fortification"],"placement":"City Center o adyacente a otro Fortified District."},{"name":"Department Store","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+12 Happiness. 1 Resource slot.","adjacency":"+1 Happiness per Mountain, Natural Wonder o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Factory","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+12 Production. Permite asignar un tipo de Factory Resource en este Settlement. 1 Resource slot.","adjacency":"+1 Production per Resource o Wonder.","types":["Production","Resource"],"placement":"Settlement conectado al Capital por Railroad. Se puede comprar en Towns."},{"name":"Grocer","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+4 Food.","adjacency":"+1 Food en Camps, Farms, Fishing Boats, Pastures, Plantations y Rural tiles sin cultivar.","types":["Food Warehouse"],"placement":"N/A"},{"name":"Ironworks","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+4 Production.","adjacency":"+1 Production en Mines, Quarries, Woodcutters, Clay Pits y Mountains.","types":["Production Warehouse"],"placement":"N/A"},{"name":"Laboratory","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+12 Science.","adjacency":"+1 Science en Quarters; +1 Science per Resource o Wonder; +1 Happiness per Quinine.","types":["Science"],"placement":"N/A"},{"name":"Launch Pad","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+18 Science. Desbloquea el proyecto Launch Satellite.","adjacency":"N/A","types":["Science"],"placement":"Flat Terrain. No se puede emparejar con otro Building."},{"name":"Military Academy","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Production. Otorga un Level gratuito a Commanders entrenados en esta City. Punto de aparición de Military Units entrenadas.","adjacency":"+1 Production per Resource o Wonder.","types":["Production","Military"],"placement":"N/A"},{"name":"Modern Bridge","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+6 Gold. Permite cruzar Navigable river a Land Units sin embarcar. No le afectan las Floods.","adjacency":"N/A","types":["Bridge"],"placement":"Navigable River. Se puede comprar en Towns."},{"name":"Museum","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Culture. 3 Great Work slots.","adjacency":"+1 Culture per Mountain, Natural Wonder o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Opera House","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+12 Culture; +6 Influence.","adjacency":"+1 Culture per Mountain, Natural Wonder o Wonder.","types":["Culture","Diplomacy"],"placement":"N/A"},{"name":"Port","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Gold. 2 Resource slots. Punto de aparición de Naval Units entrenadas.","adjacency":"+1 Gold per Coast, Navigable River o Wonder.","types":["Gold"],"placement":"Coast. Se puede comprar en Towns."},{"name":"Radio Station","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Influence; +9 Happiness.","adjacency":"+1 Happiness per Mountain, Natural Wonder o Wonder.","types":["Happiness","Diplomacy"],"placement":"N/A"},{"name":"Rail Station","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Gold; +9 Production. +10% Production al entrenar Units en Cities con Railroad. Convierte Roads hacia Settlements con Rail Station en Railroads. Permite mover Units entre Settlements con Rail Station.","adjacency":"+1 Gold per Quarter o Wonder.","types":["Gold"],"placement":"No se puede emparejar con otro Building. Se puede comprar en Towns."},{"name":"Schoolhouse","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+9 Science.","adjacency":"+1 Science per Resource o Wonder.","types":["Science"],"placement":"N/A"},{"name":"Stock Exchange","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+12 Gold.","adjacency":"+1 Gold en Quarters; +1 Gold per Coast, Navigable River o Wonder.","types":["Gold"],"placement":"N/A"},{"name":"Tenement","age":"Modern","category":"Standard","uniqueTo":null,"effects":"+12 Food.","adjacency":"+1 Happiness en Quarters; +1 Food per Coast, Navigable River o Wonder.","types":["Food"],"placement":"N/A"},{"name":"Railyard","age":"Modern","category":"Unique","uniqueTo":"American","effects":"+9 Production.","adjacency":"+1 Production per Quarter o Wonder.","types":["Production"],"placement":"N/A"},{"name":"Steel Mill","age":"Modern","category":"Unique","uniqueTo":"American","effects":"+9 Production.","adjacency":"+1 Gold per Resource o Wonder.","types":["Production"],"placement":"N/A"},{"name":"Manufactory","age":"Modern","category":"Unique","uniqueTo":"British","effects":"+9 Production.","adjacency":"+1 Production per Resource; +1 Gold per Navigable River Tile.","types":["Production"],"placement":"N/A"},{"name":"Royal Exchange","age":"Modern","category":"Unique","uniqueTo":"British","effects":"+9 Gold.","adjacency":"+1 Gold per Quarter o Wonder.","types":["Gold"],"placement":"N/A"},{"name":"Jardin à la Française","age":"Modern","category":"Unique","uniqueTo":"French Imperial","effects":"+9 Culture.","adjacency":"+1 Happiness per Culture Building o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Salon","age":"Modern","category":"Unique","uniqueTo":"French Imperial","effects":"+9 Happiness.","adjacency":"+1 Culture per Happiness Building o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Confucian Academy","age":"Modern","category":"Unique","uniqueTo":"Joseon","effects":"+9 Culture.","adjacency":"+1 Happiness per Mountain o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Printing House","age":"Modern","category":"Unique","uniqueTo":"Joseon","effects":"+9 Science.","adjacency":"+1 Culture per Quarter o Wonder.","types":["Science"],"placement":"N/A"},{"name":"Jukogyo","age":"Modern","category":"Unique","uniqueTo":"Meiji Japanese","effects":"+9 Production.","adjacency":"+1 Production per Coast o Wonder.","types":["Production"],"placement":"N/A"},{"name":"Ginkō","age":"Modern","category":"Unique","uniqueTo":"Meiji Japanese","effects":"+9 Gold.","adjacency":"+1 Gold per Gold Building o Wonder.","types":["Gold"],"placement":"N/A"},{"name":"Portal de Mercaderes","age":"Modern","category":"Unique","uniqueTo":"Mexican","effects":"+9 Culture.","adjacency":"+1 Gold per Gold Building o Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Catedral","age":"Modern","category":"Unique","uniqueTo":"Mexican","effects":"+9 Happiness.","adjacency":"+1 Culture per Culture Building o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Cami","age":"Modern","category":"Unique","uniqueTo":"Ottoman","effects":"+9 Culture. 2 Artifact Slots.","adjacency":"+1 Happiness per Science Building; +1 Culture per Wonder.","types":["Culture"],"placement":"N/A"},{"name":"Hammam","age":"Modern","category":"Unique","uniqueTo":"Ottoman","effects":"+9 Happiness.","adjacency":"+1 Gold per Culture Building; +1 Happiness per Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Ghahve Khane","age":"Modern","category":"Unique","uniqueTo":"Qajar","effects":"+9 Food.","adjacency":"+1 Happiness per Gold Building o Wonder.","types":["Food"],"placement":"N/A"},{"name":"Takyeh","age":"Modern","category":"Unique","uniqueTo":"Qajar","effects":"+9 Happiness.","adjacency":"+1 Influence per Culture Building o Wonder.","types":["Happiness"],"placement":"N/A"},{"name":"Shiguan","age":"Modern","category":"Unique","uniqueTo":"Qing","effects":"+9 Science.","adjacency":"+1 Happiness per Happiness Building o Wonder.","types":["Science"],"placement":"N/A"},{"name":"Qianzhuang","age":"Modern","category":"Unique","uniqueTo":"Qing","effects":"+9 Gold.","adjacency":"+1 Gold per Gold Building o Wonder.","types":["Gold"],"placement":"N/A"}];
 BUILDINGS.find(building=>building.name==="Wharf").adjacency="+1 Food per Coast, Navigable River or Wonder.";
@@ -884,14 +1373,378 @@ const terrainTagRules=[
   [/\bdesert\b/i,"DESERT"]
 ];
 
-let activeAdjacencyFilter=null;
-let currentClusters=[];
+// Hex map configuration: 4 rings drawn (Ring 4 supplies adjacencies to Ring 3); max buildable district ring is 3
+const HEX_RADIUS = 4;
+const BUILD_RADIUS = 3;
+const HEX_SIZE = 44;
+const HEX_DIRS = [
+  { q: 1, r: 0 }, { q: 1, r: -1 }, { q: 0, r: -1 },
+  { q: -1, r: 0 }, { q: -1, r: 1 }, { q: 0, r: 1 }
+];
+const BLOCKED_DISTRICT_TYPES = new Set(["center", "mountain", "wonder"]);
+const LAND_TILES = ["empty", "minor_river", "rough", "vegetation"];
+const FLAT_TILES = ["empty", "minor_river"];
+const ALL_WONDER_TILES = ["empty", "minor_river", "rough", "vegetation", "coast"];
+const WONDER_CLUSTER_ID = "planned-wonder";
+const AGE_ORDER = { Antiquity: 0, Exploration: 1, Modern: 2 };
+const STORAGE_KEY = "civ7_district_planner_v2";
+const YIELD_KEYS = ["Science", "Culture", "Gold", "Food", "Happiness", "Production", "Influence"];
+const BUILDING_BY_NAME = new Map(BUILDINGS.map(b => [b.name, b]));
 
-function escapeHtml(v){return String(v||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function isAgelessBuildingName(name){
+  if(name==="Altar" || name==="Rail Station")return true;
+  const building=BUILDING_BY_NAME.get(name);
+  if(building&&building.category==="Unique")return true;
+  if(isWarehouse(building))return true;
+  return false;
+}
+
+function isSingleSlotBuildingName(name){
+  return name==="Aerodrome" || name==="Launch Pad" || name==="Rail Station";
+}
+
+function buildingRecordFromCatalog(building){
+  if(!building)return null;
+  return {
+    name: building.name,
+    age: building.age,
+    isAgeless: isAgelessBuildingName(building.name),
+    singleSlot: isSingleSlotBuildingName(building.name)
+  };
+}
+
+function legacyClusterBuildingNames(clusterId){
+  const map={
+    "ant-mountain":["Arena","Villa","Monument","Amphitheater"],
+    "ant-resource":["Barracks","Library","Academy","Blacksmith"],
+    "ant-coast-land":["Garden","Market"],
+    "ant-bath":["Bath"],
+    "ant-lighthouse":["Lighthouse"],
+    "ant-wh-marine":["Fishing Quay","Harbor"],
+    "ant-wh-land":["Brickyard","Saw Pit","Granary"],
+    "ant-altar":["Altar"],
+    "exp-coast-land":["Bazaar","Inn","Hospital","Bank","Guildhall"],
+    "exp-resource":["Armorer","Dungeon","University","Observatory"],
+    "exp-mountain":["Kiln","Pavilion","Menagerie","Temple"],
+    "exp-coast-tile":["Shipyard","Wharf"],
+    "exp-wh-river":["Gristmill","Sawmill"],
+    "exp-wh-land":["Stonecutter"],
+    "mod-mountain":["Radio Station","City Park","Department Store","Museum","Opera House"],
+    "mod-resource":["Factory","Military Academy","Laboratory","Schoolhouse"],
+    "mod-coast-land":["Tenement","Cannery","Stock Exchange"],
+    "mod-port":["Port"],
+    "mod-wh-land":["Grocer","Ironworks"],
+    "mod-rail":["Rail Station"],
+    "mod-flat-standalone":["Aerodrome","Launch Pad"]
+  };
+  if(map[clusterId])return map[clusterId];
+  if(clusterId&&clusterId.indexOf("unique-")===0){
+    const civ=clusterId.slice(7);
+    return BUILDINGS.filter(building=>building.category==="Unique"&&building.uniqueTo===civ).map(building=>building.name);
+  }
+  return [];
+}
+
+function buildingAgeStatus(record, currentAge=activeEra()){
+  if(!record)return "none";
+  if(record.isAgeless)return "ageless";
+  const diff=(AGE_ORDER[currentAge] ?? 0)-(AGE_ORDER[record.age] ?? 0);
+  if(diff>0)return "obsolete";
+  if(diff<0)return "future";
+  return "current";
+}
+
+let activeAdjacencyFilter = null;
+let currentClusters = [];
+let activeBrush = "mountain";
+let selectedHexKey = "0,0";
+let isPointerPainting = false;
+let placementNotice = "";
+let placementNoticeIsWarning = false;
+let resourcePaintValue = true;
+let activeBuildingName = null;
+
+// Default per-settlement hex maps (persisted in localStorage)
+function defaultSettlements(){
+  return {
+    "capital-1": {
+      id: "capital-1",
+      name: "SETTLEMENT I · CAPITAL",
+      tiles: {
+        "0,0": { type: "center", hasResource: false },
+        "1,-1": { type: "mountain", hasResource: false },
+        "2,-1": { type: "wonder", hasResource: false },
+        "-1,1": { type: "empty", hasResource: true },
+        "-2,2": { type: "empty", hasResource: true },
+        "0,2": { type: "coast", hasResource: true },
+        "1,2": { type: "river", hasResource: false },
+        "-1,0": { type: "minor_river", hasResource: false },
+        "1,-4": { type: "mountain", hasResource: false }
+      }
+    },
+    "frontier-2": {
+      id: "frontier-2",
+      name: "SETTLEMENT II · FRONTIER",
+      tiles: {
+        "0,0": { type: "center", hasResource: false },
+        "-1,-1": { type: "mountain", hasResource: false },
+        "0,-2": { type: "mountain", hasResource: false },
+        "2,-2": { type: "empty", hasResource: true },
+        "1,1": { type: "river", hasResource: true },
+        "2,1": { type: "river", hasResource: false },
+        "0,1": { type: "minor_river", hasResource: false }
+      }
+    }
+  };
+}
+
+let settlements = defaultSettlements();
+let activeSettlementId = "capital-1";
+let settlementCounter = 3;
+let savedEra = null;
+let savedMainCiv = null;
+let savedSynCiv = null;
+
+// Migrates legacy cluster records and normalizes individual buildings and built wonders.
+function normalizeSettlementRecord(s, fallbackId){
+  if(!s||typeof s!=="object")return;
+  if(!s.id)s.id=fallbackId || ("settlement-"+Date.now());
+  if(!s.name||typeof s.name!=="string"||!s.name.trim())s.name=String(s.id).toUpperCase();
+  if(!s.tiles||typeof s.tiles!=="object")s.tiles={"0,0":{type:"center",hasResource:false}};
+  Object.keys(s.tiles).forEach(key=>{
+    const t=s.tiles[key];
+    if(!t||typeof t!=="object")return;
+    let legacyNames=(Array.isArray(t.buildingNames)&&t.buildingNames.length)
+      ? t.buildingNames.filter(Boolean)
+      : legacyClusterBuildingNames(t.clusterId).slice(0,2);
+    if(!(Array.isArray(t.buildingNames)&&t.buildingNames.length)&&legacyNames.length){
+      const clusterNames=legacyClusterBuildingNames(t.clusterId);
+      const match=String(t.slotId||"").match(/#(\d+)$/);
+      const slotIndex=match?Number(match[1]):0;
+      legacyNames=clusterNames.length>2?clusterNames.slice(slotIndex*2,slotIndex*2+2):clusterNames.slice(0,1);
+    }
+    const migratedBuildings=[];
+    legacyNames.forEach(name=>{
+      const building=BUILDING_BY_NAME.get(name);
+      if(building){
+        migratedBuildings.push({
+          name,
+          age: t.placedAge || building.age,
+          isAgeless: Boolean(t.isAgeless || building.category==="Unique" || isAgelessBuildingName(name)),
+          singleSlot: Boolean(building.name==="Aerodrome" || building.name==="Launch Pad" || building.name==="Rail Station")
+        });
+      }
+    });
+    if(Array.isArray(t.buildings)){
+      t.buildings=t.buildings.slice(0,2).map(building=>{
+        const name=typeof building==="string"?building:building&&building.name;
+        const catalog=BUILDING_BY_NAME.get(name);
+        if(!catalog)return null;
+        const record=typeof building==="object"?building:{};
+        return {
+          name: catalog.name,
+          age: record.age || t.placedAge || catalog.age,
+          isAgeless: record.isAgeless===true || catalog.category==="Unique" || isAgelessBuildingName(catalog.name),
+          singleSlot: record.singleSlot===true || catalog.name==="Aerodrome" || catalog.name==="Launch Pad" || catalog.name==="Rail Station"
+        };
+      }).filter(Boolean);
+    }else if(migratedBuildings.length){
+      t.buildings=migratedBuildings;
+    }else{
+      t.buildings=[];
+    }
+    if(t.type==="built_wonder" || t.clusterId===WONDER_CLUSTER_ID || t.isWonder){
+      // Navigable rivers cannot host buildable wonders
+      if(t.type==="river"){
+        s.tiles[key]={
+          type: "river",
+          hasResource: false,
+          buildings: [],
+          isWonder: false,
+          specialists: 0
+        };
+        return;
+      }
+      s.tiles[key]={
+        type: t.type==="built_wonder" ? "empty" : (t.type || "empty"),
+        hasResource: false,
+        buildings: [],
+        placedAge: t.placedAge || savedEra || "Antiquity",
+        isAgeless: true,
+        isWonder: true,
+        specialists: 0
+      };
+      return;
+    }
+    delete t.clusterId;
+    delete t.slotId;
+    delete t.iconSrc;
+    delete t.label;
+    delete t.placedAge;
+    delete t.isAgeless;
+    delete t.buildingNames;
+    t.isWonder=false;
+    const activeBuildings=t.buildings.filter(record=>{
+      const status=buildingAgeStatus(record, savedEra || "Antiquity");
+      return status==="current"||status==="ageless";
+    });
+    t.specialists=activeBuildings.length
+      ? Math.max(0,Math.min(4,Number(t.specialists||0)))
+      : 0;
+  });
+}
+
+function saveState(){
+  try {
+    const eraEl=document.getElementById("eraSelect");
+    const mainEl=document.getElementById("mainCiv");
+    const synEl=document.getElementById("synCiv");
+    const payload={
+      settlements,
+      activeSettlementId,
+      settlementCounter,
+      era: eraEl ? eraEl.value : savedEra,
+      mainCiv: mainEl ? mainEl.value : savedMainCiv,
+      synCiv: synEl ? synEl.value : savedSynCiv
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  } catch (err) {
+    // Ignore storage quota or iframe restrictions
+  }
+}
+
+function loadState(){
+  try {
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(!raw)return;
+    const data=JSON.parse(raw);
+    if(data?.era&&CIVILIZATIONS[data.era])savedEra=data.era;
+    if(data?.mainCiv)savedMainCiv=data.mainCiv;
+    if(data?.synCiv)savedSynCiv=data.synCiv;
+    if(data&&data.settlements&&typeof data.settlements==="object"&&Object.keys(data.settlements).length>0){
+      settlements=data.settlements;
+      Object.entries(settlements).forEach(([id,s])=>normalizeSettlementRecord(s,id));
+      activeSettlementId=settlements[data.activeSettlementId] ? data.activeSettlementId : Object.keys(settlements)[0];
+      settlementCounter=Math.max(Number(data.settlementCounter)||3, Object.keys(settlements).length+1);
+    }
+  } catch (err) {
+    // Fall back to default state on parse or storage errors
+  }
+}
+
+// String and text utilities (escapes &, <, >, ", and ' for safe HTML/SVG attribute and text interpolation)
+function escapeHtml(v){return String(v||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
+function safeAttrJsString(v){return escapeHtml(JSON.stringify(String(v||"")))}
 function normalizeText(text){return String(text||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
 function isWarehouse(b){return b.types.some(t=>t.includes("Warehouse"))}
-function isMandatoryStandalone(b){return normalizeText(b.placement||"").includes("no se puede emparejar")}
 
+// Axial hexagonal coordinate helpers
+function hexKey(q, r){return q + "," + r}
+function parseHexKey(key){const [q, r]=key.split(",").map(Number);return {q, r}}
+function hexDistance(q1, r1, q2, r2){
+  const dq=q1-q2, dr=r1-r2, ds=(-q1-r1)-(-q2-r2);
+  return (Math.abs(dq)+Math.abs(dr)+Math.abs(ds))/2;
+}
+function getHexNeighbors(q, r){
+  return HEX_DIRS.map(d=>({q: q+d.q, r: r+d.r})).filter(n=>hexDistance(0, 0, n.q, n.r)<=HEX_RADIUS);
+}
+function axialToPixel(q, r, size=HEX_SIZE){
+  return { x: size * Math.sqrt(3) * (q + r / 2), y: size * 1.5 * r };
+}
+function hexPolygonPoints(cx, cy, size=HEX_SIZE){
+  const pts=[];
+  for(let i=0;i<6;i++){
+    const angle = Math.PI / 180 * (60 * i - 30);
+    pts.push((cx + size * Math.cos(angle)).toFixed(1)+","+(cy + size * Math.sin(angle)).toFixed(1));
+  }
+  return pts.join(" ");
+}
+function allHexCoords(){
+  const coords=[];
+  for(let q=-HEX_RADIUS;q<=HEX_RADIUS;q++){
+    const r1=Math.max(-HEX_RADIUS, -q-HEX_RADIUS);
+    const r2=Math.min(HEX_RADIUS, -q+HEX_RADIUS);
+    for(let r=r1;r<=r2;r++)coords.push({q, r});
+  }
+  return coords;
+}
+
+// Settlement tile getters and setters
+function activeSettlement(){
+  if(!settlements[activeSettlementId])activeSettlementId=Object.keys(settlements)[0];
+  return settlements[activeSettlementId];
+}
+function getTileData(q, r){
+  if(q===0&&r===0)return {type:"center", hasResource:false, isWonder:false, buildings:[], specialists:0};
+  const raw=activeSettlement().tiles[hexKey(q, r)];
+  if(!raw)return {type:"empty", hasResource:false, isWonder:false, buildings:[], specialists:0};
+  const type=raw.type==="resource" ? "empty" : (raw.type || "empty");
+  const hasResource=Boolean(raw.hasResource || raw.type==="resource");
+  const isWonder=Boolean(raw.isWonder);
+  const buildings=Array.isArray(raw.buildings)
+    ? raw.buildings.slice(0,2).map(record=>{
+        if(typeof record==="string"){
+          const catalog=BUILDING_BY_NAME.get(record);
+          return catalog?buildingRecordFromCatalog(catalog):null;
+        }
+        if(!record||typeof record!=="object")return null;
+        const catalog=BUILDING_BY_NAME.get(record.name);
+        if(!catalog)return null;
+        return {
+          name: catalog.name,
+          age: record.age || catalog.age,
+          isAgeless: record.isAgeless===true || catalog.category==="Unique" || isAgelessBuildingName(catalog.name),
+          singleSlot: record.singleSlot===true || isSingleSlotBuildingName(catalog.name)
+        };
+      }).filter(Boolean)
+    : [];
+  return {
+    type,
+    hasResource,
+    placedAge: raw.placedAge || null,
+    isAgeless: Boolean(raw.isAgeless || isWonder),
+    isWonder,
+    buildings,
+    specialists: isWonder ? 0 : Math.max(0, Math.min(4, Number(raw.specialists || 0)))
+  };
+}
+function setTileData(q, r, data, skipSave=false){
+  if(q===0&&r===0)return;
+  const s=activeSettlement(), k=hexKey(q, r);
+  const isWonder=Boolean(data.isWonder);
+  const buildings=(isWonder?[]:(Array.isArray(data.buildings)?data.buildings:[])).slice(0,2).map(record=>{
+    if(typeof record==="string"){
+      const building=BUILDING_BY_NAME.get(record);
+      return building?{...buildingRecordFromCatalog(building),age:activeEra()}:null;
+    }
+    if(!record||typeof record!=="object")return null;
+    const building=BUILDING_BY_NAME.get(record.name);
+    return building?{
+      name:building.name,
+      age:record.age||activeEra(),
+      isAgeless:record.isAgeless===true||building.category==="Unique"||isAgelessBuildingName(building.name),
+      singleSlot:record.singleSlot===true||isSingleSlotBuildingName(building.name)
+    }:null;
+  }).filter(Boolean);
+  const hasActiveBuilding=buildings.some(record=>{
+    const status=buildingAgeStatus(record,activeEra());
+    return status==="current"||status==="ageless";
+  });
+  const clean={
+    type: data.type || "empty",
+    hasResource: Boolean(data.hasResource),
+    buildings,
+    placedAge: isWonder ? (data.placedAge || activeEra()) : null,
+    isAgeless: isWonder,
+    isWonder,
+    specialists: !isWonder&&hasActiveBuilding ? Math.max(0,Math.min(4,Number(data.specialists||0))) : 0
+  };
+  if(clean.type==="empty"&&!clean.hasResource&&!clean.isWonder&&!clean.buildings.length)delete s.tiles[k];
+  else s.tiles[k]=clean;
+  if(!skipSave)saveState();
+}
+
+// Role, icon, and image helpers
 function roleKeys(types){
   const map={Cultura:"Culture",Ciencia:"Science",Diplomacia:"Diplomacy",Producción:"Production",Felicidad:"Happiness",Oro:"Gold",Comida:"Food"};
   return types.map(t=>Object.keys(map).find(k=>map[k]===t)?map[t]:t).filter(t=>roleColors[t]).slice(0,3);
@@ -915,41 +1768,56 @@ function iconUrl(b){
 }
 function fallbackSvg(b){
   const roles=roleKeys(b.types),palette={Culture:"#9b7bd1",Science:"#3ddcce",Diplomacy:"#4d79b8",Production:"#ed8a38",Happiness:"#e1b84c",Gold:"#dfc64a",Food:"#67b84d",Military:"#d95a54",Water:"#70b7dc"};
-  const label=(roles[0]||"Building").slice(0,2).toUpperCase();
+  const label=escapeHtml((roles[0]||"Building").slice(0,2).toUpperCase());
   return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="'+(palette[roles[0]]||"#26313a")+'"/><circle cx="32" cy="32" r="24" fill="#151b21" opacity=".78"/><text x="32" y="38" text-anchor="middle" fill="white" font-family="Arial" font-size="18" font-weight="700">'+label+'</text></svg>');
 }
 function adjacencyFallbackSvg(label){
-  const initials=String(label||"?").trim().split(/\s+/).map(word=>word[0]).join("").slice(0,2).toUpperCase();
+  if(String(label||"").toLowerCase()==="wonder"){
+    return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#18202a"/><rect x="3" y="3" width="58" height="58" rx="8" fill="none" stroke="#c9a65b" stroke-width="2.5"/><path d="M32 13 52 48H12L32 13Z" fill="#c9a65b" stroke="#f0d892" stroke-width="2"/><path d="M32 25 42 43H22L32 25Z" fill="#3a2d15"/></svg>');
+  }
+  const initials=escapeHtml(String(label||"?").trim().split(/\s+/).map(word=>word[0]).join("").slice(0,2).toUpperCase());
   return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#18202a"/><rect x="3" y="3" width="58" height="58" rx="8" fill="none" stroke="#c9a65b" stroke-width="2.5"/><text x="32" y="39" text-anchor="middle" fill="#e6cb86" font-family="Arial,sans-serif" font-size="22" font-weight="700">'+initials+'</text></svg>');
 }
 function iconHtml(b,extra){
-  return '<img class="building-icon '+(extra||'')+'" src="'+iconUrl(b)+'" alt="" onerror="this.onerror=null;this.src='+JSON.stringify(fallbackSvg(b)).replace(/"/g,"&quot;")+'">';
+  return '<img class="building-icon '+escapeHtml(extra||"")+'" src="'+escapeHtml(iconUrl(b))+'" alt="" onerror="this.onerror=null;this.src='+safeAttrJsString(fallbackSvg(b))+'">';
 }
 function adjacencyImgHtml(asset,label,className,customTitle){
-  const fallback=JSON.stringify(adjacencyFallbackSvg(label)).replace(/"/g,"&quot;");
-  const cls=className?' class="'+className+'"':"";
+  const fallback=safeAttrJsString(adjacencyFallbackSvg(label));
+  const cls=className?' class="'+escapeHtml(className)+'"':"";
   const alt=className?escapeHtml(label):"";
   const tip=customTitle||label;
   const title=className?' title="'+escapeHtml(tip.toUpperCase())+'"':"";
-  return '<img'+cls+' src="assets/'+asset+'.png" alt="'+alt+'"'+title+' onerror="this.onerror=null;this.src='+fallback+'">';
+  return '<img'+cls+' src="assets/'+escapeHtml(asset)+'.png" alt="'+alt+'"'+title+' onerror="this.onerror=null;this.src='+fallback+'">';
 }
 
+// Era & civilization selectors
 function initSelectors(){
   const era=document.getElementById("eraSelect"),main=document.getElementById("mainCiv"),syn=document.getElementById("synCiv");
   const controlsGrid=document.getElementById("controlsGrid");
   const eraButtons=[...document.querySelectorAll(".era-button")];
+  const allCivs=[...CIVILIZATIONS.Antiquity,...CIVILIZATIONS.Exploration,...CIVILIZATIONS.Modern];
   function civOptions(select,items){select.innerHTML=items.map(v=>'<option value="'+escapeHtml(v)+'">'+escapeHtml(v.toUpperCase())+"</option>").join("")}
-  civOptions(main,[...CIVILIZATIONS.Antiquity,...CIVILIZATIONS.Exploration,...CIVILIZATIONS.Modern]);
-  main.value="Roman";era.value="Antiquity";syncEraButtons();
+  civOptions(main,allCivs);
+  main.value=savedMainCiv&&allCivs.includes(savedMainCiv) ? savedMainCiv : "Roman";
+  era.value=savedEra&&CIVILIZATIONS[savedEra] ? savedEra : "Antiquity";
+  syncEraButtons();
   era.addEventListener("change",()=>{syncEraButtons();updateCivilizations()});
   main.addEventListener("change",updateCivilizations);
-  syn.addEventListener("change",renderPlanner);
+  syn.addEventListener("change",()=>{saveState();renderPlanner()});
   eraButtons.forEach(button=>button.addEventListener("click",()=>{era.value=button.dataset.era;era.dispatchEvent(new Event("change"))}));
   function updateCivilizations(){
     const eraName=era.value,allEra=CIVILIZATIONS[eraName],mainAge=Object.keys(CIVILIZATIONS).find(k=>CIVILIZATIONS[k].includes(main.value));
     const synLabel=document.getElementById("synLabel");
     if(mainAge===eraName){synLabel.style.display="none";syn.innerHTML="";syn.value="";controlsGrid.classList.add("single-civ")}
-    else{synLabel.style.display="";civOptions(syn,allEra.filter(c=>c!==main.value));syn.value=allEra.find(c=>c!==main.value)||"";controlsGrid.classList.remove("single-civ")}
+    else{
+      synLabel.style.display="";
+      const options=allEra.filter(c=>c!==main.value);
+      civOptions(syn,options);
+      syn.value=savedSynCiv&&options.includes(savedSynCiv) ? savedSynCiv : (options[0]||"");
+      savedSynCiv=null;
+      controlsGrid.classList.remove("single-civ");
+    }
+    saveState();
     renderPlanner();
   }
   function syncEraButtons(){
@@ -968,6 +1836,7 @@ function availableBuildings(){
   return BUILDINGS.filter(b=>allowed[b.age]===ageLevel&&b.name!=="Palace"&&b.name!=="City Hall"&&!nonBuildingDefenses.has(b.name)&&!b.types.includes("Bridge")&&(b.category==="Standard"||selected.includes(b.uniqueTo)));
 }
 
+// Building card rendering helpers
 function roleChips(building){
   return buildingRoleSet(building).map(role=>'<span class="role-chip" style="--role-color:'+roleColors[role]+'">'+escapeHtml(roleLabel(role))+"</span>").join("");
 }
@@ -996,12 +1865,11 @@ function baseYieldsHtml(building){
     '<span class="base-yield-pill" style="--yield-color:'+y.color+'" title="+'+escapeHtml(y.amount)+' '+escapeHtml(y.stat.toUpperCase())+'">+'+escapeHtml(y.amount)+adjacencyImgHtml(y.asset,y.stat,"base-yield-icon","+"+y.amount+" "+y.stat)+'</span>'
   ).join("")+"</div>";
 }
-
 function displayAdjacency(building){
   if(building.name==="Altar"||isWarehouse(building))return "";
   return String(building.adjacency||"").split(";").filter(clause=>{
     const text=normalizeText(clause);
-    return /\bper\b/i.test(text)&&!/\b(?:if|when|si se|si esta)\b/i.test(text);
+    return /\b(?:per|desde)\b/i.test(text)&&!/\b(?:if|when|si se|si esta)\b/i.test(text);
   }).join("; ");
 }
 function passiveBonusDetails(building){
@@ -1033,7 +1901,6 @@ function passiveBonusHtml(building){
     }).join("")+
     '</div></div>';
 }
-
 function terrainEffectDetails(building){
   const effectStats=["Culture","Science","Gold","Food","Happiness","Production","Influence","Resource Capacity"];
   return String(building.effects||"").split(/[.;]/).flatMap(clause=>{
@@ -1058,7 +1925,7 @@ function terrainEffectHtml(building){
   const effects=terrainEffectDetails(building);
   if(!effects.length)return "";
   return '<div class="district-effects"><span class="district-effects-label">EFFECTS</span>'+effects.map(effect=>
-    '<span class="district-effect"><b>+'+escapeHtml(effect.amount)+'</b><img src="assets/'+assets[effect.stat]+'.png" alt="'+escapeHtml(effect.stat.toUpperCase())+'"><span>'+escapeHtml(effect.terrainTags.join(" / "))+"</span></span>"
+    '<span class="district-effect"><b>+'+escapeHtml(effect.amount)+'</b><img src="assets/'+escapeHtml(assets[effect.stat])+'.png" alt="'+escapeHtml(effect.stat.toUpperCase())+'"><span>'+escapeHtml(effect.terrainTags.join(" / "))+"</span></span>"
   ).join("")+"</div>";
 }
 function uniqueQuarterTags(buildings){
@@ -1075,15 +1942,15 @@ function uniqueQuarterTags(buildings){
   const order=["MARINE","COASTAL","NAVIGABLE RIVER","RIVER","ROUGH","FLAT","VEGETATED","DESERT"];
   return [...tags].sort((a,b)=>order.indexOf(a)-order.indexOf(b));
 }
-
 function adjacencyIconEntries(text){
   const icons=[
     [/\bNavigable Rivers?\b/gi,"navigable_river","Navigable River"],
     [/\bNatural Wonders?\b/gi,"natural_wonder","Natural Wonder"],
+    [/\bWonders?\b/gi,"wonder","Wonder"],
     [/\bBreathtaking tiles?\b/gi,"natural_wonder","Breathtaking tile"],
     [/\bFlat tiles?\b/gi,"farm","Flat tile"],
     [/\bRough Terrain\b/gi,"mine","Rough Terrain"],
-    [/\bMountains?\b/gi,"mount_everest","Mountain"],
+    [/\bMountains?\b/gi,"mountain","Mountain"],
     [/\bResources?\b/gi,"resource","Resource"],
     [/\bCoasts?\b|\bCoastal(?: tiles?)?\b/gi,"coastal","Coast"],
     [/\bRivers?\b/gi,"navigable_river","River"],
@@ -1131,7 +1998,6 @@ function adjacencyIconEntries(text){
 function adjacencyIcons(entries){
   return entries.map(({asset,label})=>adjacencyImgHtml(asset,label,"adjacency-icon")).join("");
 }
-
 function buildingBackground(building){
   const roles=buildingRoleSet(building);
   if(!roles.length)return "#26313a";
@@ -1164,7 +2030,7 @@ function districtsBadgeLabel(minD,maxD){
   return minD+"–"+maxD+" DISTRICTS";
 }
 
-// Builds adjacency- and terrain-based district clusters for each Era while keeping Unique Quarters intact.
+// Groups available buildings into tactical adjacency & terrain clusters per Era
 function buildDistrictClusters(eligible,age){
   const clusters=[];
   const used=new Set();
@@ -1174,7 +2040,6 @@ function buildDistrictClusters(eligible,age){
     return names.map(n=>byName.get(n)).filter(b=>b&&!used.has(b.name)).map(b=>{used.add(b.name);return b});
   }
 
-  // 1. Unique Quarters (grouped by civilization)
   const uniqueByCiv=new Map();
   eligible.filter(b=>b.category==="Unique").forEach(b=>{
     if(!uniqueByCiv.has(b.uniqueTo))uniqueByCiv.set(b.uniqueTo,[]);
@@ -1182,6 +2047,8 @@ function buildDistrictClusters(eligible,age){
     used.add(b.name);
   });
   uniqueByCiv.forEach((buildings,civ)=>{
+    const isWaterUnique=buildings.every(b=>b.types.includes("Water"));
+    const isAdjCoastUnique=buildings.some(b=>normalizeText(b.placement||"").includes("adjacent to coast"));
     clusters.push({
       id:"unique-"+civ,
       kind:"unique",
@@ -1189,7 +2056,10 @@ function buildDistrictClusters(eligible,age){
       minDistricts:1,
       maxDistricts:1,
       singleSlot:false,
-      ruleText:buildings.length+" UNIQUE BUILDINGS · FIXED PAIR",
+      isAgeless:true,
+      allowedTiles:isWaterUnique?["coast"]:LAND_TILES,
+      requiresCoastNeighbor:isAdjCoastUnique,
+      ruleText:buildings.length+" UNIQUE BUILDINGS · FIXED PAIR · AGELESS",
       note:"",
       spanDesktop:12,
       tags:uniqueQuarterTags(buildings),
@@ -1197,18 +2067,14 @@ function buildDistrictClusters(eligible,age){
     });
   });
 
-  // 2. Standard buildings grouped by adjacency & terrain rules per Era
   const standard=eligible.filter(b=>!used.has(b.name));
-  const hasAdj=(b,label)=>adjacencyIconEntries(displayAdjacency(b)).some(e=>e.label===label);
-  const placementNorm=b=>normalizeText(b.placement||"");
 
-  // Helper to classify remaining standard buildings dynamically by adjacency / restriction
   if(age==="Antiquity"){
     const mountainBldgs=pick(["Arena","Villa","Monument","Amphitheater"]);
     if(mountainBldgs.length)clusters.push({
       id:"ant-mountain",kind:"adjacency",title:"MOUNTAIN & NATURAL WONDER",
       minDistricts:Math.ceil(mountainBldgs.length/2),maxDistricts:Math.ceil(mountainBldgs.length/2),singleSlot:false,
-      ruleText:comboRuleLabel(mountainBldgs.length,2,2,false),
+      isAgeless:false,allowedTiles:LAND_TILES,ruleText:comboRuleLabel(mountainBldgs.length,2,2,false),
       note:"HAPPINESS, CULTURE & INFLUENCE · PAIR ANY 2+2 NEAR MOUNTAINS OR NATURAL WONDERS.",
       spanDesktop:12,tags:[],buildings:mountainBldgs
     });
@@ -1217,17 +2083,17 @@ function buildDistrictClusters(eligible,age){
     if(resourceBldgs.length)clusters.push({
       id:"ant-resource",kind:"adjacency",title:"RESOURCES",
       minDistricts:Math.ceil(resourceBldgs.length/2),maxDistricts:Math.ceil(resourceBldgs.length/2),singleSlot:false,
-      ruleText:comboRuleLabel(resourceBldgs.length,2,2,false),
+      isAgeless:false,allowedTiles:LAND_TILES,ruleText:comboRuleLabel(resourceBldgs.length,2,2,false),
       note:"PRODUCTION & SCIENCE · PAIR ANY 2+2 ADJACENT TO RESOURCES.",
       spanDesktop:12,tags:[],buildings:resourceBldgs
     });
 
     const coastLandBldgs=pick(["Garden","Market"]);
     if(coastLandBldgs.length)clusters.push({
-      id:"ant-coast-land",kind:"adjacency",title:"COAST & NAVIGABLE RIVER",
+      id:"ant-coast-land",kind:"adjacency",title:"COASTAL & NAVIGABLE RIVER",
       minDistricts:1,maxDistricts:1,singleSlot:false,
-      ruleText:"2 LAND BUILDINGS · PAIRED BY EXCLUSION",
-      note:"PAIRED TOGETHER BECAUSE BATH (RIVER) AND LIGHTHOUSE (COAST) HAVE STRICT TERRAIN LOCKS.",
+      isAgeless:false,allowedTiles:LAND_TILES,ruleText:"2 LAND BUILDINGS · PAIRED BY EXCLUSION",
+      note:"PAIRED TOGETHER BECAUSE BATH (RIVER / NAV. RIVER) AND LIGHTHOUSE (COASTAL) HAVE STRICT TERRAIN LOCKS.",
       spanDesktop:6,tags:[],buildings:coastLandBldgs
     });
 
@@ -1235,17 +2101,17 @@ function buildDistrictClusters(eligible,age){
     if(bathBldg.length)clusters.push({
       id:"ant-bath",kind:"restricted",title:"RIVER RESTRICTED",
       minDistricts:1,maxDistricts:1,singleSlot:true,
-      ruleText:"1 BUILDING · RIVER TILE ONLY",
-      note:"REQUIRES RIVER PLACEMENT · SEPARATE FROM LAND COASTAL PAIR.",
-      spanDesktop:3,tags:["RIVER"],buildings:bathBldg
+      isAgeless:false,allowedTiles:["minor_river","river"],ruleText:"1 BUILDING · MINOR OR NAVIGABLE RIVER",
+      note:"REQUIRES MINOR RIVER OR NAVIGABLE RIVER PLACEMENT · SEPARATE FROM LAND COASTAL PAIR.",
+      spanDesktop:3,tags:["RIVER","NAVIGABLE RIVER"],buildings:bathBldg
     });
 
     const lightBldg=pick(["Lighthouse"]);
     if(lightBldg.length)clusters.push({
-      id:"ant-lighthouse",kind:"restricted",title:"COAST RESTRICTED",
+      id:"ant-lighthouse",kind:"restricted",title:"COASTAL RESTRICTED",
       minDistricts:1,maxDistricts:1,singleSlot:true,
-      ruleText:"1 BUILDING · COAST TILE ONLY",
-      note:"REQUIRES COAST PLACEMENT · SEPARATE FROM LAND COASTAL PAIR.",
+      isAgeless:false,allowedTiles:["coast"],ruleText:"1 BUILDING · COASTAL TILE ONLY",
+      note:"REQUIRES COASTAL PLACEMENT · SEPARATE FROM LAND COASTAL PAIR.",
       spanDesktop:3,tags:["COASTAL"],buildings:lightBldg
     });
 
@@ -1253,8 +2119,8 @@ function buildDistrictClusters(eligible,age){
     if(marineWh.length)clusters.push({
       id:"ant-wh-marine",kind:"warehouse",title:"MARINE WAREHOUSES",
       minDistricts:1,maxDistricts:1,singleSlot:false,
-      ruleText:"2 MARINE BUILDINGS · 1 QUARTER",
-      note:"PLACE TOGETHER ON A COAST, LAKE OR NAVIGABLE RIVER TILE.",
+      isAgeless:true,allowedTiles:["coast","river"],ruleText:"2 MARINE BUILDINGS · 1 QUARTER · AGELESS",
+      note:"PLACE TOGETHER ON A COASTAL, LAKE OR NAVIGABLE RIVER TILE.",
       spanDesktop:4,tags:["MARINE"],buildings:marineWh
     });
 
@@ -1262,7 +2128,7 @@ function buildDistrictClusters(eligible,age){
     if(landWh.length)clusters.push({
       id:"ant-wh-land",kind:"warehouse",title:"LAND WAREHOUSES",
       minDistricts:2,maxDistricts:2,singleSlot:false,
-      ruleText:comboRuleLabel(landWh.length,2,2,false),
+      isAgeless:true,allowedTiles:LAND_TILES,ruleText:comboRuleLabel(landWh.length,2,2,false)+" · AGELESS",
       note:"ANY 2+1 COMBINATION ACROSS 2 LAND DISTRICTS · LEAVES 1 OPEN SLOT FOR STONECUTTER LATER.",
       spanDesktop:5,tags:[],buildings:landWh
     });
@@ -1271,17 +2137,17 @@ function buildDistrictClusters(eligible,age){
     if(altarBldg.length)clusters.push({
       id:"ant-altar",kind:"free",title:"FREE / PANTHEON",
       minDistricts:1,maxDistricts:1,singleSlot:true,
-      ruleText:"1 FLEXIBLE BUILDING · FREE DISTRICT",
+      isAgeless:true,allowedTiles:LAND_TILES,ruleText:"1 FLEXIBLE BUILDING · FREE DISTRICT · AGELESS",
       note:"NO FIXED PAIR · PLACEMENT DEPENDS ON YOUR CHOSEN PANTHEON.",
       spanDesktop:3,tags:[],buildings:altarBldg
     });
   } else if(age==="Exploration"){
     const coastLandBldgs=pick(["Bazaar","Inn","Hospital","Bank","Guildhall"]);
     if(coastLandBldgs.length)clusters.push({
-      id:"exp-coast-land",kind:"adjacency",title:"COAST & NAVIGABLE RIVER",
+      id:"exp-coast-land",kind:"adjacency",title:"COASTAL & NAVIGABLE RIVER",
       minDistricts:3,maxDistricts:3,singleSlot:false,
-      ruleText:comboRuleLabel(coastLandBldgs.length,3,3,false),
-      note:"5 LAND BUILDINGS (GOLD, FOOD & INFLUENCE) · REQUIRES 3 DISTRICTS ADJACENT TO COAST OR NAVIGABLE RIVER.",
+      isAgeless:false,allowedTiles:LAND_TILES,ruleText:comboRuleLabel(coastLandBldgs.length,3,3,false),
+      note:"5 LAND BUILDINGS (GOLD, FOOD & INFLUENCE) · REQUIRES 3 DISTRICTS ADJACENT TO COASTAL OR NAVIGABLE RIVER.",
       spanDesktop:12,tags:[],buildings:coastLandBldgs
     });
 
@@ -1289,7 +2155,7 @@ function buildDistrictClusters(eligible,age){
     if(resourceBldgs.length)clusters.push({
       id:"exp-resource",kind:"adjacency",title:"RESOURCES",
       minDistricts:2,maxDistricts:2,singleSlot:false,
-      ruleText:comboRuleLabel(resourceBldgs.length,2,2,false),
+      isAgeless:false,allowedTiles:LAND_TILES,ruleText:comboRuleLabel(resourceBldgs.length,2,2,false),
       note:"OBSERVATORY ALSO SCALES WITH MOUNTAINS · FLEX IT INTO THE MOUNTAIN GROUP IF YOUR MAP FAVORS MOUNTAINS.",
       spanDesktop:12,tags:[],buildings:resourceBldgs
     });
@@ -1298,7 +2164,7 @@ function buildDistrictClusters(eligible,age){
     if(mountainBldgs.length)clusters.push({
       id:"exp-mountain",kind:"adjacency",title:"MOUNTAIN & NATURAL WONDER",
       minDistricts:2,maxDistricts:2,singleSlot:false,
-      ruleText:comboRuleLabel(mountainBldgs.length,2,2,false),
+      isAgeless:false,allowedTiles:LAND_TILES,ruleText:comboRuleLabel(mountainBldgs.length,2,2,false),
       note:"AT LEAST 2 DISTRICTS NEAR MOUNTAINS OR NATURAL WONDERS · CAN ALSO PAIR WITH OBSERVATORY.",
       spanDesktop:12,tags:[],buildings:mountainBldgs
     });
@@ -1307,8 +2173,8 @@ function buildDistrictClusters(eligible,age){
     if(coastTileBldgs.length)clusters.push({
       id:"exp-coast-tile",kind:"restricted",title:"COASTAL / NAVIGABLE TILE",
       minDistricts:1,maxDistricts:2,singleSlot:false,
-      ruleText:"2 WATER-TILE BUILDINGS · TOGETHER OR SEPARATE",
-      note:"PAIR ON 1 COASTAL TILE OR SPLIT INTO 2 DEPENDING ON MAP RESOURCE VS. COAST ADJACENCIES.",
+      isAgeless:false,allowedTiles:["coast","river"],ruleText:"2 WATER-TILE BUILDINGS · TOGETHER OR SEPARATE",
+      note:"PAIR ON 1 COASTAL/RIVER TILE OR SPLIT INTO 2 DEPENDING ON MAP RESOURCE VS. COAST ADJACENCIES.",
       spanDesktop:5,tags:["COASTAL","NAVIGABLE RIVER"],buildings:coastTileBldgs
     });
 
@@ -1316,16 +2182,16 @@ function buildDistrictClusters(eligible,age){
     if(riverWh.length)clusters.push({
       id:"exp-wh-river",kind:"warehouse",title:"RIVER WAREHOUSES",
       minDistricts:1,maxDistricts:1,singleSlot:false,
-      ruleText:"2 RIVER BUILDINGS · 1 QUARTER",
-      note:"SHARE THE SAME RIVER TILE DUE TO RIVER PLACEMENT RESTRICTION.",
-      spanDesktop:4,tags:["RIVER"],buildings:riverWh
+      isAgeless:true,allowedTiles:["minor_river","river"],ruleText:"2 RIVER BUILDINGS · 1 QUARTER · AGELESS",
+      note:"SHARE THE SAME MINOR RIVER OR NAVIGABLE RIVER TILE DUE TO RIVER PLACEMENT RESTRICTION.",
+      spanDesktop:4,tags:["RIVER","NAVIGABLE RIVER"],buildings:riverWh
     });
 
     const stoneWh=pick(["Stonecutter"]);
     if(stoneWh.length)clusters.push({
       id:"exp-wh-land",kind:"warehouse",title:"OPEN LAND WAREHOUSE",
       minDistricts:0,maxDistricts:1,singleSlot:true,
-      ruleText:"1 BUILDING · FREE OR EXISTING SLOT",
+      isAgeless:true,allowedTiles:LAND_TILES,ruleText:"1 BUILDING · FREE OR EXISTING SLOT · AGELESS",
       note:"PLACE FREE OR COMBINE INTO THE OPEN ANTIQUITY SLOT (GRANARY, BRICKYARD OR SAW PIT).",
       spanDesktop:3,tags:[],buildings:stoneWh
     });
@@ -1334,7 +2200,7 @@ function buildDistrictClusters(eligible,age){
     if(mountainBldgs.length)clusters.push({
       id:"mod-mountain",kind:"adjacency",title:"MOUNTAIN & NATURAL WONDER",
       minDistricts:3,maxDistricts:3,singleSlot:false,
-      ruleText:comboRuleLabel(mountainBldgs.length,3,3,false),
+      isAgeless:false,allowedTiles:LAND_TILES,ruleText:comboRuleLabel(mountainBldgs.length,3,3,false),
       note:"5 BUILDINGS (HAPPINESS, CULTURE & INFLUENCE) · REQUIRES 3 DISTRICTS NEAR MOUNTAINS OR NATURAL WONDERS.",
       spanDesktop:12,tags:[],buildings:mountainBldgs
     });
@@ -1343,26 +2209,26 @@ function buildDistrictClusters(eligible,age){
     if(resourceBldgs.length)clusters.push({
       id:"mod-resource",kind:"adjacency",title:"RESOURCES",
       minDistricts:2,maxDistricts:2,singleSlot:false,
-      ruleText:comboRuleLabel(resourceBldgs.length,2,2,false),
+      isAgeless:false,allowedTiles:LAND_TILES,ruleText:comboRuleLabel(resourceBldgs.length,2,2,false),
       note:"PRODUCTION & SCIENCE · PAIR ANY 2+2 ADJACENT TO RESOURCES.",
       spanDesktop:12,tags:[],buildings:resourceBldgs
     });
 
     const coastLandBldgs=pick(["Tenement","Cannery","Stock Exchange"]);
     if(coastLandBldgs.length)clusters.push({
-      id:"mod-coast-land",kind:"adjacency",title:"COAST & NAVIGABLE RIVER",
+      id:"mod-coast-land",kind:"adjacency",title:"COASTAL & NAVIGABLE RIVER",
       minDistricts:2,maxDistricts:2,singleSlot:false,
-      ruleText:comboRuleLabel(coastLandBldgs.length,2,2,false),
-      note:"FOOD & PAIRABLE GOLD · ANY 2+1 COMBINATION ADJACENT TO COAST OR NAVIGABLE RIVER.",
+      isAgeless:false,allowedTiles:LAND_TILES,ruleText:comboRuleLabel(coastLandBldgs.length,2,2,false),
+      note:"FOOD & PAIRABLE GOLD · ANY 2+1 COMBINATION ADJACENT TO COASTAL OR NAVIGABLE RIVER.",
       spanDesktop:8,tags:[],buildings:coastLandBldgs
     });
 
     const portBldg=pick(["Port"]);
     if(portBldg.length)clusters.push({
-      id:"mod-port",kind:"restricted",title:"COAST RESTRICTED",
+      id:"mod-port",kind:"restricted",title:"COASTAL RESTRICTED",
       minDistricts:1,maxDistricts:1,singleSlot:true,
-      ruleText:"1 BUILDING · COAST TILE ONLY",
-      note:"REQUIRES COAST PLACEMENT · SEPARATE FROM LAND COASTAL CLUSTER.",
+      isAgeless:false,allowedTiles:["coast"],ruleText:"1 BUILDING · COASTAL TILE ONLY",
+      note:"REQUIRES COASTAL PLACEMENT · SEPARATE FROM LAND COASTAL CLUSTER.",
       spanDesktop:4,tags:["COASTAL"],buildings:portBldg
     });
 
@@ -1370,7 +2236,7 @@ function buildDistrictClusters(eligible,age){
     if(landWh.length)clusters.push({
       id:"mod-wh-land",kind:"warehouse",title:"LAND WAREHOUSES",
       minDistricts:1,maxDistricts:1,singleSlot:false,
-      ruleText:"2 WAREHOUSE BUILDINGS · 1 QUARTER",
+      isAgeless:true,allowedTiles:LAND_TILES,ruleText:"2 WAREHOUSE BUILDINGS · 1 QUARTER · AGELESS",
       note:"NO ADJACENCY DEMAND · PAIR TOGETHER ON ANY AVAILABLE LAND TILE.",
       spanDesktop:4,tags:[],buildings:landWh
     });
@@ -1379,7 +2245,7 @@ function buildDistrictClusters(eligible,age){
     if(railBldg.length)clusters.push({
       id:"mod-rail",kind:"standalone",title:"STANDALONE · QUARTERS",
       minDistricts:1,maxDistricts:1,singleSlot:true,
-      ruleText:"1 BUILDING · CANNOT PAIR",
+      isAgeless:true,allowedTiles:LAND_TILES,ruleText:"1 BUILDING · CANNOT PAIR · AGELESS",
       note:"MUST OCCUPY ITS OWN TILE · PLACE SURROUNDED BY 2-BUILDING QUARTERS FOR GOLD ADJACENCY.",
       spanDesktop:3,tags:[],buildings:railBldg
     });
@@ -1388,20 +2254,19 @@ function buildDistrictClusters(eligible,age){
     if(flatStandalone.length)clusters.push({
       id:"mod-flat-standalone",kind:"standalone",title:"STANDALONE · FLAT TERRAIN",
       minDistricts:flatStandalone.length,maxDistricts:flatStandalone.length,singleSlot:true,
-      ruleText:comboRuleLabel(flatStandalone.length,flatStandalone.length,flatStandalone.length,true),
-      note:"NO ADJACENCIES · EACH BUILDING REQUIRES ITS OWN DEDICATED FLAT TILE.",
+      isAgeless:false,allowedTiles:FLAT_TILES,ruleText:comboRuleLabel(flatStandalone.length,flatStandalone.length,flatStandalone.length,true),
+      note:"NO ADJACENCIES · EACH BUILDING REQUIRES ITS OWN DEDICATED FLAT LAND TILE.",
       spanDesktop:5,tags:["FLAT"],buildings:flatStandalone
     });
   }
 
-  // Fallback for any unclassified standard building added in future patches
   const leftover=standard.filter(b=>!used.has(b.name));
   if(leftover.length){
     const count=Math.ceil(leftover.length/2);
     clusters.push({
       id:"extra-standard",kind:"adjacency",title:"OTHER BUILDINGS",
       minDistricts:count,maxDistricts:count,singleSlot:false,
-      ruleText:comboRuleLabel(leftover.length,count,count,false),
+      isAgeless:false,allowedTiles:LAND_TILES,ruleText:comboRuleLabel(leftover.length,count,count,false),
       note:"",spanDesktop:12,tags:[],buildings:leftover
     });
   }
@@ -1409,6 +2274,1356 @@ function buildDistrictClusters(eligible,age){
   return clusters;
 }
 
+function activeEra(){
+  return document.getElementById("eraSelect")?.value || "Antiquity";
+}
+
+// Multi-era status: determines whether a placed district is current, ageless, obsolete (overbuildable), or future
+function tileEraStatus(tile, currentAge=activeEra()){
+  if(!tile)return "none";
+  if(tile.isWonder)return "ageless";
+  if(Array.isArray(tile.buildings)&&tile.buildings.length){
+    const statuses=tile.buildings.map(record=>buildingAgeStatus(record,currentAge));
+    if(statuses.every(status=>status==="ageless"))return "ageless";
+    if(statuses.every(status=>status==="obsolete"))return "obsolete";
+    if(statuses.every(status=>status==="future"))return "future";
+    if(statuses.includes("current")||statuses.includes("ageless"))return "current";
+    return statuses[0]||"none";
+  }
+  return "none";
+}
+
+function availableIndividualBuildings(){
+  return availableBuildings().filter(building=>building.name!=="Palace"&&building.name!=="City Hall");
+}
+
+function buildingPlacementLabel(building){
+  const name=building.name;
+  if(name==="Bath"||name==="Gristmill"||name==="Sawmill")return "MINOR OR NAVIGABLE RIVER";
+  if(["Lighthouse","Port","Cothon","Dockyard","Naval Arsenal","Naval Station"].includes(name))return "COASTAL";
+  if(["Fishing Quay","Harbor","Shipyard","Wharf"].includes(name))return "COAST OR NAVIGABLE RIVER";
+  if(name==="Aerodrome"||name==="Launch Pad")return "FLAT TERRAIN · SINGLE SLOT";
+  if(name==="Rail Station")return "LAND · SINGLE SLOT";
+  const placement=normalizeText(building.placement||"");
+  if(placement.includes("adjacent to coast"))return "ADJACENT TO COAST";
+  if(isSingleSlotBuildingName(name))return "LAND · SINGLE SLOT";
+  return "LAND";
+}
+
+function findBuildingPosition(buildingName){
+  for(const key of Object.keys(activeSettlement().tiles)){
+    const {q,r}=parseHexKey(key);
+    const tile=getTileData(q,r);
+    if(tile.buildings.some(record=>record.name===buildingName))return {key,q,r,tile};
+  }
+  return null;
+}
+
+function isFlatBuildingTerrain(type){
+  return type==="empty" || type==="minor_river";
+}
+
+function canPlaceBuildingOnHex(q,r,building,currentAge=activeEra()){
+  if(!building)return {ok:false,reason:"NO BUILDING SELECTED."};
+  if(q===0&&r===0)return {ok:false,reason:"CANNOT PLACE BUILDINGS OR WONDERS ON PALACE."};
+  const dist=hexDistance(0,0,q,r);
+  if(dist>BUILD_RADIUS)return {ok:false,reason:"RING 4 IS OUTER ADJACENCY ONLY."};
+  const tile=getTileData(q,r);
+  if(tile.isWonder)return {ok:false,reason:"BUILT WONDERS OCCUPY THE WHOLE TILE."};
+  if(BLOCKED_DISTRICT_TYPES.has(tile.type)||tile.hasResource){
+    if(tile.type==="wonder")return {ok:false,reason:"CANNOT PLACE ON NATURAL WONDERS."};
+    return {ok:false,reason:"CANNOT PLACE ON PALACE, MOUNTAIN, NATURAL WONDER OR RESOURCE."};
+  }
+  const name=building.name;
+  const placement=normalizeText(building.placement||"");
+  const adjacentCoast=building.category==="Unique"&&placement.includes("adjacent to coast");
+  const strictCoastNames=["Lighthouse","Port","Cothon","Dockyard","Naval Arsenal","Naval Station"];
+  const coastOrRiverNames=["Fishing Quay","Harbor","Shipyard","Wharf"];
+  if(name==="Bath"||name==="Gristmill"||name==="Sawmill"){
+    if(tile.type!=="minor_river"&&tile.type!=="river")return {ok:false,reason:name+" MUST BE PLACED ON A MINOR OR NAVIGABLE RIVER."};
+  }else if(strictCoastNames.includes(name)||(building.category==="Unique"&&placement.includes("coast")&&!adjacentCoast)){
+    if(tile.type!=="coast")return {ok:false,reason:name+" MUST BE PLACED ON COASTAL TERRAIN."};
+  }else if(coastOrRiverNames.includes(name)){
+    if(tile.type!=="coast"&&tile.type!=="river")return {ok:false,reason:name+" MUST BE PLACED ON COAST OR NAVIGABLE RIVER."};
+  }else if(name==="Aerodrome"||name==="Launch Pad"){
+    if(!isFlatBuildingTerrain(tile.type))return {ok:false,reason:name+" MUST BE PLACED ON FLAT TERRAIN."};
+  }else if(adjacentCoast){
+    if(tile.type==="coast"||tile.type==="river")return {ok:false,reason:name+" MUST BE ON LAND ADJACENT TO COAST."};
+    if(countNeighborFeatures(q,r,currentAge).coast===0)return {ok:false,reason:name+" MUST BE ADJACENT TO COASTAL TERRAIN."};
+  }else if(tile.type==="coast"||tile.type==="river"){
+    return {ok:false,reason:"LAND BUILDINGS CANNOT BE PLACED ON COAST OR NAVIGABLE RIVER."};
+  }
+  return {ok:true,reason:""};
+}
+
+function resolveBuildingPlacementOnTile(q,r,tile,building,currentAge,terrainCheck){
+  if(q===0&&r===0||tile&&tile.type==="center"){
+    return {ok:false,mode:"invalid",replaceIndex:-1,reason:"CANNOT PLACE BUILDINGS ON PALACE."};
+  }
+  if(hexDistance(0,0,q,r)>BUILD_RADIUS){
+    return {ok:false,mode:"invalid",replaceIndex:-1,reason:"RING 4 IS OUTER ADJACENCY ONLY."};
+  }
+  if(tile&&(tile.isWonder||BLOCKED_DISTRICT_TYPES.has(tile.type)||tile.hasResource)){
+    return {ok:false,mode:"invalid",replaceIndex:-1,reason:"TILE IS BLOCKED BY A WONDER, TERRAIN OR RESOURCE."};
+  }
+  if(!terrainCheck||!terrainCheck.ok)return {
+    ok:false,
+    mode:"invalid",
+    replaceIndex:-1,
+    reason:terrainCheck&&terrainCheck.reason||"TILE NOT VALID."
+  };
+  if(!tile||tile.isWonder)return {ok:false,mode:"invalid",replaceIndex:-1,reason:"BUILT WONDERS OCCUPY THE WHOLE TILE."};
+  const occupants=Array.isArray(tile.buildings)?tile.buildings:[];
+  if(occupants.some(record=>record.name===building.name)){
+    return {ok:false,mode:"invalid",replaceIndex:-1,reason:"BUILDING IS ALREADY ON THIS TILE."};
+  }
+  if(occupants.length===0)return {ok:true,mode:"empty",replaceIndex:-1,reason:""};
+  if(occupants.length===1){
+    const status=buildingAgeStatus(occupants[0],currentAge);
+    if(status==="obsolete")return {ok:true,mode:"overbuild",replaceIndex:0,reason:""};
+    if((status==="current"||status==="ageless")
+      &&!occupants[0].singleSlot&&!isSingleSlotBuildingName(occupants[0].name)
+      &&!isSingleSlotBuildingName(building.name)){
+      return {ok:true,mode:"pair",replaceIndex:-1,reason:""};
+    }
+    return {ok:false,mode:"invalid",replaceIndex:-1,reason:"A SINGLE-SLOT OR FUTURE BUILDING CANNOT SHARE THIS TILE."};
+  }
+  if(occupants.length===2){
+    const obsoleteIndex=occupants.findIndex(record=>buildingAgeStatus(record,currentAge)==="obsolete");
+    if(obsoleteIndex<0)return {ok:false,mode:"invalid",replaceIndex:-1,reason:"TILE IS FULL; OVERBUILD ONLY OBSOLETE BUILDINGS."};
+    const remaining=occupants[obsoleteIndex===0?1:0];
+    if(remaining.singleSlot||isSingleSlotBuildingName(remaining.name)||isSingleSlotBuildingName(building.name)){
+      return {ok:false,mode:"invalid",replaceIndex:-1,reason:"OVERBUILD WOULD CREATE AN ILLEGAL SINGLE-SLOT PAIR."};
+    }
+    return {ok:true,mode:"overbuild",replaceIndex:obsoleteIndex,reason:""};
+  }
+  return {ok:false,mode:"invalid",replaceIndex:-1,reason:"TILE CANNOT HOLD MORE THAN TWO BUILDINGS."};
+}
+
+// Resolves the exact building objects occupying a placed tile (for neighbor building-role adjacencies & yield totals)
+function getTileBuildings(tile){
+  if(!tile||tile.isWonder)return [];
+  if(Array.isArray(tile.buildings)&&tile.buildings.length){
+    return tile.buildings.map(record=>BUILDING_BY_NAME.get(record.name)).filter(Boolean);
+  }
+  return [];
+}
+
+function addBuildingNeighborFeatures(counts,records,currentAge,delta){
+  const active=records.filter(record=>{
+    const status=buildingAgeStatus(record,currentAge);
+    return status==="current"||status==="ageless";
+  });
+  if(active.length){
+    counts.district+=delta;
+    if(active.length>=2)counts.quarter+=delta;
+  }
+  active.forEach(record=>{
+    const building=BUILDING_BY_NAME.get(record.name);
+    if(!building)return;
+    const roles=buildingRoleSet(building);
+    if(roles.includes("Culture"))counts.cultureBuilding+=delta;
+    if(roles.includes("Happiness"))counts.happinessBuilding+=delta;
+    if(roles.includes("Science"))counts.scienceBuilding+=delta;
+    if(roles.includes("Gold"))counts.goldBuilding+=delta;
+    if(roles.includes("Food"))counts.foodBuilding+=delta;
+    if(roles.includes("Production"))counts.productionBuilding+=delta;
+    if(roles.includes("Military"))counts.militaryBuilding+=delta;
+    if(roles.includes("Fortification"))counts.fortificationBuilding+=delta;
+  });
+}
+
+// Counts all 6 axial neighbors including Built Wonders (and optional virtualWonderKeys), Natural Wonders, Minor Rivers, Vegetation, Quarters, and Building Roles
+function countNeighborFeatures(q, r, currentAge=activeEra(), virtualWonderKeys=null){
+  const counts={
+    mountain:0, naturalWonder:0, builtWonder:0, resource:0,
+    coast:0, navigableRiver:0, minorRiver:0, vegetation:0,
+    quarter:0, district:0,
+    cultureBuilding:0, happinessBuilding:0, scienceBuilding:0,
+    goldBuilding:0, foodBuilding:0, productionBuilding:0,
+    militaryBuilding:0, fortificationBuilding:0
+  };
+  getHexNeighbors(q, r).forEach(n=>{
+    const nKey=hexKey(n.q, n.r);
+    const t=getTileData(n.q, n.r);
+    if(t.type==="mountain")counts.mountain++;
+    if(t.type==="wonder")counts.naturalWonder++;
+    if(t.isWonder || (virtualWonderKeys && virtualWonderKeys.has(nKey)))counts.builtWonder++;
+    if(t.hasResource)counts.resource++;
+    if(t.type==="coast")counts.coast++;
+    if(t.type==="river")counts.navigableRiver++;
+    if(t.type==="minor_river")counts.minorRiver++;
+    if(t.type==="vegetation")counts.vegetation++;
+    if(!t.isWonder)addBuildingNeighborFeatures(counts,t.buildings,currentAge,1);
+  });
+  return counts;
+}
+
+function emptyYieldMap(){
+  return {Science:0, Culture:0, Gold:0, Food:0, Happiness:0, Production:0, Influence:0};
+}
+
+function addYieldMaps(target, source, factor=1){
+  YIELD_KEYS.forEach(k=>{target[k]+=(source[k]||0)*factor});
+  return target;
+}
+
+function sumYieldMap(map){
+  return YIELD_KEYS.reduce((sum,k)=>sum+(map[k]||0), 0);
+}
+
+// Computes per-stat placement adjacency yields for a single building given its 6 neighbor counts
+function buildingAdjacencyYieldMap(building, neighborCounts){
+  const map=emptyYieldMap();
+  const adjText=normalizeText(displayAdjacency(building));
+  if(!adjText)return map;
+  adjText.split(";").forEach(clause=>{
+    if(!/\b(?:per|desde)\b/i.test(clause))return;
+    const m=clause.match(/\+(\d+)\s+(culture|science|gold|food|happiness|production|influence)\b/i);
+    if(!m)return;
+    const rate=Number(m[1]);
+    const stats=[m[2][0].toUpperCase()+m[2].slice(1).toLowerCase()];
+    const cont=clause.slice(m.index+m[0].length).match(/^\s*(?:and|y)\s+(culture|science|gold|food|happiness|production|influence)\b/i);
+    if(cont)stats.push(cont[1][0].toUpperCase()+cont[1].slice(1).toLowerCase());
+
+    const hasNatWonder=/\bnatural wonders?\b/i.test(clause);
+    const noNatWonder=clause.replace(/\bnatural wonders?\b/gi, "");
+    const hasBuiltWonder=/\bwonders?\b/i.test(noNatWonder);
+    const hasNavRiver=/\bnavigable rivers?\b/i.test(clause);
+    const noNavRiver=clause.replace(/\bnavigable rivers?\b/gi, "");
+    const hasGenericRiver=/\brivers?\b/i.test(noNavRiver);
+
+    let matches=0;
+    if(/\bmountains?\b/i.test(clause))matches+=neighborCounts.mountain;
+    if(hasNatWonder)matches+=neighborCounts.naturalWonder;
+    if(hasBuiltWonder)matches+=neighborCounts.builtWonder;
+    if(/\bresources?\b/i.test(clause))matches+=neighborCounts.resource;
+    if(hasNavRiver)matches+=neighborCounts.navigableRiver;
+    if(/\b(?:coasts?|coastal tiles?)\b/i.test(clause))matches+=neighborCounts.coast;
+    if(hasGenericRiver)matches+=neighborCounts.minorRiver + neighborCounts.navigableRiver;
+    if(/\bvegetation\b/i.test(clause))matches+=neighborCounts.vegetation;
+    if(/\bquarters?\b/i.test(clause))matches+=neighborCounts.quarter;
+    if(/\bdistricts?\b/i.test(clause))matches+=neighborCounts.district;
+    if(/\bculture buildings?\b/i.test(clause))matches+=neighborCounts.cultureBuilding;
+    if(/\bhappiness buildings?\b/i.test(clause))matches+=neighborCounts.happinessBuilding;
+    if(/\bscience buildings?\b/i.test(clause))matches+=neighborCounts.scienceBuilding;
+    if(/\bgold buildings?\b/i.test(clause))matches+=neighborCounts.goldBuilding;
+    if(/\bfood buildings?\b/i.test(clause))matches+=neighborCounts.foodBuilding;
+    if(/\bproduction buildings?\b/i.test(clause))matches+=neighborCounts.productionBuilding;
+    if(/\bmilitary buildings?\b/i.test(clause))matches+=neighborCounts.militaryBuilding;
+    if(/\bfortifications?\b/i.test(clause))matches+=neighborCounts.fortificationBuilding;
+
+    if(matches>0){
+      stats.forEach(st=>{if(st in map)map[st]+=rate*matches});
+    }
+  });
+  return map;
+}
+
+// Conditional on-tile terrain bonuses (Rough Terrain, Vegetation, Flat Tile)
+function buildingTerrainYieldMap(building, tileType){
+  const map=emptyYieldMap();
+  if(!building)return map;
+  if(building.name==="K'uh Nah" && tileType==="vegetation")map.Science+=2;
+  if(building.name==="Parthenon (Agoge)" && tileType==="rough")map.Influence+=2;
+  if(building.name==="Motte" && tileType==="rough")map.Happiness+=4;
+  if(building.name==="Citadel" && (tileType==="empty" || tileType==="minor_river"))map.Happiness+=2;
+  return map;
+}
+
+function buildingTerrainPlacementBonus(building,tileType){
+  if(tileType!=="rough")return 0;
+  if(building&&building.name==="Goben")return 1.25;
+  if(building&&building.name==="Lecture Hall")return 1;
+  return 0;
+}
+
+function buildingAdjacencyOnNeighbors(building, neighborCounts, tileType="empty"){
+  const adj=sumYieldMap(buildingAdjacencyYieldMap(building, neighborCounts));
+  const ter=sumYieldMap(buildingTerrainYieldMap(building, tileType));
+  return adj + ter;
+}
+
+function activeBuildingRecords(records,currentAge){
+  return records.filter(record=>{
+    const status=buildingAgeStatus(record,currentAge);
+    return status==="current"||status==="ageless";
+  });
+}
+
+function buildingAdjacencyDeltaForNeighbors(q,r,beforeRecords,afterRecords,currentAge,virtualWonderKeys){
+  let delta=0;
+  getHexNeighbors(q,r).forEach(n=>{
+    const neighborTile=getTileData(n.q,n.r);
+    if(neighborTile.isWonder)return;
+    const neighbors=activeBuildingRecords(neighborTile.buildings,currentAge);
+    if(!neighbors.length)return;
+    const beforeCounts=countNeighborFeatures(n.q,n.r,currentAge,virtualWonderKeys);
+    const afterCounts={...beforeCounts};
+    addBuildingNeighborFeatures(afterCounts,beforeRecords,currentAge,-1);
+    addBuildingNeighborFeatures(afterCounts,afterRecords,currentAge,1);
+    neighbors.forEach(record=>{
+      const neighborBuilding=BUILDING_BY_NAME.get(record.name);
+      if(!neighborBuilding)return;
+      delta+=sumYieldMap(buildingAdjacencyYieldMap(neighborBuilding,afterCounts))
+        -sumYieldMap(buildingAdjacencyYieldMap(neighborBuilding,beforeCounts));
+    });
+  });
+  return delta;
+}
+
+// Exact adjacency yield gained by a single building from +1 adjacent Built Wonder
+const SINGLE_WONDER_NEIGHBOR = {
+  mountain:0, naturalWonder:0, builtWonder:1, resource:0,
+  coast:0, navigableRiver:0, minorRiver:0, vegetation:0,
+  quarter:0, district:0,
+  cultureBuilding:0, happinessBuilding:0, scienceBuilding:0,
+  goldBuilding:0, foodBuilding:0, productionBuilding:0,
+  militaryBuilding:0, fortificationBuilding:0
+};
+
+function buildingWonderBonus(building){
+  return sumYieldMap(buildingAdjacencyYieldMap(building, SINGLE_WONDER_NEIGHBOR));
+}
+
+// Evaluates an individual building with the same occupancy and score rules used by AUTO-PLACE.
+function evaluateHexForBuilding(q,r,building,options={}){
+  const age=options.currentAge||activeEra();
+  const dist=hexDistance(0,0,q,r);
+  const isOuter=dist>BUILD_RADIUS;
+  const proximityWeight=isOuter?0:Math.max(0.55,1-(dist-1)*0.15);
+  const tile=getTileData(q,r);
+  const alreadyPlaced=tile.buildings.some(record=>record.name===building.name);
+  const beforeRecords=alreadyPlaced
+    ?tile.buildings.filter(record=>record.name!==building.name)
+    :tile.buildings.slice();
+  const terrainCheck=canPlaceBuildingOnHex(q,r,building,age);
+  const placement=resolveBuildingPlacementOnTile(q,r,{...tile,buildings:beforeRecords},building,age,terrainCheck);
+  const afterRecords=beforeRecords.slice();
+  if(placement.ok){
+    if(placement.replaceIndex>=0)afterRecords.splice(placement.replaceIndex,1);
+    afterRecords.push(buildingRecordFromCatalog(building));
+  }
+  const virtualWonderKeys=new Set(options.virtualWonderKeys||[]);
+  virtualWonderKeys.delete(hexKey(q,r));
+  const neighborCounts=countNeighborFeatures(q,r,age,virtualWonderKeys);
+  const adjMap=emptyYieldMap();
+  addYieldMaps(adjMap,buildingAdjacencyYieldMap(building,neighborCounts));
+  addYieldMaps(adjMap,buildingTerrainYieldMap(building,tile.type));
+  const adjYield=sumYieldMap(adjMap);
+  const placementTerrainBonus=buildingTerrainPlacementBonus(building,tile.type);
+  const neighborAdjacencyDelta=placement.ok
+    ?buildingAdjacencyDeltaForNeighbors(q,r,beforeRecords,afterRecords,age,virtualWonderKeys)
+    :0;
+  const beforeActive=activeBuildingRecords(beforeRecords,age).length;
+  const afterActive=activeBuildingRecords(afterRecords,age).length;
+  const palaceQuarterDelta=dist===1&&beforeActive<2&&afterActive>=2?2:0;
+  const pair=placement.ok&&placement.mode==="pair";
+  const overbuild=placement.ok&&placement.mode==="overbuild";
+  const uniquePair=placement.ok&&building.category==="Unique"&&afterRecords.some(record=>{
+    const partner=BUILDING_BY_NAME.get(record.name);
+    return record.name!==building.name&&partner&&partner.category==="Unique"
+      &&partner.uniqueTo===building.uniqueTo&&buildingAgeStatus(record,age)!=="obsolete";
+  });
+  const mode=alreadyPlaced?"placed":placement.mode;
+  const score=placement.ok
+    ?((adjYield+placementTerrainBonus+neighborAdjacencyDelta+palaceQuarterDelta)*2.2
+      +(BUILD_RADIUS+1-dist)*0.75)*proximityWeight
+      +(pair?4.5:0)+(overbuild?2.5:0)+(uniquePair?8:0)
+    :0;
+
+  return {
+    dist,isOuter,proximityWeight,adjYield,adjMap,score,neighborCounts,
+    valid:placement.ok,overbuild,pair,uniquePair,mode,reason:placement.reason,
+    replaceIndex:placement.replaceIndex,afterRecords,placementTerrainBonus,
+    neighborAdjacencyDelta,palaceQuarterDelta
+  };
+}
+
+// Evaluates how much total Wonder adjacency a Built Wonder at (q, r) provides to adjacent placed & future districts
+function evaluateHexForWonder(q,r,options={}){
+  const dist=hexDistance(0, 0, q, r);
+  const isOuter=dist>BUILD_RADIUS;
+  const proximityWeight=isOuter ? 0 : Math.max(0.55, 1 - (dist - 1) * 0.15);
+  const neighborCounts=countNeighborFeatures(q, r);
+  const tile=getTileData(q,r);
+  let placement={ok:true,overbuild:false,reason:""};
+  if(q===0&&r===0)placement={ok:false,overbuild:false,reason:"CANNOT PLACE WONDERS ON PALACE."};
+  else if(isOuter)placement={ok:false,overbuild:false,reason:"RING 4 IS OUTER ADJACENCY ONLY."};
+  else if(tile.type==="river")placement={ok:false,overbuild:false,reason:"BUILT WONDERS CANNOT BE PLACED ON NAVIGABLE RIVERS."};
+  else if(BLOCKED_DISTRICT_TYPES.has(tile.type)||tile.hasResource)placement={ok:false,overbuild:false,reason:"CANNOT PLACE ON PALACE, MOUNTAIN, NATURAL WONDER OR RESOURCE."};
+  else if(tile.isWonder&&!options.ignoreOccupancy)placement={ok:false,overbuild:false,reason:"A BUILT WONDER ALREADY OCCUPIES THIS TILE."};
+  else if(tile.buildings.length>0&&!options.ignoreOccupancy)placement={ok:false,overbuild:false,reason:"A BUILT WONDER OCCUPIES THE WHOLE TILE."};
+  const adjMap=emptyYieldMap();
+  let placedGain=0;
+  let boostedDistricts=0;
+  let openBuildNeighbors=0;
+  const age=activeEra();
+
+  if(!isOuter){
+    getHexNeighbors(q, r).forEach(n=>{
+      if(n.q===0&&n.r===0)return;
+      if(hexDistance(0, 0, n.q, n.r)>BUILD_RADIUS)return;
+      const nt=getTileData(n.q, n.r);
+      if(!nt.isWonder&&nt.buildings.length){
+        const bldgs=activeBuildingRecords(nt.buildings,age).map(record=>BUILDING_BY_NAME.get(record.name)).filter(Boolean);
+        if(bldgs.length){
+          let tileGain=0;
+          bldgs.forEach(b=>{
+            const wm=buildingAdjacencyYieldMap(b, SINGLE_WONDER_NEIGHBOR);
+            addYieldMaps(adjMap, wm);
+            tileGain+=sumYieldMap(wm);
+          });
+          if(tileGain>0){
+            placedGain+=tileGain;
+            boostedDistricts++;
+          }
+        }else{
+          openBuildNeighbors++;
+        }
+      } else if(!nt.buildings.length&&!nt.isWonder&&!BLOCKED_DISTRICT_TYPES.has(nt.type)&&!nt.hasResource){
+        openBuildNeighbors++;
+      }
+    });
+  }
+
+  const score=placement.ok
+    ? (placedGain * 2.5 + openBuildNeighbors * 1.15 + (BUILD_RADIUS + 1 - dist) * 0.65) * proximityWeight
+    : 0;
+  return {
+    dist, isOuter, proximityWeight,
+    adjYield: placedGain, adjMap, boostedDistricts, openBuildNeighbors,
+    score, neighborCounts, valid: placement.ok, overbuild: placement.overbuild, reason: placement.reason
+  };
+}
+
+function findAllPlacedWonders(){
+  const tiles=activeSettlement().tiles;
+  const list=[];
+  Object.keys(tiles).forEach(key=>{
+    const t=tiles[key];
+    if(t&&t.isWonder){
+      const {q, r}=parseHexKey(key);
+      list.push({key, q, r, tile:t});
+    }
+  });
+  return list.sort((a,b)=>hexDistance(0,0,a.q,a.r)-hexDistance(0,0,b.q,b.r) || a.q-b.q || a.r-b.r);
+}
+
+function renderDistrictPicker(){
+  const picker=document.getElementById("districtPicker");
+  if(!picker)return;
+  const wonderCount=findAllPlacedWonders().length;
+  let html='<button type="button" class="district-pick-btn'+(activeBuildingName==="__WONDER__"?" active":"")+'" data-building-name="__WONDER__" aria-pressed="'+String(activeBuildingName==="__WONDER__")+'">'+
+    '<span class="district-pick-icon"><img src="assets/wonder.png" alt=""></span>'+
+    '<span class="district-pick-copy"><strong>BUILT WONDER</strong><small>UNLIMITED · NO LIMIT</small></span>'+
+    '<span class="district-pick-status" aria-hidden="true">'+wonderCount+" ON MAP"+'</span></button>';
+  availableIndividualBuildings().forEach(building=>{
+    const pos=findBuildingPosition(building.name);
+    const active=activeBuildingName===building.name;
+    const terrain=buildingPlacementLabel(building);
+    const fallback=safeAttrJsString(fallbackSvg(building));
+    html+='<button type="button" class="district-pick-btn'+(active?" active":"")+(pos?" is-placed":"")+'" data-building-name="'+escapeHtml(building.name)+'" aria-pressed="'+String(active)+'">'+
+      '<span class="district-pick-icon"><img src="'+escapeHtml(iconUrl(building))+'" alt="" onerror="this.onerror=null;this.src='+fallback+'"></span>'+
+      '<span class="district-pick-copy"><strong>'+escapeHtml(displayBuildingName(building.name))+'</strong><small>'+escapeHtml(terrain)+'</small></span>'+
+      '<span class="district-pick-status" aria-hidden="true">'+(pos?"("+pos.q+","+pos.r+")":"OPEN")+'</span></button>';
+  });
+  picker.innerHTML=html;
+  const badge=document.getElementById("clusterQuotaBadge");
+  if(badge){
+    const placed=Object.values(activeSettlement().tiles).reduce((sum,tile)=>{
+      if(tile&&tile.buildings)sum+=tile.buildings.length;
+      return sum;
+    },0);
+    badge.textContent=placed+" BUILDINGS PLACED";
+  }
+}
+
+function getOptimalHexKeys(topN=4,virtualWonderKeys=null){
+  const scored=[];
+  const age=activeEra();
+  const virtualKeys=virtualWonderKeys||pickVirtualWonderKeys(age,maxVirtualWonderCount(age));
+  if(activeBuildingName==="__WONDER__"){
+    allHexCoords().forEach(({q,r})=>{
+      const ev=evaluateHexForWonder(q,r);
+      if(ev.valid)scored.push({key:hexKey(q,r),ev});
+    });
+  }else if(activeBuildingName){
+    const building=BUILDING_BY_NAME.get(activeBuildingName);
+    if(building){
+      allHexCoords().forEach(({q,r})=>{
+        const ev=evaluateHexForBuilding(q,r,building,{currentAge:age,virtualWonderKeys:virtualKeys});
+        if(ev.valid)scored.push({key:hexKey(q,r),ev});
+      });
+    }
+  }
+  scored.sort((a,b)=>b.ev.score-a.ev.score||a.ev.dist-b.ev.dist||a.key.localeCompare(b.key));
+  return new Set(scored.slice(0,topN).map(item=>item.key));
+}
+
+function tileFillColor(tileData, isOptimal, isOuter, eraStatus){
+  if(tileData.type==="center")return "#43341b";
+  if(isOptimal)return "#18313a";
+  if(tileData.isWonder)return "#3d3017";
+  if(tileData.buildings.length){
+    if(eraStatus==="obsolete")return "#2d2217";
+    if(eraStatus==="ageless")return "#2a2b1d";
+    return "#1d352e";
+  }
+  if(tileData.type==="mountain")return "#2a3542";
+  if(tileData.type==="wonder")return "#223447";
+  if(tileData.type==="coast")return "#132b3d";
+  if(tileData.type==="river")return "#163b4a";
+  if(tileData.type==="minor_river")return "#163034";
+  if(tileData.type==="rough")return "#2c2620";
+  if(tileData.type==="vegetation")return "#162b1f";
+  if(tileData.hasResource)return "#362d1b";
+  if(isOuter)return "#0a0e14";
+  if(isOptimal)return "#1b2733";
+  return "#131a23";
+}
+
+// Renders the 4-ring SVG hexagonal grid with muted Ring 4, exact #hex-clip terrain, unlimited Built Wonders, and era/specialist badges
+function renderHexMap(){
+  const svg=document.getElementById("hexSvg");
+  const age=activeEra();
+  const virtualWonderKeys=pickVirtualWonderKeys(age,maxVirtualWonderCount(age));
+  const optimalSet=getOptimalHexKeys(4,virtualWonderKeys);
+  const placedWonders=findAllPlacedWonders();
+  const wonderIndexMap=new Map(placedWonders.map((w, idx)=>[w.key, idx + 1]));
+  const parts=[
+    '<defs><clipPath id="hex-clip"><polygon points="'+hexPolygonPoints(0, 0, HEX_SIZE)+'"></polygon></clipPath></defs>'
+  ];
+
+  allHexCoords().forEach(({q, r})=>{
+    const key=hexKey(q, r);
+    const {x, y}=axialToPixel(q, r);
+    const tile=getTileData(q, r);
+    const eraStatus=tileEraStatus(tile, age);
+    let ev;
+    if(activeBuildingName==="__WONDER__"){
+      ev=evaluateHexForWonder(q,r);
+    }else if(activeBuildingName){
+      const building=BUILDING_BY_NAME.get(activeBuildingName);
+      ev=building?evaluateHexForBuilding(q,r,building,{currentAge:age,virtualWonderKeys}):{dist:hexDistance(0,0,q,r),isOuter:hexDistance(0,0,q,r)>BUILD_RADIUS,valid:false,score:0,adjYield:0,reason:""};
+    }else{
+      ev={dist:hexDistance(0,0,q,r),isOuter:hexDistance(0,0,q,r)>BUILD_RADIUS,valid:false,score:0,adjYield:0,reason:""};
+    }
+    const isCenter=q===0&&r===0;
+    const isOptimal=!isCenter&&optimalSet.has(key);
+    const isSelected=key===selectedHexKey;
+
+    const cellClasses=["hex-cell"];
+    if(ev.isOuter)cellClasses.push("is-outer-ring");
+
+    const borderClasses=["hex-border"];
+    if(isCenter)borderClasses.push("is-center");
+    if(ev.isOuter)borderClasses.push("is-outer");
+    if(tile.isWonder)borderClasses.push("is-wonder");
+    else if(eraStatus==="obsolete")borderClasses.push("is-obsolete");
+    else if(eraStatus==="ageless" && tile.placedAge && tile.placedAge!==age)borderClasses.push("is-ageless");
+    if(isOptimal)borderClasses.push("is-optimal");
+    if(isSelected)borderClasses.push("is-selected");
+
+    const hasFullBleedImg=!isCenter && (tile.type==="mountain" || tile.type==="coast" || tile.type==="river" || tile.type==="vegetation");
+    let terrainAsset="";
+    if(tile.type==="mountain")terrainAsset="assets/mountain.png";
+    else if(tile.type==="coast")terrainAsset="assets/coastal.png";
+    else if(tile.type==="river")terrainAsset="assets/navigable_river.png";
+    else if(tile.type==="vegetation")terrainAsset="assets/redwood_forest.png";
+
+    const individualBuildings=getTileBuildings(tile);
+
+    parts.push('<g class="'+cellClasses.join(" ")+'" data-q="'+q+'" data-r="'+r+'" transform="translate('+x.toFixed(1)+','+y.toFixed(1)+')">');
+    parts.push('<polygon class="hex-fill" points="'+hexPolygonPoints(0, 0, HEX_SIZE)+'" fill="'+tileFillColor(tile, isOptimal, ev.isOuter, eraStatus)+'"></polygon>');
+
+    if(isCenter){
+      const imgSize=56;
+      parts.push('<image class="hex-bg-img center-icon" href="assets/palace.png" preserveAspectRatio="xMidYMid meet" x="'+(-imgSize/2).toFixed(1)+'" y="'+(-imgSize/2).toFixed(1)+'" width="'+imgSize+'" height="'+imgSize+'" clip-path="url(#hex-clip)"></image>');
+    } else {
+      // Base terrain visual layer clipped to the exact hexagon
+      if(hasFullBleedImg){
+        const fullW=HEX_SIZE*2.06;
+        const fullH=HEX_SIZE*2.06;
+        const bleedClass=(individualBuildings.length || tile.type==="vegetation") ? "hex-bg-img full-bleed-dim" : "hex-bg-img full-bleed";
+        parts.push('<image class="'+bleedClass+'" href="'+escapeHtml(terrainAsset)+'" preserveAspectRatio="xMidYMid slice" x="'+(-fullW/2).toFixed(1)+'" y="'+(-fullH/2).toFixed(1)+'" width="'+fullW.toFixed(1)+'" height="'+fullH.toFixed(1)+'" clip-path="url(#hex-clip)"></image>');
+      } else if(tile.type==="minor_river"){
+        parts.push('<g clip-path="url(#hex-clip)" opacity="'+(individualBuildings.length?"0.55":"0.88")+'"><path d="M-36 28 C-16 8, -4 12, 8 -2 C18 -14, 24 -12, 38 -30" fill="none" stroke="#3aa8c8" stroke-width="10" stroke-linecap="round"/><path d="M-36 28 C-16 8, -4 12, 8 -2 C18 -14, 24 -12, 38 -30" fill="none" stroke="#8ce2f8" stroke-width="4" stroke-linecap="round"/></g>');
+      } else if(tile.type==="rough"){
+        parts.push('<g clip-path="url(#hex-clip)" opacity="'+(individualBuildings.length?"0.45":"0.78")+'"><path d="M-38 22 L-16 -2 L-2 12 L14 -6 L38 22 Z" fill="#6b563d"/><path d="M-28 28 L-6 4 L10 18 L24 6 L40 28 Z" fill="#4a3b2a"/></g>');
+      }
+
+      // Feature / Wonder / Resource / District overlay layer
+      if(tile.type==="wonder"){
+        const imgSize=38;
+        parts.push('<image class="hex-bg-img badge-icon" href="assets/natural_wonder.png" preserveAspectRatio="xMidYMid meet" x="'+(-imgSize/2).toFixed(1)+'" y="'+(-imgSize/2 + 1).toFixed(1)+'" width="'+imgSize+'" height="'+imgSize+'" clip-path="url(#hex-clip)"></image>');
+      } else if(tile.isWonder){
+        parts.push('<g clip-path="url(#hex-clip)"><polygon points="0,-16 17,12 -17,12" fill="#c9a65b" stroke="#f5dfa0" stroke-width="1.4"/><polygon points="0,-7 8,10 -8,10" fill="#473515"/><image class="hex-bg-img badge-icon" href="assets/wonder.png" preserveAspectRatio="xMidYMid meet" x="-19" y="-18" width="38" height="38"></image></g>');
+      } else if(tile.hasResource){
+        if(hasFullBleedImg || tile.type==="minor_river" || tile.type==="rough"){
+          const resSize=28;
+          parts.push('<circle class="hex-res-backdrop" cx="0" cy="2" r="16"></circle>');
+          parts.push('<image class="hex-bg-img badge-icon" href="assets/resource.png" preserveAspectRatio="xMidYMid meet" x="'+(-resSize/2).toFixed(1)+'" y="'+(-resSize/2 + 2).toFixed(1)+'" width="'+resSize+'" height="'+resSize+'" clip-path="url(#hex-clip)"></image>');
+        } else {
+          const imgSize=38;
+          parts.push('<image class="hex-bg-img badge-icon" href="assets/resource.png" preserveAspectRatio="xMidYMid meet" x="'+(-imgSize/2).toFixed(1)+'" y="'+(-imgSize/2 + 1).toFixed(1)+'" width="'+imgSize+'" height="'+imgSize+'" clip-path="url(#hex-clip)"></image>');
+        }
+      } else if(individualBuildings.length){
+        const imgSize=individualBuildings.length===2 ? 27 : 36;
+        individualBuildings.forEach((building,index)=>{
+          const record=tile.buildings.find(item=>item.name===building.name);
+          const status=buildingAgeStatus(record,age);
+          const cx=individualBuildings.length===2 ? (index===0?-18:18) : 0;
+          const opacity=status==="obsolete" ? 0.58 : 1;
+          parts.push('<image class="hex-bg-img badge-icon" href="'+escapeHtml(iconUrl(building))+'" preserveAspectRatio="xMidYMid meet" x="'+(cx-imgSize/2).toFixed(1)+'" y="'+(-imgSize/2+1).toFixed(1)+'" width="'+imgSize+'" height="'+imgSize+'" opacity="'+opacity+'" clip-path="url(#hex-clip)"></image>');
+          if(status==="obsolete"||status==="ageless"){
+            const badge=status==="obsolete"?"OBS":"AG";
+            parts.push('<text class="hex-era-badge'+(status==="ageless"?" is-ageless":"")+'" x="'+(cx-14).toFixed(1)+'" y="18">'+badge+'</text>');
+          }
+        });
+      }
+    }
+
+    parts.push('<polygon class="'+borderClasses.join(" ")+'" points="'+hexPolygonPoints(0, 0, HEX_SIZE)+'"></polygon>');
+    parts.push('<text class="hex-coord-text" x="0" y="-19">'+q+','+r+'</text>');
+
+    if(tile.buildings.length){
+      if(tile.isWonder){
+        const wNum=wonderIndexMap.get(key) || 1;
+        parts.push('<text class="hex-era-badge is-ageless" x="-22" y="-6">W'+wNum+'</text>');
+      } else if(!tile.buildings.length){
+        if(eraStatus==="obsolete")parts.push('<text class="hex-era-badge" x="-22" y="-6">OBS</text>');
+        else if(eraStatus==="ageless" && tile.placedAge && tile.placedAge!==age)parts.push('<text class="hex-era-badge is-ageless" x="-22" y="-6">AG</text>');
+      }
+      if(tile.specialists>0 && !tile.isWonder && eraStatus!=="obsolete"){
+        parts.push('<text class="hex-spec-badge" x="23" y="-6">S'+tile.specialists+'</text>');
+      }
+    }
+
+    if(!isCenter && ev.valid){
+      parts.push('<text class="hex-score-text" x="0" y="30">'+ev.score.toFixed(1)+'</text>');
+      parts.push('<text class="hex-dist-text" x="0" y="38">D'+ev.dist+'</text>');
+    } else if(ev.isOuter && tile.type==="empty" && !tile.hasResource){
+      parts.push('<text class="hex-outer-tag" x="0" y="24">R4</text>');
+    }
+    parts.push('</g>');
+  });
+
+  svg.innerHTML=parts.join("");
+  renderDistrictPicker();
+  renderInspector();
+}
+
+// Updates the right-hand tile inspector, specialist controls, and top candidate / placed-tile list
+function renderInspector(){
+  const {q,r}=parseHexKey(selectedHexKey);
+  const tile=getTileData(q,r);
+  const age=activeEra();
+  const virtualWonderKeys=pickVirtualWonderKeys(age,maxVirtualWonderCount(age));
+  let typeLabel="FLAT LAND";
+  if(tile.type==="center")typeLabel="PALACE (BLOCKED)";
+  else if(tile.isWonder)typeLabel="PLACED · BUILT WONDER (AGELESS URBAN)";
+  else if(tile.type==="mountain")typeLabel="MOUNTAIN (BLOCKED)";
+  else if(tile.type==="wonder")typeLabel="NATURAL WONDER (BLOCKED)";
+  else if(tile.type==="coast")typeLabel=tile.hasResource?"COASTAL + RESOURCE (BLOCKED)": "COASTAL";
+  else if(tile.type==="river")typeLabel=tile.hasResource?"NAVIGABLE RIVER + RESOURCE (BLOCKED)": "NAVIGABLE RIVER";
+  else if(tile.type==="minor_river")typeLabel="MINOR RIVER";
+  else if(tile.type==="rough")typeLabel="ROUGH TERRAIN";
+  else if(tile.type==="vegetation")typeLabel="VEGETATION";
+  else if(tile.hasResource)typeLabel="RESOURCE (BLOCKED)";
+  if(hexDistance(0,0,q,r)>BUILD_RADIUS)typeLabel+=" · RING 4 (ADJ ONLY)";
+  document.getElementById("inspTitle").textContent="TILE ("+q+", "+r+") · "+typeLabel;
+
+  const summaryEl=document.getElementById("inspSummary");
+  summaryEl.classList.toggle("is-warning",placementNoticeIsWarning);
+  if(placementNotice){
+    summaryEl.textContent=placementNotice;
+  }else if(tile.isWonder){
+    const wEval=evaluateHexForWonder(q,r,{ignoreOccupancy:true});
+    summaryEl.textContent="BUILT WONDER · +"+wEval.adjYield+" ADJACENCY TO "+wEval.boostedDistricts+" ADJACENT DISTRICTS.";
+  }else if(tile.buildings.length){
+    summaryEl.textContent="INDIVIDUAL BUILDINGS ON TILE.";
+  }else if(activeBuildingName && activeBuildingName!=="__WONDER__"){
+    const building=BUILDING_BY_NAME.get(activeBuildingName);
+    const check=building?canPlaceBuildingOnHex(q,r,building):null;
+    summaryEl.textContent=check?(check.ok?"EVALUATING: "+displayBuildingName(building.name):check.reason):"";
+  }else{
+    summaryEl.textContent=activeBuildingName==="__WONDER__"?"EVALUATING BUILT WONDER":"NO BUILDING SELECTED";
+  }
+
+  const nCounts=countNeighborFeatures(q,r,age);
+  let placedAdj=0;
+  if(tile.buildings.length){
+    activeBuildingRecords(tile.buildings,age).forEach(record=>{
+      const building=BUILDING_BY_NAME.get(record.name);
+      if(building){
+        placedAdj+=buildingAdjacencyOnNeighbors(building,nCounts,tile.type);
+      }
+    });
+  }
+  const dist=hexDistance(0,0,q,r);
+  let inspectorEv=null;
+  if(activeBuildingName==="__WONDER__"){
+    inspectorEv=evaluateHexForWonder(q,r,{ignoreOccupancy:true});
+  }else if(activeBuildingName){
+    const activeBuilding=BUILDING_BY_NAME.get(activeBuildingName);
+    if(activeBuilding)inspectorEv=evaluateHexForBuilding(q,r,activeBuilding,{currentAge:age,virtualWonderKeys});
+  }
+  const proximity=inspectorEv?inspectorEv.proximityWeight:Math.max(.55,1-(dist-1)*.15);
+  document.getElementById("inspDist").textContent=dist+" HEX"+(dist>BUILD_RADIUS?" (OUTER)": "");
+  document.getElementById("inspAdj").textContent=inspectorEv?"+"+inspectorEv.adjYield:"+"+placedAdj;
+  document.getElementById("inspProx").textContent=dist>BUILD_RADIUS?"OUTER RING":Math.round(proximity*100)+"%";
+  document.getElementById("inspScore").textContent=inspectorEv?(inspectorEv.valid||tile.isWonder||tile.buildings.some(record=>record.name===activeBuildingName)?inspectorEv.score.toFixed(1):"BLOCKED"):"EVALUATE";
+
+  const specBox=document.getElementById("specialistBox");
+  const activeRecords=activeBuildingRecords(tile.buildings,age);
+  const canAssignSpec=Boolean(activeRecords.length&&!tile.isWonder);
+  specBox.hidden=!canAssignSpec;
+  if(canAssignSpec)document.getElementById("specCountText").textContent=String(tile.specialists);
+
+  const neighbors=getHexNeighbors(q,r);
+  document.getElementById("inspNeighbors").innerHTML=neighbors.map(n=>{
+    const nt=getTileData(n.q,n.r);
+    let label="LAND";
+    if(nt.type==="center")label="PALACE";
+    else if(nt.isWonder)label="WONDER";
+    else if(nt.buildings.length){
+      const roles=[...new Set(activeBuildingRecords(nt.buildings,age).flatMap(record=>{
+        const building=BUILDING_BY_NAME.get(record.name);
+        return building?buildingRoleSet(building):[];
+      }))].slice(0,2);
+      label=roles.join("/")||"BUILDING";
+    }else if(nt.type==="wonder")label="NAT.WND";
+    else if(nt.type==="coast")label="COASTAL";
+    else if(nt.type==="river")label="NAV.RIVER";
+    else if(nt.type==="minor_river")label="MINOR RIV";
+    else if(nt.type==="rough")label="ROUGH";
+    else if(nt.type==="vegetation")label="VEG";
+    else if(nt.hasResource)label="RESOURCE";
+    return '<span class="neighbor-chip">('+n.q+','+n.r+') '+escapeHtml(label)+'</span>';
+  }).join("");
+
+  const listRows=[];
+  if(tile.buildings.length){
+    tile.buildings.forEach(record=>{
+      const status=buildingAgeStatus(record,age);
+      listRows.push('<div class="optimal-row is-placed" data-building-row="'+escapeHtml(record.name)+'"><strong>'+escapeHtml(displayBuildingName(record.name))+' · '+status.toUpperCase()+' ('+q+', '+r+')</strong><button type="button" class="specialist-btn" data-remove-building="'+escapeHtml(record.name)+'" aria-label="Remove '+escapeHtml(record.name)+'">×</button></div>');
+    });
+  }
+  if(activeBuildingName==="__WONDER__"){
+    findAllPlacedWonders().forEach(w=>{
+      const ev=evaluateHexForWonder(w.q,w.r,{ignoreOccupancy:true});
+      listRows.push('<div class="optimal-row is-placed" data-hex-key="'+escapeHtml(w.key)+'"><strong>PLACED · WONDER ('+w.q+', '+w.r+') · D'+ev.dist+'</strong><span>ADJ +'+ev.adjYield+' · SCORE '+ev.score.toFixed(1)+' · AGELESS</span></div>');
+    });
+    allHexCoords().forEach(({q:cq,r:cr})=>{
+      if(findAllPlacedWonders().some(w=>w.q===cq&&w.r===cr))return;
+      const ev=evaluateHexForWonder(cq,cr);
+      if(ev.valid)listRows.push({key:hexKey(cq,cr),q:cq,r:cr,ev,ranked:true});
+    });
+  }else if(activeBuildingName){
+    const building=BUILDING_BY_NAME.get(activeBuildingName);
+    if(building){
+      const placed=findBuildingPosition(building.name);
+      if(placed){
+        const ev=evaluateHexForBuilding(placed.q,placed.r,building,{currentAge:age,virtualWonderKeys});
+        listRows.push('<div class="optimal-row is-placed" data-hex-key="'+escapeHtml(placed.key)+'"><strong>PLACED · '+escapeHtml(displayBuildingName(building.name))+' ('+placed.q+', '+placed.r+') · D'+ev.dist+'</strong><span>ADJ +'+ev.adjYield+' · SCORE '+ev.score.toFixed(1)+'</span></div>');
+      }
+      allHexCoords().forEach(({q:cq,r:cr})=>{
+        if(placed&&placed.q===cq&&placed.r===cr)return;
+        const ev=evaluateHexForBuilding(cq,cr,building,{currentAge:age,virtualWonderKeys});
+        if(ev.valid)listRows.push({key:hexKey(cq,cr),q:cq,r:cr,ev,ranked:true});
+      });
+    }
+  }
+
+  const rankedRows=listRows.filter(row=>typeof row==="object");
+  rankedRows.sort((a,b)=>b.ev.score-a.ev.score||a.ev.dist-b.ev.dist||a.key.localeCompare(b.key));
+  const rankedHtml=rankedRows.slice(0,5).map((item,index)=>{
+    const tag=item.ev.overbuild?" · OVERBUILD":(item.ev.uniquePair?" · UNIQUE PAIR":(item.ev.pair?" · PAIR":""));
+    return '<div class="optimal-row" data-hex-key="'+escapeHtml(item.key)+'"><strong>#'+(index+1)+' ('+item.q+', '+item.r+') · D'+item.ev.dist+tag+'</strong><span>ADJ +'+item.ev.adjYield+' · SCORE '+item.ev.score.toFixed(1)+'</span></div>';
+  });
+  const placedHtml=listRows.filter(row=>typeof row==="string");
+  const combined=[...placedHtml,...rankedHtml];
+  document.getElementById("optimalTilesList").innerHTML=combined.length
+    ? combined.join("")
+    : '<div class="optimal-empty">NO VALID TILES IN RINGS 1–3 OR NO ACTIVE SELECTION.</div>';
+}
+
+// Applies the selected terrain, resource, or urban district / wonder brush to hex (q, r)
+function applyBrushToHex(q, r){
+  placementNotice="";
+  placementNoticeIsWarning=false;
+  if(activeBrush==="inspect")return;
+  if(q===0&&r===0){
+    if(activeBrush==="district"){
+      placementNotice="CANNOT PLACE DISTRICTS OR WONDERS ON PALACE.";
+      placementNoticeIsWarning=true;
+    }
+    return;
+  }
+  const cur=getTileData(q, r);
+  const emptyDistrict={isWonder:false,buildings:[],specialists:0};
+
+  if(activeBrush==="mountain")setTileData(q, r, {type:"mountain", hasResource:false, ...emptyDistrict});
+  else if(activeBrush==="wonder")setTileData(q, r, {type:"wonder", hasResource:false, ...emptyDistrict});
+  else if(activeBrush==="coast")setTileData(q, r, {type:"coast", hasResource:cur.hasResource, ...emptyDistrict});
+  else if(activeBrush==="river")setTileData(q, r, {type:"river", hasResource:cur.hasResource, ...emptyDistrict});
+  else if(activeBrush==="minor_river")setTileData(q, r, {type:"minor_river", hasResource:cur.hasResource, ...emptyDistrict});
+  else if(activeBrush==="rough")setTileData(q, r, {type:"rough", hasResource:cur.hasResource, ...emptyDistrict});
+  else if(activeBrush==="vegetation")setTileData(q, r, {type:"vegetation", hasResource:cur.hasResource, ...emptyDistrict});
+  else if(activeBrush==="resource"){
+    const baseTerrain=BLOCKED_DISTRICT_TYPES.has(cur.type) ? "empty" : cur.type;
+    setTileData(q, r, {type:baseTerrain, hasResource:resourcePaintValue, ...emptyDistrict});
+  }
+  else if(activeBrush==="clear")setTileData(q, r, {type:"empty", hasResource:false, ...emptyDistrict});
+  else if(activeBrush==="district"){
+    if(!activeBuildingName)return;
+    const keepTerrain=cur.type;
+
+    // Unlimited Built Wonder handling: clicking an existing Built Wonder removes it; clicking any valid tile adds another Built Wonder
+    if(activeBuildingName==="__WONDER__"){
+      if(cur.isWonder){
+        setTileData(q, r, {type:keepTerrain, hasResource:false, ...emptyDistrict});
+        placementNotice="REMOVED BUILT WONDER FROM ("+q+", "+r+").";
+        return;
+      }
+      if(hexDistance(0,0,q,r)>BUILD_RADIUS){
+        placementNotice="RING 4 IS OUTER ADJACENCY ONLY.";
+        placementNoticeIsWarning=true;
+        return;
+      }
+      if(keepTerrain==="river"){
+        placementNotice="BUILT WONDERS CANNOT BE PLACED ON NAVIGABLE RIVERS.";
+        placementNoticeIsWarning=true;
+        return;
+      }
+      if(BLOCKED_DISTRICT_TYPES.has(cur.type)||cur.hasResource){
+        placementNotice="CANNOT PLACE ON PALACE, MOUNTAIN, NATURAL WONDER OR RESOURCE.";
+        placementNoticeIsWarning=true;
+        return;
+      }
+      if(cur.buildings&&cur.buildings.length){
+        placementNotice="A BUILT WONDER OCCUPIES THE WHOLE TILE.";
+        placementNoticeIsWarning=true;
+        return;
+      }
+      setTileData(q, r, {
+        type: keepTerrain,
+        hasResource: false,
+        placedAge: activeEra(),
+        isAgeless: true,
+        isWonder: true,
+        specialists: 0
+      });
+      const totalW=findAllPlacedWonders().length;
+      placementNotice="PLACED BUILT WONDER AT ("+q+", "+r+") · "+totalW+" ON MAP (NO LIMIT).";
+      return;
+    }
+
+    const building=BUILDING_BY_NAME.get(activeBuildingName);
+    if(!building)return;
+    const record={...buildingRecordFromCatalog(building),age:activeEra()};
+    const existing=findBuildingPosition(building.name);
+    if(cur.buildings.some(item=>item.name===building.name)){
+      cur.buildings=cur.buildings.filter(item=>item.name!==building.name);
+      setTileData(q,r,{type:keepTerrain,hasResource:false,...cur,buildings:cur.buildings});
+      placementNotice="REMOVED "+displayBuildingName(building.name)+" FROM ("+q+", "+r+") ONLY.";
+      return;
+    }
+    const resolution=resolveBuildingPlacementOnTile(q,r,cur,building,activeEra(),canPlaceBuildingOnHex(q,r,building));
+    if(!resolution.ok){
+      placementNotice=resolution.reason;
+      placementNoticeIsWarning=true;
+      return;
+    }
+    let targetBuildings=[...cur.buildings];
+    if(resolution.replaceIndex>=0)targetBuildings.splice(resolution.replaceIndex,1);
+    if(existing){
+      const source=getTileData(existing.q,existing.r);
+      source.buildings=source.buildings.filter(item=>item.name!==building.name);
+      setTileData(existing.q,existing.r,{type:source.type,hasResource:source.hasResource,...source,buildings:source.buildings});
+    }
+    targetBuildings.push(record);
+    setTileData(q,r,{type:keepTerrain,hasResource:false,...emptyDistrict,buildings:targetBuildings,specialists:cur.specialists});
+    placementNotice=existing
+      ? "MOVED "+displayBuildingName(building.name)+" FROM ("+existing.q+", "+existing.r+") TO ("+q+", "+r+") ."
+      : "PLACED "+displayBuildingName(building.name)+" AT ("+q+", "+r+") .";
+  }
+}
+
+function activeSettlementBuildings(age){
+  const records=[];
+  allHexCoords().forEach(({q,r})=>{
+    if(q===0&&r===0||hexDistance(0,0,q,r)>BUILD_RADIUS)return;
+    const tile=getTileData(q,r);
+    if(tile.isWonder)return;
+    activeBuildingRecords(tile.buildings,age).forEach(record=>records.push({q,r,tile,record}));
+  });
+  return records;
+}
+
+function maxVirtualWonderCount(age){
+  const activeCount=activeSettlementBuildings(age).length;
+  return Math.min(3,Math.max(1,Math.ceil(activeCount/3)));
+}
+
+// Chooses empty buildable tiles for potential wonders without mutating settlement data.
+function pickVirtualWonderKeys(age,maxCount){
+  const chosen=new Set();
+  const placedWonderCount=findAllPlacedWonders().length;
+  const remaining=Math.max(0,Math.min(3,maxCount)-placedWonderCount);
+  if(remaining===0)return chosen;
+  const candidateHexes=allHexCoords().filter(({q,r})=>{
+    if(q===0&&r===0||hexDistance(0,0,q,r)>BUILD_RADIUS)return false;
+    const tile=getTileData(q,r);
+    if(tile.type==="river"||BLOCKED_DISTRICT_TYPES.has(tile.type)||tile.hasResource)return false;
+    if(!ALL_WONDER_TILES.includes(tile.type)||tile.isWonder||tile.buildings.length)return false;
+    return true;
+  });
+
+  for(let i=0;i<remaining;i++){
+    let bestKey=null;
+    let bestScore=0;
+    candidateHexes.forEach(({q,r})=>{
+      const key=hexKey(q,r);
+      if(chosen.has(key))return;
+      let marginalYield=0;
+      getHexNeighbors(q,r).forEach(n=>{
+        if(n.q===0&&n.r===0||hexDistance(0,0,n.q,n.r)>BUILD_RADIUS)return;
+        const neighbor=getTileData(n.q,n.r);
+        if(neighbor.isWonder)return;
+        activeBuildingRecords(neighbor.buildings,age).forEach(record=>{
+          const building=BUILDING_BY_NAME.get(record.name);
+          if(building)marginalYield+=buildingWonderBonus(building);
+        });
+      });
+      const dist=hexDistance(0,0,q,r);
+      const score=marginalYield+(BUILD_RADIUS+1-dist)*0.05;
+      if(marginalYield>=2&&score>bestScore){
+        bestScore=score;
+        bestKey=key;
+      }
+    });
+    if(!bestKey)break;
+    chosen.add(bestKey);
+  }
+  return chosen;
+}
+
+function calculateSettlementTacticalScore(age){
+  const placed=activeSettlementBuildings(age);
+  const virtualWonderKeys=pickVirtualWonderKeys(age,Math.min(3,Math.max(1,Math.ceil(placed.length/3))));
+  let score=0;
+  const buildingsByTile=new Map();
+  placed.forEach(({q,r,tile,record})=>{
+    const building=BUILDING_BY_NAME.get(record.name);
+    if(!building)return;
+    const dist=hexDistance(0,0,q,r);
+    const proximityWeight=Math.max(0.55,1-(dist-1)*0.15);
+    const neighborCounts=countNeighborFeatures(q,r,age,virtualWonderKeys);
+    const tileYield=buildingAdjacencyOnNeighbors(building,neighborCounts,tile.type)
+      +buildingTerrainPlacementBonus(building,tile.type);
+    score+=(tileYield*2.2+(BUILD_RADIUS+1-dist)*0.75)*proximityWeight;
+    const key=hexKey(q,r);
+    if(!buildingsByTile.has(key))buildingsByTile.set(key,{q,r,records:[]});
+    buildingsByTile.get(key).records.push(record);
+  });
+  buildingsByTile.forEach(({q,r,records})=>{
+    if(records.length<2)return;
+    score+=4.5;
+    if(hexDistance(0,0,q,r)===1)score+=4.4;
+    const uniqueCounts=new Map();
+    records.forEach(record=>{
+      const building=BUILDING_BY_NAME.get(record.name);
+      if(building&&building.category==="Unique"){
+        uniqueCounts.set(building.uniqueTo,(uniqueCounts.get(building.uniqueTo)||0)+1);
+      }
+    });
+    if([...uniqueCounts.values()].some(count=>count>=2))score+=8;
+  });
+  return {score,virtualWonderKeys};
+}
+
+function autoPlacePriority(building){
+  const name=building.name;
+  const placement=normalizeText(building.placement||"");
+  if(["Lighthouse","Port","Cothon","Dockyard","Naval Arsenal","Naval Station"].includes(name)
+    ||(building.category==="Unique"&&placement.includes("coast")&&!placement.includes("adjacent to coast")))return 0;
+  if(building.category==="Unique"&&placement.includes("adjacent to coast"))return 1;
+  if(["Bath","Gristmill","Sawmill"].includes(name))return 2;
+  if(["Fishing Quay","Harbor","Shipyard","Wharf"].includes(name))return 3;
+  if(name==="Aerodrome"||name==="Launch Pad")return 4;
+  if(building.category==="Unique")return 5;
+  const adjacency=normalizeText(building.adjacency||"");
+  if(isWarehouse(building))return 8;
+  if(adjacency&&adjacency!=="n a"&&adjacency!=="none")return 6;
+  return 7;
+}
+
+function orderBuildingsForAutoPlace(buildings){
+  return buildings.map((building,index)=>({building,index,priority:autoPlacePriority(building)}))
+    .sort((a,b)=>{
+      const priorityDelta=a.priority-b.priority;
+      if(priorityDelta)return priorityDelta;
+      const aUnique=a.building.category==="Unique";
+      const bUnique=b.building.category==="Unique";
+      if(aUnique!==bUnique)return aUnique?-1:1;
+      if(aUnique){
+        const civilizationOrder=String(a.building.uniqueTo).localeCompare(String(b.building.uniqueTo));
+        if(civilizationOrder)return civilizationOrder;
+      }
+      return a.index-b.index;
+    })
+    .map(item=>item.building);
+}
+
+function restoreSettlementTiles(snapshot){
+  activeSettlement().tiles=JSON.parse(JSON.stringify(snapshot));
+}
+
+function autoPlaceCurrentEra(){
+  const age=activeEra();
+  const unplaced=availableIndividualBuildings().filter(building=>
+    building.age===age&&!findBuildingPosition(building.name)
+  );
+  if(!unplaced.length){
+    placementNotice="ALL CURRENT-ERA BUILDINGS ARE ALREADY PLACED.";
+    placementNoticeIsWarning=false;
+    renderHexMap();
+    return;
+  }
+
+  const ordered=orderBuildingsForAutoPlace(unplaced);
+  const placedNames=[];
+  for(const building of ordered){
+    const currentVirtualKeys=pickVirtualWonderKeys(age,maxVirtualWonderCount(age));
+    const uniquePartnerPending=building.category==="Unique"&&availableIndividualBuildings().some(candidate=>
+      candidate.category==="Unique"&&candidate.uniqueTo===building.uniqueTo&&candidate.name!==building.name
+      &&!findBuildingPosition(candidate.name)
+    );
+    let best=null;
+    allHexCoords().forEach(({q,r})=>{
+      const evaluation=evaluateHexForBuilding(q,r,building,{currentAge:age,virtualWonderKeys:currentVirtualKeys});
+      if(uniquePartnerPending&&evaluation.mode==="pair"&&!evaluation.uniquePair)return;
+      if(evaluation.valid&&(!best||evaluation.score>best.evaluation.score)){
+        best={q,r,evaluation};
+      }
+    });
+    if(!best)continue;
+    const tile=getTileData(best.q,best.r);
+    setTileData(best.q,best.r,{
+      type:tile.type,
+      hasResource:tile.hasResource,
+      isWonder:false,
+      buildings:best.evaluation.afterRecords,
+      specialists:tile.specialists
+    },true);
+    placedNames.push(building.name);
+  }
+
+  if(!placedNames.length){
+    const remaining=ordered.filter(building=>!findBuildingPosition(building.name));
+    const requirements=remaining.map(building=>
+      displayBuildingName(building.name)+" — "+buildingPlacementLabel(building)
+    ).join("; ");
+    placementNotice="NO BUILDINGS PLACED. STILL REQUIRE VALID TERRAIN: "+requirements+".";
+    placementNoticeIsWarning=true;
+    renderHexMap();
+    return;
+  }
+
+  let globalScore=calculateSettlementTacticalScore(age).score;
+  for(let pass=0;pass<2;pass++){
+    let improved=false;
+    for(const name of placedNames){
+      const position=findBuildingPosition(name);
+      if(!position)continue;
+      const snapshot=JSON.parse(JSON.stringify(activeSettlement().tiles));
+      const source=getTileData(position.q,position.r);
+      const sourceBuildings=source.buildings.filter(record=>record.name!==name);
+      setTileData(position.q,position.r,{
+        type:source.type,
+        hasResource:source.hasResource,
+        isWonder:false,
+        buildings:sourceBuildings,
+        specialists:source.specialists
+      },true);
+      const building=BUILDING_BY_NAME.get(name);
+      const virtualKeys=pickVirtualWonderKeys(age,maxVirtualWonderCount(age));
+      let best=null;
+      allHexCoords().forEach(({q,r})=>{
+        if(q===position.q&&r===position.r)return;
+        const evaluation=evaluateHexForBuilding(q,r,building,{currentAge:age,virtualWonderKeys:virtualKeys});
+        if(evaluation.valid&&(!best||evaluation.score>best.evaluation.score)){
+          best={q,r,evaluation};
+        }
+      });
+      if(best){
+        const destination=getTileData(best.q,best.r);
+        setTileData(best.q,best.r,{
+          type:destination.type,
+          hasResource:destination.hasResource,
+          isWonder:false,
+          buildings:best.evaluation.afterRecords,
+          specialists:destination.specialists
+        },true);
+        const refinedScore=calculateSettlementTacticalScore(age).score;
+        if(refinedScore>globalScore+0.001){
+          globalScore=refinedScore;
+          improved=true;
+        }else{
+          restoreSettlementTiles(snapshot);
+        }
+      }else{
+        restoreSettlementTiles(snapshot);
+      }
+    }
+    if(!improved)break;
+  }
+
+  const finalEvaluation=calculateSettlementTacticalScore(age);
+  let virtualYield=0;
+  finalEvaluation.virtualWonderKeys.forEach(key=>{
+    const {q,r}=parseHexKey(key);
+    getHexNeighbors(q,r).forEach(n=>{
+      if(n.q===0&&n.r===0||hexDistance(0,0,n.q,n.r)>BUILD_RADIUS)return;
+      activeBuildingRecords(getTileData(n.q,n.r).buildings,age).forEach(record=>{
+        const building=BUILDING_BY_NAME.get(record.name);
+        if(building)virtualYield+=buildingWonderBonus(building);
+      });
+    });
+  });
+  saveState();
+  const virtualInfo=finalEvaluation.virtualWonderKeys.size
+    ? " · OPTIMIZED FOR "+finalEvaluation.virtualWonderKeys.size+" VIRTUAL "+(finalEvaluation.virtualWonderKeys.size===1?"WONDER":"WONDERS")+" (+"+virtualYield+" ADJ POTENTIAL, NOT PLACED)"
+    : "";
+  placementNotice="AUTO-PLACED "+placedNames.length+" "+(placedNames.length===1?"BUILDING":"BUILDINGS")+" OF "+age+virtualInfo+".";
+  placementNoticeIsWarning=false;
+  renderHexMap();
+  refreshClustersOnly();
+}
+
+function syncSettlementSelect(){
+  const sel=document.getElementById("settlementSelect");
+  sel.innerHTML=Object.values(settlements).map(s=>'<option value="'+escapeHtml(s.id)+'">'+escapeHtml(s.name)+'</option>').join("");
+  sel.value=activeSettlementId;
+  const delBtn=document.getElementById("deleteSettlementBtn");
+  if(delBtn)delBtn.disabled=Object.keys(settlements).length<=1;
+}
+
+function initHexMapControls(){
+  syncSettlementSelect();
+  document.getElementById("settlementSelect").addEventListener("change",e=>{
+    activeSettlementId=e.target.value;
+    selectedHexKey="0,0";
+    placementNotice="";
+    saveState();
+    renderHexMap();
+    refreshClustersOnly();
+  });
+
+  document.getElementById("addSettlementBtn").addEventListener("click",()=>{
+    const id="settlement-"+Date.now()+"-"+settlementCounter;
+    settlements[id]={
+      id,
+      name:"SETTLEMENT "+settlementCounter+" · OUTPOST",
+      tiles:{"0,0":{type:"center",hasResource:false}}
+    };
+    settlementCounter++;
+    activeSettlementId=id;
+    selectedHexKey="0,0";
+    placementNotice="";
+    syncSettlementSelect();
+    saveState();
+    renderHexMap();
+    refreshClustersOnly();
+  });
+
+  // Settlement rename controls
+  const renameBox=document.getElementById("settlementRenameBox");
+  const renameInput=document.getElementById("settlementRenameInput");
+  const renameBtn=document.getElementById("renameSettlementBtn");
+  function openRenameBox(){
+    renameInput.value=activeSettlement().name;
+    renameBox.hidden=false;
+    renameBtn.hidden=true;
+    renameInput.focus();
+    renameInput.select();
+  }
+  function closeRenameBox(){
+    renameBox.hidden=true;
+    renameBtn.hidden=false;
+  }
+  function commitRename(){
+    const cleaned=renameInput.value.trim().toUpperCase();
+    if(cleaned){
+      activeSettlement().name=cleaned;
+      syncSettlementSelect();
+      saveState();
+      placementNotice="RENAMED SETTLEMENT TO "+cleaned+".";
+      placementNoticeIsWarning=false;
+      renderInspector();
+    }
+    closeRenameBox();
+  }
+  renameBtn.addEventListener("click",openRenameBox);
+  document.getElementById("saveRenameBtn").addEventListener("click",commitRename);
+  document.getElementById("cancelRenameBtn").addEventListener("click",closeRenameBox);
+  renameInput.addEventListener("keydown",e=>{
+    if(e.key==="Enter"){e.preventDefault();commitRename()}
+    else if(e.key==="Escape"){e.preventDefault();closeRenameBox()}
+  });
+
+  document.getElementById("deleteSettlementBtn").addEventListener("click",()=>{
+    const ids=Object.keys(settlements);
+    if(ids.length<=1){
+      placementNotice="AT LEAST ONE SETTLEMENT MUST REMAIN.";
+      placementNoticeIsWarning=true;
+      renderInspector();
+      return;
+    }
+    delete settlements[activeSettlementId];
+    activeSettlementId=Object.keys(settlements)[0];
+    selectedHexKey="0,0";
+    placementNotice="SETTLEMENT DELETED.";
+    placementNoticeIsWarning=false;
+    syncSettlementSelect();
+    saveState();
+    renderHexMap();
+    refreshClustersOnly();
+  });
+
+  document.getElementById("autoPlaceBtn").addEventListener("click",autoPlaceCurrentEra);
+
+  document.getElementById("clearDistrictsBtn").addEventListener("click",()=>{
+    const tiles=activeSettlement().tiles;
+    const currentAge=activeEra();
+    let removedBuildings=0;
+    let removedWonders=0;
+    Object.keys(tiles).forEach(key=>{
+      if(key==="0,0")return;
+      const t=tiles[key];
+      if(t.isWonder){
+        if(t.placedAge!==currentAge)return;
+        removedWonders++;
+        const keep={type:t.type||"empty",hasResource:Boolean(t.hasResource)};
+        if(keep.type==="empty"&&!keep.hasResource)delete tiles[key];
+        else tiles[key]={...keep,buildings:[],isWonder:false,specialists:0};
+        return;
+      }
+      if(Array.isArray(t.buildings)){
+        t.buildings=t.buildings.filter(record=>{
+          const placedAge=record&&typeof record==="object" ? record.age : null;
+          if(placedAge===currentAge){
+            removedBuildings++;
+            return false;
+          }
+          return true;
+        });
+      }
+      if(!Array.isArray(t.buildings))t.buildings=[];
+      const activeBuildings=t.buildings.filter(record=>{
+        const status=buildingAgeStatus(record,currentAge);
+        return status==="current"||status==="ageless";
+      });
+      if(!activeBuildings.length)t.specialists=0;
+      if(t.buildings.length) return;
+      t.specialists=0;
+      t.iconSrc=null;
+      t.label=null;
+      t.placedAge=null;
+      t.isAgeless=false;
+      t.isWonder=false;
+      if((t.type||"empty")==="empty"&&!t.hasResource)delete tiles[key];
+    });
+    placementNotice="CLEARED "+removedBuildings+" "+(removedBuildings===1?"BUILDING":"BUILDINGS")+" AND "+removedWonders+" "+(removedWonders===1?"WONDER":"WONDERS")+" FROM "+currentAge+".";
+    placementNoticeIsWarning=false;
+    saveState();
+    renderHexMap();
+    refreshClustersOnly();
+  });
+
+  // Specialist stepper buttons (urban districts only, not Wonders)
+  function adjustSpecialists(delta){
+    const {q, r}=parseHexKey(selectedHexKey);
+    const tile=getTileData(q, r);
+    if(tile.isWonder)return;
+    const activeRecords=activeBuildingRecords(tile.buildings,activeEra());
+    if(!activeRecords.length)return;
+    const next=Math.max(0, Math.min(4, tile.specialists + delta));
+    setTileData(q, r, {...tile, specialists: next});
+    renderHexMap();
+  }
+  document.getElementById("specMinusBtn").addEventListener("click",()=>adjustSpecialists(-1));
+  document.getElementById("specPlusBtn").addEventListener("click",()=>adjustSpecialists(1));
+
+  document.getElementById("hexToolbar").addEventListener("click",e=>{
+    const btn=e.target.closest(".brush-btn");
+    if(!btn)return;
+    activeBrush=btn.dataset.brush;
+    placementNotice="";
+    document.querySelectorAll("#hexToolbar .brush-btn").forEach(b=>b.classList.toggle("active",b===btn));
+    renderInspector();
+  });
+
+  document.getElementById("districtPicker").addEventListener("click",e=>{
+    const btn=e.target.closest(".district-pick-btn");
+    if(!btn)return;
+    activeBuildingName=btn.dataset.buildingName;
+    activeBrush="district";
+    placementNotice="";
+    document.querySelectorAll("#hexToolbar .brush-btn").forEach(b=>b.classList.remove("active"));
+    renderHexMap();
+  });
+
+  const svg=document.getElementById("hexSvg");
+  svg.addEventListener("mousedown",e=>{
+    const g=e.target.closest("g[data-q]");
+    if(!g)return;
+    isPointerPainting=activeBrush!=="inspect" && activeBrush!=="district";
+    const q=Number(g.dataset.q), r=Number(g.dataset.r);
+    if(activeBrush==="resource"){
+      resourcePaintValue=!getTileData(q, r).hasResource;
+    }
+    selectedHexKey=hexKey(q, r);
+    applyBrushToHex(q, r);
+    renderHexMap();
+    refreshClustersOnly();
+  });
+  svg.addEventListener("mouseover",e=>{
+    if(!isPointerPainting)return;
+    const g=e.target.closest("g[data-q]");
+    if(!g)return;
+    const q=Number(g.dataset.q), r=Number(g.dataset.r);
+    selectedHexKey=hexKey(q, r);
+    applyBrushToHex(q, r);
+    renderHexMap();
+    refreshClustersOnly();
+  });
+  window.addEventListener("mouseup",()=>{isPointerPainting=false});
+
+  document.getElementById("optimalTilesList").addEventListener("click",e=>{
+    const remove=e.target.closest("[data-remove-building]");
+    if(remove){
+      const {q,r}=parseHexKey(selectedHexKey);
+      const tile=getTileData(q,r);
+      tile.buildings=tile.buildings.filter(record=>record.name!==remove.dataset.removeBuilding);
+      setTileData(q,r,{...tile,buildings:tile.buildings});
+      placementNotice="REMOVED "+displayBuildingName(remove.dataset.removeBuilding)+" FROM THIS TILE.";
+      placementNoticeIsWarning=false;
+      renderHexMap();
+      refreshClustersOnly();
+      return;
+    }
+    const row=e.target.closest(".optimal-row");
+    if(!row)return;
+    selectedHexKey=row.dataset.hexKey;
+    placementNotice="";
+    renderHexMap();
+  });
+}
+
+// Cluster cards and adjacency demand summary
 function clusterAdjacencyEntries(cluster){
   const seen=new Map();
   cluster.buildings.forEach(building=>{
@@ -1528,6 +3743,11 @@ function applyAdjacencyFilter(){
     : "";
 }
 
+function refreshClustersOnly(){
+  document.getElementById("pairList").innerHTML=currentClusters.map(renderClusterCard).join("")||'<div class="pair-list-empty">NO BUILDINGS AVAILABLE FOR THIS SELECTION.</div>';
+  applyAdjacencyFilter();
+}
+
 function initAdjacencyControls(){
   document.getElementById("adjacencySummary").addEventListener("click",event=>{
     const button=event.target.closest(".adjacency-demand-item");
@@ -1557,11 +3777,20 @@ function renderPlanner(){
   const age=document.getElementById("eraSelect").value;
   const eligible=availableBuildings();
   currentClusters=buildDistrictClusters(eligible,age);
-  document.getElementById("pairList").innerHTML=currentClusters.map(renderClusterCard).join("")||'<div class="pair-list-empty">NO BUILDINGS AVAILABLE FOR THIS SELECTION.</div>';
+  refreshClustersOnly();
   renderAdjacencySummary(currentClusters);
+  renderHexMap();
 }
 
-initAdjacencyControls();
-initSelectors();
+// Application bootstrap with safety guard
+try {
+  loadState();
+  initHexMapControls();
+  initAdjacencyControls();
+  initSelectors();
+} catch (error) {
+  console.error("Failed to initialize Civilization VII District Planner:", error);
+}
 </script>
-</body></html>
+</body>
+</html>
