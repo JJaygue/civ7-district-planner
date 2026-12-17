@@ -1397,10 +1397,10 @@ const YIELD_KEYS = ["Science", "Culture", "Gold", "Food", "Happiness", "Producti
 const BUILDING_BY_NAME = new Map(BUILDINGS.map(b => [b.name, b]));
 
 function isAgelessBuildingName(name){
-  if(name==="Altar" || name==="Rail Station")return true;
+  if(name==="Rail Station")return true;
   const building=BUILDING_BY_NAME.get(name);
   if(building&&building.category==="Unique")return true;
-  if(isWarehouse(building))return true;
+  if(building&&isWarehouse(building))return true;
   return false;
 }
 
@@ -1452,7 +1452,7 @@ function legacyClusterBuildingNames(clusterId){
 
 function buildingAgeStatus(record, currentAge=activeEra()){
   if(!record)return "none";
-  if(record.isAgeless)return "ageless";
+  if(isAgelessBuildingName(record.name))return "ageless";
   const diff=(AGE_ORDER[currentAge] ?? 0)-(AGE_ORDER[record.age] ?? 0);
   if(diff>0)return "obsolete";
   if(diff<0)return "future";
@@ -1537,7 +1537,7 @@ function normalizeSettlementRecord(s, fallbackId){
         migratedBuildings.push({
           name,
           age: t.placedAge || building.age,
-          isAgeless: Boolean(t.isAgeless || building.category==="Unique" || isAgelessBuildingName(name)),
+          isAgeless: isAgelessBuildingName(name),
           singleSlot: Boolean(building.name==="Aerodrome" || building.name==="Launch Pad" || building.name==="Rail Station")
         });
       }
@@ -1551,7 +1551,7 @@ function normalizeSettlementRecord(s, fallbackId){
         return {
           name: catalog.name,
           age: record.age || t.placedAge || catalog.age,
-          isAgeless: record.isAgeless===true || catalog.category==="Unique" || isAgelessBuildingName(catalog.name),
+          isAgeless: isAgelessBuildingName(catalog.name),
           singleSlot: record.singleSlot===true || catalog.name==="Aerodrome" || catalog.name==="Launch Pad" || catalog.name==="Rail Station"
         };
       }).filter(Boolean);
@@ -1724,7 +1724,7 @@ function getTileData(q, r){
         return {
           name: catalog.name,
           age: record.age || catalog.age,
-          isAgeless: record.isAgeless===true || catalog.category==="Unique" || isAgelessBuildingName(catalog.name),
+          isAgeless: isAgelessBuildingName(catalog.name),
           singleSlot: record.singleSlot===true || isSingleSlotBuildingName(catalog.name)
         };
       }).filter(Boolean)
@@ -1753,7 +1753,7 @@ function setTileData(q, r, data, skipSave=false){
     return building?{
       name:building.name,
       age:record.age||activeEra(),
-      isAgeless:record.isAgeless===true||building.category==="Unique"||isAgelessBuildingName(building.name),
+      isAgeless:isAgelessBuildingName(building.name),
       singleSlot:record.singleSlot===true||isSingleSlotBuildingName(building.name)
     }:null;
   }).filter(Boolean);
@@ -2163,7 +2163,7 @@ function buildDistrictClusters(eligible,age){
     if(altarBldg.length)clusters.push({
       id:"ant-altar",kind:"free",title:"FREE / PANTHEON",
       minDistricts:1,maxDistricts:1,singleSlot:true,
-      isAgeless:true,allowedTiles:LAND_TILES,ruleText:"1 FLEXIBLE BUILDING · FREE DISTRICT · AGELESS",
+      isAgeless:false,allowedTiles:LAND_TILES,ruleText:"1 FLEXIBLE BUILDING · FREE DISTRICT",
       note:"NO FIXED PAIR · PLACEMENT DEPENDS ON YOUR CHOSEN PANTHEON.",
       spanDesktop:3,tags:[],buildings:altarBldg
     });

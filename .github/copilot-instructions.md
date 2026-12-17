@@ -71,7 +71,7 @@ Reglas obligatorias del resolver:
 - **Unicidad**: un mismo edificio concreto solo puede existir una vez por asentamiento.
 - **Maravillas construibles (`isWonder: true`)**: ocupan la casilla completa, no se emparejan con edificios y nunca pueden sobreconstruirse.
 - **Estado por edificio según Era activa**:
-  - `ageless`: almacenes (`Warehouse`), `Altar`, `Rail Station` y edificios `Unique`. Nunca pueden sobreconstruirse.
+  - `ageless`: únicamente almacenes (`Warehouse`), `Rail Station` y edificios `Unique`. Nunca pueden sobreconstruirse.
   - `current`: colocados en la Era activa. No se sobreconstruyen.
   - `obsolete`: edificios no `ageless` de una Era anterior. Pueden sobreconstruirse individualmente.
 - **Casilla con 0 edificios**: válida (`empty`) si cumple las restricciones de terreno del edificio.
@@ -95,6 +95,7 @@ Reglas obligatorias del resolver:
 - Para adyacencias de `Coast`, cuenta tanto `coast` como `lake`. Mantén `oceanCoast` separado: los lagos no satisfacen requisitos estrictos de edificios colocados junto a costa oceánica, ni cuentan como `river` o `minor_river`.
 - **Excepciones intencionales del catálogo**:
   - Los bonos `on`/`en` de edificios `Warehouse`, `City Park` y `Altar` son pasivos globales o dependientes de Panteón; no deben convertirse en adyacencias de casilla.
+  - `Altar` es un edificio de Antiquity no ageless: pasa a `obsolete` en Exploration y Modern, aunque sus beneficios de Panteón siguen siendo globales/dependientes del Panteón.
   - Solo las 26 civilizaciones con *Unique Quarter* urbano tienen dos edificios `Unique` en `BUILDINGS`; las demás usan Mejoras Únicas rurales.
   - `River` cuenta `minor_river` y `river`; `Navigable River` cuenta solo `river`.
   - `on Quarters` de Arena, Blacksmith, Bank, Pavilion, University, Laboratory, Stock Exchange y Tenement es un bono global del asentamiento, visible como pasivo pero excluido de `buildingAdjacencyYieldMap()`.
