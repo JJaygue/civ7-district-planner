@@ -30,7 +30,7 @@ Respeta estrictamente las reglas de dominio, el modelo de datos y las normas de 
   ```json
   { "name": "Library", "age": "Antiquity", "isAgeless": false, "singleSlot": false }
   ```
-- `type` usa `center`, `empty`, `mountain`, `wonder`, `coast`, `river`, `minor_river`, `rough` o `vegetation`; `center` corresponde al Palacio. `buildings` admite como máximo 2 registros.
+- `type` usa `center`, `empty`, `mountain`, `wonder`, `coast`, `lake`, `river`, `minor_river`, `rough` o `vegetation`; `center` corresponde al Palacio. `buildings` admite como máximo 2 registros.
 - **Forma escrita por `setTileData()`**: `{ type, hasResource, buildings, placedAge, isAgeless, isWonder, specialists }`. Para casillas ordinarias, `placedAge` es `null`, `isAgeless` e `isWonder` son `false`; para maravillas, `buildings` está vacío, `placedAge` registra la Era y `isAgeless` e `isWonder` son `true`, con `specialists: 0`.
 - **Forma normalizada al cargar**: en casillas ordinarias `normalizeSettlementRecord()` elimina los metadatos de nivel superior `placedAge` e `isAgeless`; conserva `type`, `hasResource`, `buildings`, `isWonder: false` y `specialists`. En maravillas construidas conserva `placedAge` e `isAgeless: true`. La normalización limpia campos legacy conocidos, pero no elimina cualquier otra propiedad desconocida de un registro antiguo. Las casillas ordinarias vacías sin recurso se eliminan del mapa.
   ```json
@@ -60,6 +60,7 @@ Respeta estrictamente las reglas de dominio, el modelo de datos y las normas de 
 - **Anillos 1–3 (`BUILD_RADIUS = 3`)**: única zona construible para edificios y maravillas.
 - **Anillo 4 (`HEX_RADIUS = 4`)**: solo aporta adyacencias al Anillo 3; no es construible.
 - **Terrenos bloqueados**: `center`, `mountain`, `wonder` (Maravilla Natural) y cualquier casilla con `hasResource: true`.
+- **Lagos** (`type: "lake"`): solo admiten edificios cuyo campo `placement` mencione explícitamente Lake; actualmente Fishing Quay y Harbor. Los edificios de tierra, los costeros estrictos y los de río no se colocan en lagos.
 
 ### Resolver común de ocupación y *overbuilding*
 Toda comprobación de colocación (clic manual en `applyBrushToHex`, evaluación táctica en `evaluateHexForBuilding` y optimización en `autoPlaceCurrentEra`) **debe pasar por el mismo resolver común de ocupación y overbuilding**. Nunca dupliques lógica de validación en ramas paralelas.
@@ -82,10 +83,17 @@ Reglas obligatorias del resolver:
 ### Maravillas construibles (`BUILT WONDER`)
 - **Sin límite de cantidad**: existe un único botón `BUILT WONDER` en `#districtPicker` para colocar tantas maravillas como se desee en los anillos 1–3 (clicar sobre una maravilla existente la retira).
 - **Bloqueo estricto en ríos navegables**: las maravillas construibles **no pueden colocarse sobre `river`** (río navegable), ni manualmente, ni en `pickVirtualWonderKeys()`, ni en `normalizeSettlementRecord()`. Si una migración detecta una maravilla sobre `river`, debe limpiarse conservando el terreno `river`.
+- Las maravillas construibles tampoco pueden colocarse ni sugerirse sobre `lake`; `pickVirtualWonderKeys()` excluye explícitamente ese terreno y la normalización conserva el lago al limpiar una maravilla legacy inválida.
 
 ### Especialistas y conteo de vecinos
 - **Especialistas (`0`–`4`)**: en `setTileData()`, consérvalos siempre que `!isWonder` y quede al menos un edificio `current` o `ageless` en `tile.buildings` (incluyendo cuando se hace *overbuild* de un edificio `obsolete` por uno de la Era actual). Si no queda ninguno activo/ageless, resetea `specialists` a `0`.
 - **`countNeighborFeatures()`**: filtra primero los edificios vecinos quedándote solo con `current` y `ageless`. Incrementa `district` solo si hay al menos 1 edificio activo/ageless y `quarter` solo si hay **2 edificios activos/ageless**. Los edificios `obsolete` nunca cuentan como distrito, Quarter ni rol vecino.
+- Para adyacencias de `Coast`, cuenta tanto `coast` como `lake`. Mantén `oceanCoast` separado: los lagos no satisfacen requisitos estrictos de edificios colocados junto a costa oceánica, ni cuentan como `river` o `minor_river`.
+- **Excepciones intencionales del catálogo**:
+  - Los bonos `on`/`en` de edificios `Warehouse`, `City Park` y `Altar` son pasivos globales o dependientes de Panteón; no deben convertirse en adyacencias de casilla.
+  - Solo las 26 civilizaciones con *Unique Quarter* urbano tienen dos edificios `Unique` en `BUILDINGS`; las demás usan Mejoras Únicas rurales.
+  - `River` cuenta `minor_river` y `river`; `Navigable River` cuenta solo `river`.
+  - `on Quarters` de Arena, Blacksmith, Bank, Pavilion, University, Laboratory, Stock Exchange y Tenement es un bono global del asentamiento, visible como pasivo pero excluido de `buildingAdjacencyYieldMap()`.
 
 ---
 
@@ -102,7 +110,7 @@ Al pulsar `#clearDistrictsBtn`:
 ## 5. Reglas de `AUTO-PLACE` y puntuación unificada
 
 - **Alineación Inspector ↔ `AUTO-PLACE`**: ambos deben compartir la misma valoración base (adyacencia propia + bonos condicionales de terreno propio, incluyendo ponderación moderada de `rough` para `Goben` y `Lecture Hall`, impacto delta sobre vecinos activos que escalan por Quarters/roles, bono por completar un *Quarter* en `D1` junto al Palacio —no por el primer edificio— y bono de *Unique Quarter* al juntar la pareja `Unique` de la misma civilización).
-- **Prioridad por escasez de terreno**: colocar antes edificios con terreno escaso (`coast`, adyacencia a costa, `minor_river`/`river`, `coast`/`river`, `flat`), después parejas `Unique` consecutivas y por último edificios genéricos de tierra.
+- **Prioridad por escasez de terreno**: colocar antes edificios con terreno escaso (`coast`, adyacencia a costa, `minor_river`/`river`, `coast`/`lake`/`river`, `flat`), colocando primero los costeros estrictos y después Fishing Quay/Harbor para que puedan aprovechar lagos; luego parejas `Unique` consecutivas y por último edificios genéricos de tierra.
 - **Maravillas virtuales**:
   - `AUTO-PLACE` **nunca coloca maravillas en `settlement.tiles`**.
   - `pickVirtualWonderKeys()` debe leer `tile.buildings` filtrando por `current`/`ageless`, excluir ríos navegables (`river`) y casillas ocupadas/bloqueadas, y descontar las maravillas reales ya colocadas.
