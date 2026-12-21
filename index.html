@@ -650,6 +650,9 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
   color: #f4a49f;
   font-weight: 750;
 }
+.inspector-notice.is-disconnected {
+  color: #d7bd7a;
+}
 .inspector-metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1697,6 +1700,29 @@ function allHexCoords(){
     for(let r=r1;r<=r2;r++)coords.push({q, r});
   }
   return coords;
+}
+
+function isUrbanConnectorTile(tile){
+  return Boolean(tile&&(tile.type==="center"||(tile.buildings&&tile.buildings.length)||tile.isWonder));
+}
+
+function connectedUrbanTileKeys(){
+  const connected=new Set(["0,0"]);
+  const queue=[{q:0,r:0}];
+  for(let index=0;index<queue.length;index++){
+    getHexNeighbors(queue[index].q,queue[index].r).forEach(neighbor=>{
+      const key=hexKey(neighbor.q,neighbor.r);
+      if(connected.has(key)||!isUrbanConnectorTile(getTileData(neighbor.q,neighbor.r)))return;
+      connected.add(key);
+      queue.push(neighbor);
+    });
+  }
+  return connected;
+}
+
+function isConnectedUrbanPlacement(q,r,connected=connectedUrbanTileKeys()){
+  const key=hexKey(q,r);
+  return connected.has(key)||getHexNeighbors(q,r).some(neighbor=>connected.has(hexKey(neighbor.q,neighbor.r)));
 }
 
 // Settlement tile getters and setters
@@ -3038,6 +3064,7 @@ function renderInspector(){
 
   const summaryEl=document.getElementById("inspSummary");
   summaryEl.classList.toggle("is-warning",placementNoticeIsWarning);
+  summaryEl.classList.remove("is-disconnected");
   if(placementNotice){
     summaryEl.textContent=placementNotice;
   }else if(tile.isWonder){
@@ -3053,6 +3080,11 @@ function renderInspector(){
     summaryEl.textContent=check?(check.ok?"EVALUATING: "+displayBuildingName(building.name):check.reason):"";
   }else{
     summaryEl.textContent=activeBuildingName==="__WONDER__"?"EVALUATING BUILT WONDER":"NO BUILDING SELECTED";
+  }
+  const isDisconnected=isUrbanConnectorTile(tile)&&!connectedUrbanTileKeys().has(hexKey(q,r));
+  summaryEl.classList.toggle("is-disconnected",isDisconnected);
+  if(isDisconnected){
+    summaryEl.textContent+=(summaryEl.textContent?" ":"")+"DISCONNECTED FROM CITY CENTER.";
   }
 
   const nCounts=countNeighborFeatures(q,r,age);
@@ -3332,11 +3364,125 @@ function restoreSettlementTiles(snapshot){
   activeSettlement().tiles=JSON.parse(JSON.stringify(snapshot));
 }
 
+const ANTIQUITY_BRIDGE_WAREHOUSE_NAMES=new Set(BUILDINGS
+  .filter(building=>building.age==="Antiquity"&&isWarehouse(building))
+  .map(building=>building.name));
+const STONECUTTER_BRIDGE_WAREHOUSE_NAMES=new Set(BUILDINGS
+  .filter(building=>building.name==="Stonecutter"&&building.age==="Exploration"&&isWarehouse(building))
+  .map(building=>building.name));
+
+function isBridgeWarehouse(building,age){
+  return Boolean(building&&isWarehouse(building)
+    &&((building.age==="Antiquity"&&ANTIQUITY_BRIDGE_WAREHOUSE_NAMES.has(building.name))
+      ||(building.age===age&&STONECUTTER_BRIDGE_WAREHOUSE_NAMES.has(building.name))));
+}
+
+function bestPendingBuildingScore(q,r,buildings,age){
+  let score=0;
+  buildings.forEach(building=>{
+    const evaluation=evaluateHexForBuilding(q,r,building,{currentAge:age});
+    if(evaluation.valid)score=Math.max(score,evaluation.score);
+  });
+  return score;
+}
+
+function hasPotentialUrbanRoute(q,r,pendingBuildings,age,connected){
+  if(isConnectedUrbanPlacement(q,r,connected))return true;
+  return getHexNeighbors(q,r).some(middle=>{
+    if(hexDistance(0,0,middle.q,middle.r)<2||hexDistance(0,0,middle.q,middle.r)>BUILD_RADIUS
+      ||bestPendingBuildingScore(middle.q,middle.r,pendingBuildings,age)<=0)return false;
+    return getHexNeighbors(middle.q,middle.r).some(neighbor=>
+      connected.has(hexKey(neighbor.q,neighbor.r))
+    );
+  });
+}
+
+function hasUnconnectedDeepTarget(pendingBuildings,age,connected=connectedUrbanTileKeys()){
+  return allHexCoords().some(({q,r})=>{
+    const dist=hexDistance(0,0,q,r);
+    return dist>=2&&dist<=3&&bestPendingBuildingScore(q,r,pendingBuildings,age)>0
+      &&!hasPotentialUrbanRoute(q,r,pendingBuildings,age,connected);
+  });
+}
+
+function findBridgeWarehousePlacement(warehouse,pendingBuildings,age){
+  const connected=connectedUrbanTileKeys();
+  const targets=allHexCoords().filter(({q,r})=>{
+    const dist=hexDistance(0,0,q,r);
+    return dist>=2&&dist<=3&&bestPendingBuildingScore(q,r,pendingBuildings,age)>0
+      &&!hasPotentialUrbanRoute(q,r,pendingBuildings,age,connected);
+  });
+  if(!targets.length)return null;
+  let best=null;
+  allHexCoords().forEach(({q,r})=>{
+    if(hexDistance(0,0,q,r)!==1)return;
+    const evaluation=evaluateHexForBuilding(q,r,warehouse,{currentAge:age});
+    if(!evaluation.valid||!isConnectedUrbanPlacement(q,r,connected))return;
+    const nearbyTargetScore=targets.reduce((score,target)=>{
+      const targetDist=hexDistance(0,0,target.q,target.r);
+      let routeExists=getHexNeighbors(q,r).some(neighbor=>
+        neighbor.q===target.q&&neighbor.r===target.r
+      );
+      if(!routeExists&&targetDist===3){
+        routeExists=getHexNeighbors(q,r).some(middle=>
+          hexDistance(0,0,middle.q,middle.r)===2
+          &&getHexNeighbors(target.q,target.r).some(neighbor=>neighbor.q===middle.q&&neighbor.r===middle.r)
+          &&bestPendingBuildingScore(middle.q,middle.r,pendingBuildings,age)>0
+        );
+      }
+      if(!routeExists)return score;
+      const routeWeight=targetDist===2?1:0.75;
+      return score+bestPendingBuildingScore(target.q,target.r,pendingBuildings,age)*routeWeight;
+    },0);
+    if(nearbyTargetScore<=0)return;
+    const alternativeYield=bestPendingBuildingScore(q,r,pendingBuildings,age);
+    const bridgeScore=nearbyTargetScore*2.5-alternativeYield+evaluation.score*0.05;
+    if(!best||bridgeScore>best.score)best={q,r,evaluation,score:bridgeScore};
+  });
+  return best;
+}
+
 function isAutoWonderCandidate(q,r){
   if((q===0&&r===0)||hexDistance(0,0,q,r)>BUILD_RADIUS)return false;
   const tile=getTileData(q,r);
   return ALL_WONDER_TILES.includes(tile.type)&&tile.type!=="coast"
     &&!tile.hasResource&&!tile.isWonder&&tile.buildings.length===0;
+}
+
+function wonderAdjacencyWeight(building){
+  const adjacency=normalizeText(building.adjacency||"");
+  return /\bper\s+wonders?\b/.test(adjacency)?1.75:1;
+}
+
+function wonderPotentialAtTile(q,r,beneficiaries,age){
+  const candidates=[];
+  const tile=getTileData(q,r);
+  beneficiaries.forEach(building=>{
+    if(tile.buildings.some(record=>record.name===building.name))return;
+    const evaluation=evaluateHexForBuilding(q,r,building,{currentAge:age});
+    if(evaluation.valid)candidates.push({
+      building,
+      gain:buildingWonderBonus(building)*wonderAdjacencyWeight(building),
+      mode:evaluation.mode
+    });
+  });
+  candidates.sort((a,b)=>b.gain-a.gain);
+  const canPair=tile.buildings.length===0&&candidates.length>=2
+      &&!isSingleSlotBuildingName(candidates[0].building.name)
+      &&!isSingleSlotBuildingName(candidates[1].building.name);
+  const chosen=candidates.slice(0,canPair?2:1);
+  const chosenUnique=chosen.filter(candidate=>candidate.building.category==="Unique");
+  const existingUnique=tile.buildings.map(record=>BUILDING_BY_NAME.get(record.name))
+    .filter((building,index)=>building&&building.category==="Unique"
+      &&buildingAgeStatus(tile.buildings[index],age)!=="obsolete");
+  const uniquePair=(chosenUnique.length===2&&chosenUnique[0].building.uniqueTo===chosenUnique[1].building.uniqueTo)
+    ||(existingUnique.length===1&&chosenUnique.some(candidate=>
+      candidate.mode==="pair"&&candidate.building.uniqueTo===existingUnique[0].uniqueTo
+    ));
+  return {
+    gain:chosen.reduce((sum,candidate)=>sum+candidate.gain,0),
+    uniquePair
+  };
 }
 
 function autoPlaceWonders(age,plannedBuildings){
@@ -3350,11 +3496,14 @@ function autoPlaceWonders(age,plannedBuildings){
   let placed=0;
   while(remaining>0){
     let best=null;
+    const connected=connectedUrbanTileKeys();
     allHexCoords().forEach(({q,r})=>{
       if(!isAutoWonderCandidate(q,r))return;
-      let openNeighbors=0;
       let activeWonderYield=0;
       let futurePotential=0;
+      let uniqueQuarterOpportunity=0;
+      let urbanizableNeighbors=0;
+      let deepClusterPotential=0;
       getHexNeighbors(q,r).forEach(n=>{
         if(hexDistance(0,0,n.q,n.r)>BUILD_RADIUS)return;
         const neighbor=getTileData(n.q,n.r);
@@ -3363,15 +3512,32 @@ function autoPlaceWonders(age,plannedBuildings){
         if(activeRecords.length){
           activeWonderYield+=activeRecords.reduce((sum,record)=>{
             const building=BUILDING_BY_NAME.get(record.name);
-            return sum+(building?buildingWonderBonus(building):0);
+            return sum+(building?buildingWonderBonus(building)*wonderAdjacencyWeight(building):0);
           },0);
-        }else if(isAutoWonderCandidate(n.q,n.r)){
-          openNeighbors++;
-          futurePotential+=Math.max.apply(null,wonderBeneficiaries.map(buildingWonderBonus));
+          urbanizableNeighbors++;
+        }
+        const potential=wonderPotentialAtTile(n.q,n.r,wonderBeneficiaries,age);
+        if(potential.gain>0){
+          futurePotential+=potential.gain;
+          if(potential.uniquePair)uniqueQuarterOpportunity+=2.5;
+          if(!activeRecords.length){
+            urbanizableNeighbors++;
+          }
         }
       });
-      const uniqueQuarterOpportunity=wonderBeneficiaries.some(building=>building.category==="Unique")&&openNeighbors>=2?1:0;
-      const score=activeWonderYield*5+openNeighbors*1.25+futurePotential*0.2+uniqueQuarterOpportunity;
+      if(isConnectedUrbanPlacement(q,r,connected)){
+        getHexNeighbors(q,r).forEach(neighbor=>{
+          const dist=hexDistance(0,0,neighbor.q,neighbor.r);
+          if(dist<2||dist>3)return;
+          if(hasPotentialUrbanRoute(neighbor.q,neighbor.r,plannedBuildings,age,connected))return;
+          deepClusterPotential=Math.max(deepClusterPotential,
+            bestPendingBuildingScore(neighbor.q,neighbor.r,plannedBuildings,age));
+        });
+      }
+      const deadNeighborSlots=6-urbanizableNeighbors;
+      const connectorBonus=deepClusterPotential>0?Math.min(8,deepClusterPotential*0.25):0;
+      const score=activeWonderYield*12+futurePotential*2.5+uniqueQuarterOpportunity
+        +connectorBonus-deadNeighborSlots*0.8;
       if(!best||score>best.score)best={q,r,score};
     });
     if(!best||best.score<=0)break;
@@ -3407,20 +3573,50 @@ function autoPlaceCurrentEra(){
 
   const ordered=orderBuildingsForAutoPlace(unplaced);
   const placedNames=[];
+  ordered.filter(building=>isBridgeWarehouse(building,age)).forEach(warehouse=>{
+    const pendingTargets=ordered.filter(building=>
+      !isBridgeWarehouse(building,age)&&!placedNames.includes(building.name)
+      &&!findBuildingPosition(building.name)
+    );
+    const bridge=findBridgeWarehousePlacement(warehouse,pendingTargets,age);
+    if(!bridge)return;
+    const tile=getTileData(bridge.q,bridge.r);
+    setTileData(bridge.q,bridge.r,{
+      type:tile.type,
+      hasResource:tile.hasResource,
+      isWonder:false,
+      buildings:bridge.evaluation.afterRecords,
+      specialists:tile.specialists
+    },true);
+    placedNames.push(warehouse.name);
+  });
   for(const building of ordered){
+    if(placedNames.includes(building.name)||findBuildingPosition(building.name))continue;
     const uniquePartnerPending=building.category==="Unique"&&availableIndividualBuildings().some(candidate=>
       candidate.category==="Unique"&&candidate.uniqueTo===building.uniqueTo&&candidate.name!==building.name
       &&!findBuildingPosition(candidate.name)
     );
-    let best=null;
+    let bestConnected=null;
+    let bestFallback=null;
+    const connected=connectedUrbanTileKeys();
     allHexCoords().forEach(({q,r})=>{
       if(building.category==="Unique"&&q===0&&r===0)return;
+      if(q===0&&r===0&&isBridgeWarehouse(building,age)){
+        const pendingTargets=ordered.filter(candidate=>
+          !isBridgeWarehouse(candidate,age)&&!placedNames.includes(candidate.name)
+          &&!findBuildingPosition(candidate.name)
+        );
+        if(hasUnconnectedDeepTarget(pendingTargets,age,connected))return;
+      }
       const evaluation=evaluateHexForBuilding(q,r,building,{currentAge:age});
       if(uniquePartnerPending&&evaluation.mode==="pair"&&!evaluation.uniquePair)return;
-      if(evaluation.valid&&(!best||evaluation.score>best.evaluation.score)){
-        best={q,r,evaluation};
-      }
+      if(!evaluation.valid)return;
+      const candidate={q,r,evaluation};
+      if(!bestFallback||evaluation.score>bestFallback.evaluation.score)bestFallback=candidate;
+      if(isConnectedUrbanPlacement(q,r,connected)
+        &&(!bestConnected||evaluation.score>bestConnected.evaluation.score))bestConnected=candidate;
     });
+    const best=bestConnected||bestFallback;
     if(!best)continue;
     const tile=getTileData(best.q,best.r);
     setTileData(best.q,best.r,{
@@ -3462,15 +3658,27 @@ function autoPlaceCurrentEra(){
         specialists:source.specialists
       },true);
       const building=BUILDING_BY_NAME.get(name);
-      let best=null;
+      let bestConnected=null;
+      let bestFallback=null;
+      const connected=connectedUrbanTileKeys();
       allHexCoords().forEach(({q,r})=>{
         if(q===position.q&&r===position.r)return;
         if(building.category==="Unique"&&q===0&&r===0)return;
-        const evaluation=evaluateHexForBuilding(q,r,building,{currentAge:age});
-        if(evaluation.valid&&(!best||evaluation.score>best.evaluation.score)){
-          best={q,r,evaluation};
+        if(q===0&&r===0&&isBridgeWarehouse(building,age)){
+          const pendingTargets=availableIndividualBuildings().filter(candidate=>
+            candidate.age===age&&!isBridgeWarehouse(candidate,age)
+            &&!findBuildingPosition(candidate.name)
+          );
+          if(hasUnconnectedDeepTarget(pendingTargets,age,connected))return;
         }
+        const evaluation=evaluateHexForBuilding(q,r,building,{currentAge:age});
+        if(!evaluation.valid)return;
+        const candidate={q,r,evaluation};
+        if(!bestFallback||evaluation.score>bestFallback.evaluation.score)bestFallback=candidate;
+        if(isConnectedUrbanPlacement(q,r,connected)
+          &&(!bestConnected||evaluation.score>bestConnected.evaluation.score))bestConnected=candidate;
       });
+      const best=bestConnected||bestFallback;
       if(best){
         const destination=getTileData(best.q,best.r);
         setTileData(best.q,best.r,{
