@@ -1245,6 +1245,7 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
           <button type="button" class="brush-btn active" data-brush="mountain"><img src="assets/mountain.png" alt=""><span>MOUNTAIN</span></button>
           <button type="button" class="brush-btn" data-brush="wonder"><img src="assets/natural_wonder.png" alt=""><span>NAT. WONDER</span></button>
           <button type="button" class="brush-btn" data-brush="resource"><img src="assets/resource.png" alt=""><span>RESOURCE</span></button>
+          <button type="button" class="brush-btn" data-brush="fish" title="TOGGLE FISH RESOURCE ON COAST OR LAKE"><span>FISH</span></button>
           <button type="button" class="brush-btn" data-brush="coast"><img src="assets/coastal.png" alt=""><span>COASTAL</span></button>
           <button type="button" class="brush-btn" data-brush="lake" title="LAKE (VALID FOR FISHING QUAY & HARBOR)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" fill="#145e6c" stroke="#70d4f088"/><path d="M4 9c2-2 4 2 6 0s4-2 6 0 3 1 4 0M4 15c2-2 4 2 6 0s4-2 6 0 3 1 4 0" fill="none" stroke="#a0f0e5" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -1255,11 +1256,12 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" fill="#173036" stroke="#70b7dc88"/><path d="M5 19C8 14 10 14 12 11s3-3 7-6" fill="none" stroke="#70d4f0" stroke-width="3" stroke-linecap="round"/></svg>
             <span>MINOR RIVER</span>
           </button>
-          <button type="button" class="brush-btn" data-brush="rough" title="ROUGH TERRAIN (BONUS FOR PARTHENON, MOTTE, GOBEN & LECTURE HALL)">
+          <button type="button" class="brush-btn" data-brush="rough" title="ROUGH TERRAIN (BONUS FOR NEMETON, MOTTE, GOBEN & LECTURE HALL)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" fill="#2b251f" stroke="#a77a4388"/><path d="M4 17 9 9l4 5 3-4 4 7H4Z" fill="#a77a43"/></svg>
             <span>ROUGH</span>
           </button>
           <button type="button" class="brush-btn" data-brush="vegetation" title="VEGETATION (BONUS FOR K'UH NAH & CITY PARK)"><img src="assets/redwood_forest.png" alt=""><span>VEGETATION</span></button>
+          <button type="button" class="brush-btn" data-brush="desert" title="TOGGLE DESERT FEATURE WITHOUT CHANGING TERRAIN"><span>DESERT</span></button>
           <button type="button" class="brush-btn" data-brush="inspect"><span>INSPECT</span></button>
           <button type="button" class="brush-btn" data-brush="clear"><span>CLEAR</span></button>
         </div>
@@ -1298,6 +1300,7 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
         <div class="inspector-card">
           <h3 id="inspTitle">TILE (0, 0) · PALACE</h3>
           <p id="inspSummary" class="inspector-notice"></p>
+          <p id="palaceAdjacencySummary" class="inspector-notice" hidden></p>
           <div class="inspector-metrics">
             <div class="metric-box"><small>DISTANCE FROM PALACE</small><strong id="inspDist">0 HEX</strong></div>
             <div class="metric-box"><small>DISTRICT ADJACENCY</small><strong id="inspAdj">+0</strong></div>
@@ -1369,8 +1372,7 @@ const YIELD_META={
   Production:{asset:"production",color:"var(--production)"},
   Influence:{asset:"influence",color:"var(--diplomacy)"}
 };
-const ICON_ALIASES={"Parthenon (Coligny Quinquennium)":"parthenon","Parthenon (Agoge)":"parthenon","K'uh Nah":"kuh_nah","Jardin à la Française":"jardin_faise"};
-const nonBuildingDefenses=new Set(["Ancient Walls","Medieval Walls","Defensive Fortifications"]);
+const ICON_ALIASES={"Parthenon (Agoge)":"parthenon","K'uh Nah":"kuh_nah","Jardin à la Française":"jardin_faise"};
 const terrainTagRules=[
   [/\brough terrain\b/i,"ROUGH"],
   [/\bflat terrain\b|\bflat tiles?\b/i,"FLAT"],
@@ -1397,18 +1399,184 @@ const WONDER_CLUSTER_ID = "planned-wonder";
 const AGE_ORDER = { Antiquity: 0, Exploration: 1, Modern: 2 };
 const STORAGE_KEY = "civ7_district_planner_v2";
 const YIELD_KEYS = ["Science", "Culture", "Gold", "Food", "Happiness", "Production", "Influence"];
+const BUILDING_NAME_ALIASES = new Map([["Parthenon (Coligny Quinquennium)", "Nemeton"]]);
+BUILDINGS.forEach(building=>{
+  if(BUILDING_NAME_ALIASES.has(building.name)){
+    building.name=BUILDING_NAME_ALIASES.get(building.name);
+  }
+});
 const BUILDING_BY_NAME = new Map(BUILDINGS.map(b => [b.name, b]));
 
+const ADJACENCY_SOURCE_FIELDS={
+  coast:"coast",river:"navigableRiver",minor_river:"minorRiver",mountain:"mountain",
+  natural_wonder:"naturalWonder",built_wonder:"builtWonder",resource:"resource",
+  fish:"fish",desert:"desert",vegetation:"vegetation",quarter:"quarter",district:"district",
+  Culture:"cultureBuilding",Happiness:"happinessBuilding",Science:"scienceBuilding",
+  Gold:"goldBuilding",Food:"foodBuilding",Production:"productionBuilding",
+  Military:"militaryBuilding",Fortification:"fortificationBuilding"
+};
+const ADJACENCY_SOURCE_LABELS={
+  coast:"Coast",river:"Navigable River",minor_river:"Minor River",mountain:"Mountain",
+  natural_wonder:"Natural Wonder",built_wonder:"Wonder",resource:"Resource",fish:"Fish",
+  desert:"Desert",vegetation:"Vegetation",quarter:"Quarter",district:"District",
+  Culture:"Culture Building",Happiness:"Happiness Building",Science:"Science Building",
+  Gold:"Gold Building",Food:"Food Building",Production:"Production Building",
+  Military:"Military Building",Fortification:"Fortification"
+};
+
+function canonicalBuildingName(name){
+  return BUILDING_NAME_ALIASES.get(name)||name;
+}
+
+function inferPlacementRequirement(text){
+  const placement=normalizeText(text);
+  if(/\badjacent to coast\b/.test(placement))return "adj_coast";
+  if(/\bflat terrain\b/.test(placement))return "flat";
+  if(/\bcoasts?\b/.test(placement)&&/\blake\b/.test(placement)&&/\bnavigable rivers?\b/.test(placement)){
+    return "coast_or_lake_or_river";
+  }
+  if(/\bcoasts?\b/.test(placement)&&/\bnavigable rivers?\b/.test(placement))return "coast_or_river";
+  if(/\bnavigable rivers?\b|\brivers?\b/.test(placement))return "river";
+  if(/\bcoasts?\b|\bcoastal\b/.test(placement))return "coast";
+  return "any";
+}
+
+function adjacencySourcesForClause(clause){
+  const sources=[];
+  const add=source=>{if(!sources.includes(source))sources.push(source)};
+  const naturalText=clause.replace(/\bnatural wonders?\b/gi,"");
+  if(/\bmountains?\b/i.test(clause))add("mountain");
+  if(/\bnatural wonders?\b/i.test(clause))add("natural_wonder");
+  if(/\bwonders?\b/i.test(naturalText))add("built_wonder");
+  if(/\bresources?\b/i.test(clause))add("resource");
+  if(/\bfish\b/i.test(clause))add("fish");
+  if(/\bdeserts?\b/i.test(clause))add("desert");
+  if(/\bvegetation\b/i.test(clause))add("vegetation");
+  if(/\b(?:coasts?|coastal(?: tiles?)?)\b/i.test(clause))add("coast");
+  const withoutNavigable=clause.replace(/\bnavigable rivers?\b/gi,"");
+  if(/\bnavigable rivers?\b/i.test(clause))add("river");
+  if(/\brivers?\b/i.test(withoutNavigable)){
+    add("river");
+    add("minor_river");
+  }
+  if(/\bquarters?\b/i.test(clause))add("quarter");
+  if(/\bdistricts?\b/i.test(clause))add("district");
+  ["Culture","Happiness","Science","Gold","Food","Production","Military"].forEach(role=>{
+    if(new RegExp("\\b"+role+" buildings?\\b","i").test(clause))add(role);
+  });
+  if(/\bfortifications?\b/i.test(clause))add("Fortification");
+  return sources;
+}
+
+function parseAdjacencyRules(building){
+  const rules=[];
+  String(building.adjacencyText||"").split(";").forEach(clause=>{
+    if(!/\bper\b/i.test(clause))return;
+    const match=clause.match(/\+(\d+)\s+(Culture|Science|Gold|Food|Happiness|Production|Influence)\b/i);
+    if(!match)return;
+    const yields=[match[2][0].toUpperCase()+match[2].slice(1).toLowerCase()];
+    const continuation=clause.slice(match.index+match[0].length)
+      .match(/^\s*(?:and|y)\s+(Culture|Science|Gold|Food|Happiness|Production|Influence)\b/i);
+    if(continuation)yields.push(continuation[1][0].toUpperCase()+continuation[1].slice(1).toLowerCase());
+    adjacencySourcesForClause(clause).forEach(source=>{
+      yields.forEach(yieldName=>rules.push({source,yield:yieldName,value:Number(match[1])}));
+    });
+  });
+  return rules;
+}
+
+function selfTerrainRulesFor(building){
+  const rules=[];
+  const add=(source,yieldName,value,scoreValue=0)=>{
+    rules.push({source,yield:yieldName,value,scoreValue});
+  };
+  const terrainClauses=[
+    ...String(building.effects||"").split(/[.;]/),
+    ...String(building.adjacency||"").split(";")
+  ];
+  terrainClauses.forEach(clause=>{
+    const condition=clause.match(/\b(?:if|when)\s+(?:built|placed)\s+on\s+(?:a\s+)?(Rough Terrain|Vegetation|Flat tile)\b/i);
+    if(!condition)return;
+    const source=normalizeText(condition[1]).includes("vegetation")?"vegetation"
+      :normalizeText(condition[1]).includes("flat")?"flat":"rough";
+    const target=clause.match(/\bor\s+\+(\d+)\s+(?:additional\s+)?(Culture|Science|Gold|Food|Happiness|Production|Influence|Resource Capacity)\b/i)
+      ||clause.match(/\+(\d+)\s+(?:additional\s+)?(Culture|Science|Gold|Food|Happiness|Production|Influence|Resource Capacity)\b/i);
+    if(!target)return;
+    let value=Number(target[1]);
+    if(/\bor\b/i.test(clause)){
+      const base=clause.match(/^\s*\+(\d+)\s+/);
+      if(base)value=Math.max(0,value-Number(base[1]));
+    }
+    const yieldName=target[2][0].toUpperCase()+target[2].slice(1);
+    add(source,yieldName,value,yieldName==="Resource Capacity"?1:0);
+  });
+  String(building.effects||"").split(/[.;]/).forEach(clause=>{
+    if(/\bon\s+Rough Terrain\b/i.test(clause)&&/%/.test(clause)){
+      add("rough","Score",1.25,1.25);
+    }
+  });
+  return rules;
+}
+
+function initializeBuildingRules(){
+  BUILDINGS.forEach(building=>{
+    building.adjacencyText=String(building.adjacency||"");
+    building.placementText=String(building.placement||"");
+    building.placement={
+      req:inferPlacementRequirement(building.placementText),
+      singleSlot:/cannot be paired with another building/i.test(building.placementText)
+    };
+    building.defenseOnly=/city center or adjacent to another fortified district/i.test(building.placementText);
+    building.adjRules=parseAdjacencyRules(building);
+    building.selfTerrainRules=selfTerrainRulesFor(building);
+    building.bridgeEligible=isWarehouse(building)&&building.placement.req==="any";
+    building.ageless=building.category==="Unique"||isWarehouse(building)
+      ||(building.placement.singleSlot&&building.adjRules.some(rule=>rule.source==="quarter"));
+  });
+  const uniqueGroups=new Map();
+  BUILDINGS.filter(building=>building.category==="Unique").forEach(building=>{
+    const key=building.age+"|"+building.uniqueTo;
+    if(!uniqueGroups.has(key))uniqueGroups.set(key,[]);
+    uniqueGroups.get(key).push(building);
+  });
+  uniqueGroups.forEach((buildings,key)=>{
+    if(buildings.length!==2)return;
+    const uniquePairId="unique:"+key;
+    buildings.forEach((building,index)=>{
+      building.uniquePairId=uniquePairId;
+      building.partnerName=buildings[index===0?1:0].name;
+    });
+  });
+}
+
+initializeBuildingRules();
+ICON_ALIASES.Nemeton="parthenon";
+
 function isAgelessBuildingName(name){
-  if(name==="Rail Station")return true;
-  const building=BUILDING_BY_NAME.get(name);
-  if(building&&building.category==="Unique")return true;
-  if(building&&isWarehouse(building))return true;
-  return false;
+  const building=BUILDING_BY_NAME.get(canonicalBuildingName(name));
+  return Boolean(building&&building.ageless);
 }
 
 function isSingleSlotBuildingName(name){
-  return name==="Aerodrome" || name==="Launch Pad" || name==="Rail Station";
+  const building=BUILDING_BY_NAME.get(canonicalBuildingName(name));
+  return Boolean(building&&building.placement.singleSlot);
+}
+
+function getUniquePairFor(buildingOrName){
+  const building=typeof buildingOrName==="string"
+    ?BUILDING_BY_NAME.get(canonicalBuildingName(buildingOrName))
+    :buildingOrName;
+  if(!building||!building.uniquePairId||!building.partnerName)return null;
+  const partner=BUILDING_BY_NAME.get(building.partnerName);
+  return partner?{id:building.uniquePairId,civ:building.uniqueTo,era:building.age,building,partner}:null;
+}
+
+function isUniqueQuarterTile(tile,currentAge=activeEra()){
+  if(!tile||tile.isWonder)return false;
+  const active=activeBuildingRecords(Array.isArray(tile.buildings)?tile.buildings:[],currentAge);
+  if(active.length!==2)return false;
+  const pair=getUniquePairFor(active[0].name);
+  return Boolean(pair&&pair.partner.name===active[1].name);
 }
 
 function buildingRecordFromCatalog(building){
@@ -1470,6 +1638,7 @@ let isPointerPainting = false;
 let placementNotice = "";
 let placementNoticeIsWarning = false;
 let resourcePaintValue = true;
+let resourcePaintType = "generic";
 let activeBuildingName = null;
 
 // Default per-settlement hex maps (persisted in localStorage)
@@ -1535,19 +1704,19 @@ function normalizeSettlementRecord(s, fallbackId){
     }
     const migratedBuildings=[];
     legacyNames.forEach(name=>{
-      const building=BUILDING_BY_NAME.get(name);
+      const building=BUILDING_BY_NAME.get(canonicalBuildingName(name));
       if(building){
         migratedBuildings.push({
-          name,
+          name:building.name,
           age: t.placedAge || building.age,
-          isAgeless: isAgelessBuildingName(name),
-          singleSlot: Boolean(building.name==="Aerodrome" || building.name==="Launch Pad" || building.name==="Rail Station")
+          isAgeless: isAgelessBuildingName(building.name),
+          singleSlot: building.placement.singleSlot
         });
       }
     });
     if(Array.isArray(t.buildings)){
       t.buildings=t.buildings.slice(0,isPalaceTile?1:2).map(building=>{
-        const name=typeof building==="string"?building:building&&building.name;
+        const name=canonicalBuildingName(typeof building==="string"?building:building&&building.name);
         const catalog=BUILDING_BY_NAME.get(name);
         if(!catalog)return null;
         const record=typeof building==="object"?building:{};
@@ -1555,7 +1724,7 @@ function normalizeSettlementRecord(s, fallbackId){
           name: catalog.name,
           age: record.age || t.placedAge || catalog.age,
           isAgeless: isAgelessBuildingName(catalog.name),
-          singleSlot: record.singleSlot===true || catalog.name==="Aerodrome" || catalog.name==="Launch Pad" || catalog.name==="Rail Station"
+          singleSlot: record.singleSlot===true || catalog.placement.singleSlot
         };
       }).filter(Boolean);
     }else if(migratedBuildings.length){
@@ -1569,6 +1738,8 @@ function normalizeSettlementRecord(s, fallbackId){
         s.tiles[key]={
           type: t.type,
           hasResource: false,
+          resourceType: null,
+          isDesert: Boolean(t.isDesert),
           buildings: [],
           isWonder: false,
           specialists: 0
@@ -1578,6 +1749,8 @@ function normalizeSettlementRecord(s, fallbackId){
       s.tiles[key]={
         type: t.type==="built_wonder" ? "empty" : (VALID_TILE_TYPES.has(t.type)?t.type:"empty"),
         hasResource: false,
+        resourceType: null,
+        isDesert: Boolean(t.isDesert),
         buildings: [],
         placedAge: t.placedAge || savedEra || "Antiquity",
         isAgeless: true,
@@ -1601,6 +1774,9 @@ function normalizeSettlementRecord(s, fallbackId){
     delete t.isAgeless;
     delete t.buildingNames;
     t.isWonder=false;
+    t.hasResource=Boolean(t.hasResource);
+    t.resourceType=t.hasResource?(t.resourceType==="fish"?"fish":"generic"):null;
+    t.isDesert=Boolean(t.isDesert);
     const activeBuildings=t.buildings.filter(record=>{
       const status=buildingAgeStatus(record, savedEra || "Antiquity");
       return status==="current"||status==="ageless";
@@ -1608,6 +1784,8 @@ function normalizeSettlementRecord(s, fallbackId){
     if(isPalaceTile){
       t.type="center";
       t.hasResource=false;
+      t.resourceType=null;
+      t.isDesert=false;
       t.buildings=t.buildings.slice(0,1);
       t.placedAge=null;
       t.isAgeless=false;
@@ -1734,19 +1912,19 @@ function getTileData(q, r){
   const isPalaceTile=q===0&&r===0;
   const raw=activeSettlement().tiles[hexKey(q, r)];
   if(!raw)return isPalaceTile
-    ?{type:"center",hasResource:false,placedAge:null,isAgeless:false,isWonder:false,buildings:[],specialists:0}
-    :{type:"empty",hasResource:false,isWonder:false,buildings:[],specialists:0};
+    ?{type:"center",hasResource:false,resourceType:null,isDesert:false,placedAge:null,isAgeless:false,isWonder:false,buildings:[],specialists:0}
+    :{type:"empty",hasResource:false,resourceType:null,isDesert:false,isWonder:false,buildings:[],specialists:0};
   const type=isPalaceTile?"center":(raw.type==="resource" ? "empty" : (raw.type || "empty"));
   const hasResource=isPalaceTile?false:Boolean(raw.hasResource || raw.type==="resource");
   const isWonder=isPalaceTile?false:Boolean(raw.isWonder);
   const buildings=Array.isArray(raw.buildings)
     ? raw.buildings.slice(0,isPalaceTile?1:2).map(record=>{
         if(typeof record==="string"){
-          const catalog=BUILDING_BY_NAME.get(record);
+          const catalog=BUILDING_BY_NAME.get(canonicalBuildingName(record));
           return catalog?buildingRecordFromCatalog(catalog):null;
         }
         if(!record||typeof record!=="object")return null;
-        const catalog=BUILDING_BY_NAME.get(record.name);
+        const catalog=BUILDING_BY_NAME.get(canonicalBuildingName(record.name));
         if(!catalog)return null;
         return {
           name: catalog.name,
@@ -1759,6 +1937,8 @@ function getTileData(q, r){
   return {
     type,
     hasResource,
+    resourceType:hasResource?(raw.resourceType==="fish"?"fish":"generic"):null,
+    isDesert:Boolean(raw.isDesert),
     placedAge: isPalaceTile?null:(raw.placedAge || null),
     isAgeless: isPalaceTile?false:Boolean(raw.isAgeless || isWonder),
     isWonder,
@@ -1769,14 +1949,15 @@ function getTileData(q, r){
 function setTileData(q, r, data, skipSave=false){
   const isPalaceTile=q===0&&r===0;
   const s=activeSettlement(), k=hexKey(q, r);
+  const previous=s.tiles[k];
   const isWonder=!isPalaceTile&&Boolean(data.isWonder);
   const buildings=(isWonder?[]:(Array.isArray(data.buildings)?data.buildings:[])).slice(0,isPalaceTile?1:2).map(record=>{
     if(typeof record==="string"){
-      const building=BUILDING_BY_NAME.get(record);
+      const building=BUILDING_BY_NAME.get(canonicalBuildingName(record));
       return building?{...buildingRecordFromCatalog(building),age:activeEra()}:null;
     }
     if(!record||typeof record!=="object")return null;
-    const building=BUILDING_BY_NAME.get(record.name);
+    const building=BUILDING_BY_NAME.get(canonicalBuildingName(record.name));
     return building?{
       name:building.name,
       age:record.age||activeEra(),
@@ -1791,6 +1972,9 @@ function setTileData(q, r, data, skipSave=false){
   const clean={
     type: isPalaceTile?"center":(VALID_TILE_TYPES.has(data.type)?data.type:"empty"),
     hasResource: isPalaceTile?false:Boolean(data.hasResource),
+    resourceType:isPalaceTile||!data.hasResource?null:
+      (data.resourceType==="fish"||(!data.resourceType&&previous&&previous.resourceType==="fish")?"fish":"generic"),
+    isDesert:isPalaceTile?false:(data.isDesert===undefined?Boolean(previous&&previous.isDesert):Boolean(data.isDesert)),
     buildings,
     placedAge: isPalaceTile?null:(isWonder ? (data.placedAge || activeEra()) : null),
     isAgeless: isPalaceTile?false:isWonder,
@@ -1798,7 +1982,7 @@ function setTileData(q, r, data, skipSave=false){
     ...(isWonder&&data.autoPlaced?{autoPlaced:true}:{}),
     specialists: !isWonder&&hasActiveBuilding ? Math.max(0,Math.min(4,Number(data.specialists||0))) : 0
   };
-  if(!isPalaceTile&&clean.type==="empty"&&!clean.hasResource&&!clean.isWonder&&!clean.buildings.length)delete s.tiles[k];
+  if(!isPalaceTile&&clean.type==="empty"&&!clean.hasResource&&!clean.isWonder&&!clean.buildings.length&&!clean.isDesert)delete s.tiles[k];
   else s.tiles[k]=clean;
   if(!skipSave)saveState();
 }
@@ -1819,7 +2003,7 @@ function roleLabel(role){
   return {Culture:"Culture",Science:"Science",Diplomacy:"Diplomacy",Production:"Production",Happiness:"Happiness",Gold:"Gold",Food:"Food",Military:"Military",Water:"Water",Fortification:"Fortification",Resource:"Resource",Central:"Central",Bridge:"Bridge"}[role]||role;
 }
 function displayBuildingName(name){
-  return {"Casa Consistorial":"Town Hall","Casa de Contratación":"House of Trade","Jardin à la Française":"French Garden","Portal de Mercaderes":"Merchants' Portal"}[name]||name;
+  return {"Casa Consistorial":"Town Hall","Casa de Contratación":"House of Trade","Jardin à la Française":"French Garden","Portal de Mercaderes":"Merchants' Portal"}[canonicalBuildingName(name)]||canonicalBuildingName(name);
 }
 function iconUrl(b){
   const slug=ICON_ALIASES[b.name]||b.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
@@ -1895,7 +2079,9 @@ function initSelectors(){
 function availableBuildings(){
   const era=document.getElementById("eraSelect").value,main=document.getElementById("mainCiv").value,syn=document.getElementById("synCiv").value;
   const selected=[main,syn].filter(Boolean),allowed={Antiquity:0,Exploration:1,Modern:2},ageLevel=allowed[era];
-  return BUILDINGS.filter(b=>allowed[b.age]===ageLevel&&b.name!=="Palace"&&b.name!=="City Hall"&&!nonBuildingDefenses.has(b.name)&&!b.types.includes("Bridge")&&(b.category==="Standard"||selected.includes(b.uniqueTo)));
+  return BUILDINGS.filter(b=>allowed[b.age]===ageLevel&&!b.defenseOnly
+    &&!b.types.includes("Bridge")&&!b.types.includes("Central")
+    &&(b.category==="Standard"||selected.includes(b.uniqueTo)));
 }
 
 // Building card rendering helpers
@@ -1928,15 +2114,14 @@ function baseYieldsHtml(building){
   ).join("")+"</div>";
 }
 function displayAdjacency(building){
-  if(building.name==="Altar"||isWarehouse(building))return "";
-  return String(building.adjacency||"").split(";").filter(clause=>{
-    const text=normalizeText(clause);
-    return /\b(?:per|desde)\b/i.test(text)&&!/\b(?:if|when|si se|si esta)\b/i.test(text);
-  }).join("; ");
+  if(!building)return "";
+  return building.adjRules.map(rule=>
+    "+"+rule.value+" "+rule.yield+" per "+ADJACENCY_SOURCE_LABELS[rule.source]
+  ).join("; ");
 }
 function passiveBonusDetails(building){
   if(building.name==="Altar")return [];
-  return String(building.adjacency||"").split(";").flatMap(clause=>{
+  return String(building.adjacencyText||"").split(";").flatMap(clause=>{
     const text=normalizeText(clause);
     if(!/\b(?:on|en)\b/i.test(text)||/\bper\b/i.test(text)||/\b(?:if|when|si se|si esta)\b/i.test(text))return [];
     const match=clause.match(/\+(\d+)\s+(Culture|Science|Gold|Food|Happiness|Production|Influence)\b/i);
@@ -1993,11 +2178,11 @@ function terrainEffectHtml(building){
 function uniqueQuarterTags(buildings){
   const tags=new Set();
   buildings.forEach(building=>{
-    const placement=normalizeText(building.placement||"");
+    const placement=normalizeText(building.placementText||"");
     if(/\bcoast(?:al)?\b/.test(placement))tags.add("COASTAL");
     if(/\bnavigable river\b/.test(placement))tags.add("NAVIGABLE RIVER");
     else if(/\briver\b/.test(placement))tags.add("RIVER");
-    const text=String(building.effects||"")+" "+String(building.placement||"");
+    const text=String(building.effects||"")+" "+String(building.placementText||"");
     terrainTagRules.forEach(([pattern,tag])=>{if(pattern.test(text))tags.add(tag)});
     terrainEffectDetails(building).forEach(effect=>effect.terrainTags.forEach(tag=>tags.add(tag)));
   });
@@ -2102,7 +2287,7 @@ function buildDistrictClusters(eligible,age){
   });
   uniqueByCiv.forEach((buildings,civ)=>{
     const isWaterUnique=buildings.every(b=>b.types.includes("Water"));
-    const isAdjCoastUnique=buildings.some(b=>normalizeText(b.placement||"").includes("adjacent to coast"));
+    const isAdjCoastUnique=buildings.some(b=>b.placement.req==="adj_coast");
     clusters.push({
       id:"unique-"+civ,
       kind:"unique",
@@ -2348,24 +2533,22 @@ function tileEraStatus(tile, currentAge=activeEra()){
 }
 
 function availableIndividualBuildings(){
-  return availableBuildings().filter(building=>building.name!=="Palace"&&building.name!=="City Hall");
+  return availableBuildings();
 }
 
 function buildingPlacementLabel(building){
-  const name=building.name;
-  if(name==="Bath"||name==="Gristmill"||name==="Sawmill")return "MINOR OR NAVIGABLE RIVER";
-  if(["Lighthouse","Port","Cothon","Dockyard","Naval Arsenal","Naval Station"].includes(name))return "COASTAL";
-  if(["Fishing Quay","Harbor"].includes(name))return "COAST, LAKE OR NAVIGABLE RIVER";
-  if(["Shipyard","Wharf"].includes(name))return "COAST OR NAVIGABLE RIVER";
-  if(name==="Aerodrome"||name==="Launch Pad")return "FLAT TERRAIN · SINGLE SLOT";
-  if(name==="Rail Station")return "LAND · SINGLE SLOT";
-  const placement=normalizeText(building.placement||"");
-  if(placement.includes("adjacent to coast"))return "ADJACENT TO COAST";
-  if(isSingleSlotBuildingName(name))return "LAND · SINGLE SLOT";
-  return "LAND";
+  if(!building)return "LAND";
+  const labels={
+    any:"LAND",coast:"COASTAL",coast_or_river:"COAST OR NAVIGABLE RIVER",
+    coast_or_lake_or_river:"COAST, LAKE OR NAVIGABLE RIVER",
+    river:"MINOR OR NAVIGABLE RIVER",adj_coast:"ADJACENT TO COAST",flat:"FLAT TERRAIN"
+  };
+  const label=labels[building.placement.req]||"LAND";
+  return building.placement.singleSlot?label+" · SINGLE SLOT":label;
 }
 
 function findBuildingPosition(buildingName){
+  buildingName=canonicalBuildingName(buildingName);
   for(const key of Object.keys(activeSettlement().tiles)){
     const {q,r}=parseHexKey(key);
     const tile=getTileData(q,r);
@@ -2378,12 +2561,8 @@ function isFlatBuildingTerrain(type){
   return type==="empty" || type==="minor_river";
 }
 
-function buildingSupportsLake(building){
-  return /\blake\b/i.test(String(building&&building.placement||""));
-}
-
-function buildingRequiresWaterPlacement(building){
-  return /\b(?:coast|coastal|river|lake)\b/i.test(String(building&&building.placement||""));
+function isWaterPlacementTile(type){
+  return type==="coast"||type==="lake"||type==="river";
 }
 
 function canPlaceBuildingOnHex(q,r,building,currentAge=activeEra()){
@@ -2397,43 +2576,33 @@ function canPlaceBuildingOnHex(q,r,building,currentAge=activeEra()){
     if(tile.type==="wonder")return {ok:false,reason:"CANNOT PLACE ON NATURAL WONDERS."};
     return {ok:false,reason:"CANNOT PLACE ON PALACE, MOUNTAIN, NATURAL WONDER OR RESOURCE."};
   }
-  const name=building.name;
-  const placement=normalizeText(building.placement||"");
-  const adjacentCoast=building.category==="Unique"&&placement.includes("adjacent to coast");
-  const strictCoastNames=["Lighthouse","Port","Cothon","Dockyard","Naval Arsenal","Naval Station"];
-  const coastOrRiverNames=["Fishing Quay","Harbor","Shipyard","Wharf"];
+  const requirement=building.placement.req;
   if(isPalaceTile){
-    if(isSingleSlotBuildingName(name))return {ok:false,reason:name+" CANNOT BE PLACED ON PALACE."};
-    if(buildingRequiresWaterPlacement(building)||adjacentCoast
-      ||["Bath","Gristmill","Sawmill"].includes(name)
-      ||strictCoastNames.includes(name)||coastOrRiverNames.includes(name)){
-      return {ok:false,reason:name+" REQUIRES WATER OR COASTAL TERRAIN AND CANNOT BE PLACED ON PALACE."};
+    if(building.placement.singleSlot||requirement!=="any"){
+      return {ok:false,reason:building.name+" IS NOT ALLOWED ON PALACE."};
     }
     return {ok:true,reason:""};
   }
-  if(tile.type==="lake"&&!buildingSupportsLake(building)){
-    return {ok:false,reason:"ONLY BUILDINGS THAT LIST LAKE PLACEMENT CAN BE PLACED ON A LAKE."};
+  if(requirement==="coast"&&tile.type!=="coast"){
+    return {ok:false,reason:building.name+" MUST BE PLACED ON COASTAL TERRAIN."};
   }
-  if(name==="Bath"||name==="Gristmill"||name==="Sawmill"){
-    if(tile.type!=="minor_river"&&tile.type!=="river")return {ok:false,reason:name+" MUST BE PLACED ON A MINOR OR NAVIGABLE RIVER."};
-  }else if(strictCoastNames.includes(name)||(building.category==="Unique"&&placement.includes("coast")&&!adjacentCoast)){
-    if(tile.type!=="coast")return {ok:false,reason:name+" MUST BE PLACED ON COASTAL TERRAIN."};
-  }else if(adjacentCoast){
-    if(tile.type==="coast"||tile.type==="river"||tile.type==="lake")return {ok:false,reason:name+" MUST BE ON LAND ADJACENT TO OCEAN COAST."};
-    if(countNeighborFeatures(q,r,currentAge).oceanCoast===0)return {ok:false,reason:name+" MUST BE ADJACENT TO OCEAN COAST."};
-  }else if(coastOrRiverNames.includes(name)||buildingSupportsLake(building)){
-    const allowsCoast=/\bcoasts?\b|\bcoastal\b/i.test(placement)||coastOrRiverNames.includes(name);
-    const allowsNavigableRiver=/\bnavigable river\b/i.test(placement)||coastOrRiverNames.includes(name);
-    const validWaterTile=(tile.type==="coast"&&allowsCoast)
-      ||(tile.type==="river"&&allowsNavigableRiver)
-      ||(tile.type==="lake"&&buildingSupportsLake(building));
-    if(!validWaterTile){
-      const allowed=[allowsCoast?"COAST":null,buildingSupportsLake(building)?"LAKE":null,allowsNavigableRiver?"NAVIGABLE RIVER":null].filter(Boolean);
-      return {ok:false,reason:name+" MUST BE PLACED ON "+allowed.join(" OR ")+"."};
-    }
-  }else if(name==="Aerodrome"||name==="Launch Pad"){
-    if(!isFlatBuildingTerrain(tile.type))return {ok:false,reason:name+" MUST BE PLACED ON FLAT TERRAIN."};
-  }else if(tile.type==="coast"||tile.type==="river"||tile.type==="lake"){
+  if(requirement==="coast_or_river"&&tile.type!=="coast"&&tile.type!=="river"){
+    return {ok:false,reason:building.name+" MUST BE PLACED ON COAST OR NAVIGABLE RIVER."};
+  }
+  if(requirement==="coast_or_lake_or_river"&&!["coast","lake","river"].includes(tile.type)){
+    return {ok:false,reason:building.name+" MUST BE PLACED ON COAST, LAKE OR NAVIGABLE RIVER."};
+  }
+  if(requirement==="river"&&tile.type!=="minor_river"&&tile.type!=="river"){
+    return {ok:false,reason:building.name+" MUST BE PLACED ON A MINOR OR NAVIGABLE RIVER."};
+  }
+  if(requirement==="adj_coast"){
+    if(isWaterPlacementTile(tile.type))return {ok:false,reason:building.name+" MUST BE ON LAND ADJACENT TO OCEAN COAST."};
+    if(countNeighborFeatures(q,r,currentAge).oceanCoast===0)return {ok:false,reason:building.name+" MUST BE ADJACENT TO OCEAN COAST."};
+  }
+  if(requirement==="flat"&&!isFlatBuildingTerrain(tile.type)){
+    return {ok:false,reason:building.name+" MUST BE PLACED ON FLAT TERRAIN."};
+  }
+  if(requirement==="any"&&isWaterPlacementTile(tile.type)){
     return {ok:false,reason:"LAND BUILDINGS CANNOT BE PLACED ON COAST, LAKE OR NAVIGABLE RIVER."};
   }
   return {ok:true,reason:""};
@@ -2447,15 +2616,11 @@ function resolveBuildingPlacementOnTile(q,r,tile,building,currentAge,terrainChec
   if(hexDistance(0,0,q,r)>BUILD_RADIUS){
     return {ok:false,mode:"invalid",replaceIndex:-1,reason:"RING 4 IS OUTER ADJACENCY ONLY."};
   }
-  if(tile&&(tile.isWonder||(BLOCKED_DISTRICT_TYPES.has(tile.type)&&!(isPalaceTile&&tile.type==="center"))||tile.hasResource)){
+  if(tile&&tile.isWonder){
     return {ok:false,mode:"invalid",replaceIndex:-1,reason:"TILE IS BLOCKED BY A WONDER, TERRAIN OR RESOURCE."};
   }
-  if(isPalaceTile&&(tile.type!=="center"||isSingleSlotBuildingName(building.name)
-    ||buildingRequiresWaterPlacement(building)||["Bath","Gristmill","Sawmill"].includes(building.name))){
+  if(isPalaceTile&&tile&&tile.type!=="center"){
     return {ok:false,mode:"invalid",replaceIndex:-1,reason:"BUILDING IS NOT ALLOWED ON PALACE."};
-  }
-  if(tile&&tile.type==="lake"&&!buildingSupportsLake(building)){
-    return {ok:false,mode:"invalid",replaceIndex:-1,reason:"ONLY BUILDINGS THAT LIST LAKE PLACEMENT CAN BE PLACED ON A LAKE."};
   }
   if(!terrainCheck||!terrainCheck.ok)return {
     ok:false,
@@ -2514,7 +2679,7 @@ function addBuildingNeighborFeatures(counts,records,currentAge,delta,isPalaceTil
   });
   if(active.length){
     counts.district+=delta;
-    if(isPalaceTile||active.length>=2)counts.quarter+=delta;
+    if(isPalaceTile||activeRecordsFormQuarter(active))counts.quarter+=delta;
   }
   active.forEach(record=>{
     const building=BUILDING_BY_NAME.get(record.name);
@@ -2531,10 +2696,15 @@ function addBuildingNeighborFeatures(counts,records,currentAge,delta,isPalaceTil
   });
 }
 
-// Counts all 6 axial neighbors; Coast adjacency includes lakes while oceanCoast stays coast-only.
+function activeRecordsFormQuarter(records){
+  return records.length>=2||(records.length===1
+    &&(records[0].singleSlot||isSingleSlotBuildingName(records[0].name)));
+}
+
+// Counts the six neighboring cells; lake is not an ocean-coast adjacency.
 function countNeighborFeatures(q, r, currentAge=activeEra()){
   const counts={
-    mountain:0, naturalWonder:0, builtWonder:0, resource:0,
+    mountain:0, naturalWonder:0, builtWonder:0, resource:0, fish:0, desert:0,
     coast:0, oceanCoast:0, navigableRiver:0, minorRiver:0, vegetation:0,
     quarter:0, district:0,
     cultureBuilding:0, happinessBuilding:0, scienceBuilding:0,
@@ -2547,17 +2717,33 @@ function countNeighborFeatures(q, r, currentAge=activeEra()){
     if(t.type==="wonder")counts.naturalWonder++;
     if(t.isWonder)counts.builtWonder++;
     if(t.hasResource)counts.resource++;
+    if(t.resourceType==="fish")counts.fish++;
+    if(t.isDesert)counts.desert++;
     if(t.type==="coast"){
       counts.coast++;
       counts.oceanCoast++;
     }
-    if(t.type==="lake")counts.coast++;
     if(t.type==="river")counts.navigableRiver++;
     if(t.type==="minor_river")counts.minorRiver++;
     if(t.type==="vegetation")counts.vegetation++;
     if(!t.isWonder)addBuildingNeighborFeatures(counts,t.buildings,currentAge,1,n.q===0&&n.r===0);
   });
   return counts;
+}
+
+function palaceAdjacencyYieldMap(currentAge=activeEra()){
+  const palace=BUILDING_BY_NAME.get("Palace");
+  return palace?buildingAdjacencyYieldMap(palace,countNeighborFeatures(0,0,currentAge)):emptyYieldMap();
+}
+
+function palaceAdjacencyDeltaForTile(q,r,beforeRecords,afterRecords,currentAge){
+  if(hexDistance(0,0,q,r)!==1)return emptyYieldMap();
+  const before=activeRecordsFormQuarter(activeBuildingRecords(beforeRecords,currentAge));
+  const after=activeRecordsFormQuarter(activeBuildingRecords(afterRecords,currentAge));
+  if(before===after)return emptyYieldMap();
+  const palace=BUILDING_BY_NAME.get("Palace");
+  if(!palace)return emptyYieldMap();
+  return buildingAdjacencyYieldMap(palace,{quarter:after?1:-1});
 }
 
 function emptyYieldMap(){
@@ -2576,67 +2762,34 @@ function sumYieldMap(map){
 // Computes per-stat placement adjacency yields for a single building given its 6 neighbor counts
 function buildingAdjacencyYieldMap(building, neighborCounts){
   const map=emptyYieldMap();
-  const adjText=normalizeText(displayAdjacency(building));
-  if(!adjText)return map;
-  adjText.split(";").forEach(clause=>{
-    if(!/\b(?:per|desde)\b/i.test(clause))return;
-    const m=clause.match(/\+(\d+)\s+(culture|science|gold|food|happiness|production|influence)\b/i);
-    if(!m)return;
-    const rate=Number(m[1]);
-    const stats=[m[2][0].toUpperCase()+m[2].slice(1).toLowerCase()];
-    const cont=clause.slice(m.index+m[0].length).match(/^\s*(?:and|y)\s+(culture|science|gold|food|happiness|production|influence)\b/i);
-    if(cont)stats.push(cont[1][0].toUpperCase()+cont[1].slice(1).toLowerCase());
-
-    const hasNatWonder=/\bnatural wonders?\b/i.test(clause);
-    const noNatWonder=clause.replace(/\bnatural wonders?\b/gi, "");
-    const hasBuiltWonder=/\bwonders?\b/i.test(noNatWonder);
-    const hasNavRiver=/\bnavigable rivers?\b/i.test(clause);
-    const noNavRiver=clause.replace(/\bnavigable rivers?\b/gi, "");
-    const hasGenericRiver=/\brivers?\b/i.test(noNavRiver);
-
-    let matches=0;
-    if(/\bmountains?\b/i.test(clause))matches+=neighborCounts.mountain;
-    if(hasNatWonder)matches+=neighborCounts.naturalWonder;
-    if(hasBuiltWonder)matches+=neighborCounts.builtWonder;
-    if(/\bresources?\b/i.test(clause))matches+=neighborCounts.resource;
-    if(hasNavRiver)matches+=neighborCounts.navigableRiver;
-    if(/\b(?:coasts?|coastal tiles?)\b/i.test(clause))matches+=neighborCounts.coast;
-    if(hasGenericRiver)matches+=neighborCounts.minorRiver + neighborCounts.navigableRiver;
-    if(/\bvegetation\b/i.test(clause))matches+=neighborCounts.vegetation;
-    if(/\bquarters?\b/i.test(clause))matches+=neighborCounts.quarter;
-    if(/\bdistricts?\b/i.test(clause))matches+=neighborCounts.district;
-    if(/\bculture buildings?\b/i.test(clause))matches+=neighborCounts.cultureBuilding;
-    if(/\bhappiness buildings?\b/i.test(clause))matches+=neighborCounts.happinessBuilding;
-    if(/\bscience buildings?\b/i.test(clause))matches+=neighborCounts.scienceBuilding;
-    if(/\bgold buildings?\b/i.test(clause))matches+=neighborCounts.goldBuilding;
-    if(/\bfood buildings?\b/i.test(clause))matches+=neighborCounts.foodBuilding;
-    if(/\bproduction buildings?\b/i.test(clause))matches+=neighborCounts.productionBuilding;
-    if(/\bmilitary buildings?\b/i.test(clause))matches+=neighborCounts.militaryBuilding;
-    if(/\bfortifications?\b/i.test(clause))matches+=neighborCounts.fortificationBuilding;
-
-    if(matches>0){
-      stats.forEach(st=>{if(st in map)map[st]+=rate*matches});
+  if(!building||!Array.isArray(building.adjRules))return map;
+  building.adjRules.forEach(rule=>{
+    const field=ADJACENCY_SOURCE_FIELDS[rule.source];
+    if(field&&rule.yield in map){
+      map[rule.yield]+=(neighborCounts[field]||0)*rule.value;
     }
   });
   return map;
 }
 
-// Conditional on-tile terrain bonuses (Rough Terrain, Vegetation, Flat Tile)
+function selfTerrainRuleMatches(rule,tileType){
+  if(rule.source==="flat")return tileType==="center"||isFlatBuildingTerrain(tileType);
+  return rule.source===tileType;
+}
+
 function buildingTerrainYieldMap(building, tileType){
   const map=emptyYieldMap();
-  if(!building)return map;
-  if(building.name==="K'uh Nah" && tileType==="vegetation")map.Science+=2;
-  if(building.name==="Parthenon (Agoge)" && tileType==="rough")map.Influence+=2;
-  if(building.name==="Motte" && tileType==="rough")map.Happiness+=4;
-  if(building.name==="Citadel" && (tileType==="empty" || tileType==="minor_river" || tileType==="center"))map.Happiness+=2;
+  if(!building||!Array.isArray(building.selfTerrainRules))return map;
+  building.selfTerrainRules.forEach(rule=>{
+    if(selfTerrainRuleMatches(rule,tileType)&&rule.yield in map)map[rule.yield]+=rule.value;
+  });
   return map;
 }
 
 function buildingTerrainPlacementBonus(building,tileType){
-  if(tileType!=="rough")return 0;
-  if(building&&building.name==="Goben")return 1.25;
-  if(building&&building.name==="Lecture Hall")return 1;
-  return 0;
+  if(!building||!Array.isArray(building.selfTerrainRules))return 0;
+  return building.selfTerrainRules.reduce((sum,rule)=>
+    sum+(selfTerrainRuleMatches(rule,tileType)?(rule.scoreValue||0):0),0);
 }
 
 function buildingAdjacencyOnNeighbors(building, neighborCounts, tileType="empty"){
@@ -2677,6 +2830,7 @@ function buildingAdjacencyDeltaForNeighbors(q,r,beforeRecords,afterRecords,curre
 // Exact adjacency yield gained by a single building from +1 adjacent Built Wonder
 const SINGLE_WONDER_NEIGHBOR = {
   mountain:0, naturalWonder:0, builtWonder:1, resource:0,
+  fish:0, desert:0,
   coast:0, navigableRiver:0, minorRiver:0, vegetation:0,
   quarter:0, district:0,
   cultureBuilding:0, happinessBuilding:0, scienceBuilding:0,
@@ -2715,19 +2869,16 @@ function evaluateHexForBuilding(q,r,building,options={}){
   const neighborAdjacencyDelta=placement.ok
     ?buildingAdjacencyDeltaForNeighbors(q,r,beforeRecords,afterRecords,age)
     :0;
-  const beforeActive=activeBuildingRecords(beforeRecords,age).length;
-  const afterActive=activeBuildingRecords(afterRecords,age).length;
-  const palaceQuarterDelta=dist===1&&beforeActive<2&&afterActive>=2?2:0;
+  const palaceAdjacencyDeltaMap=palaceAdjacencyDeltaForTile(q,r,beforeRecords,afterRecords,age);
   const pair=placement.ok&&placement.mode==="pair";
   const overbuild=placement.ok&&placement.mode==="overbuild";
   const uniquePair=placement.ok&&building.category==="Unique"&&afterRecords.some(record=>{
-    const partner=BUILDING_BY_NAME.get(record.name);
-    return record.name!==building.name&&partner&&partner.category==="Unique"
-      &&partner.uniqueTo===building.uniqueTo&&buildingAgeStatus(record,age)!=="obsolete";
+    const pair=getUniquePairFor(building);
+    return pair&&record.name===pair.partner.name&&buildingAgeStatus(record,age)!=="obsolete";
   });
   const mode=alreadyPlaced?"placed":placement.mode;
   const score=placement.ok
-    ?((adjYield+placementTerrainBonus+neighborAdjacencyDelta+palaceQuarterDelta)*2.2
+    ?((adjYield+placementTerrainBonus+neighborAdjacencyDelta+sumYieldMap(palaceAdjacencyDeltaMap))*2.2
       +(BUILD_RADIUS+1-dist)*0.75)*proximityWeight
       +(pair?4.5:0)+(overbuild?2.5:0)+(uniquePair?8:0)
     :0;
@@ -2736,8 +2887,43 @@ function evaluateHexForBuilding(q,r,building,options={}){
     dist,isOuter,proximityWeight,adjYield,adjMap,score,neighborCounts,
     valid:placement.ok,overbuild,pair,uniquePair,mode,reason:placement.reason,
     replaceIndex:placement.replaceIndex,afterRecords,placementTerrainBonus,
-    neighborAdjacencyDelta,palaceQuarterDelta
+    neighborAdjacencyDelta,palaceAdjacencyDeltaMap
   };
+}
+
+function evaluateHexForUniquePair(q,r,first,second,currentAge){
+  const tile=getTileData(q,r);
+  const firstTerrain=canPlaceBuildingOnHex(q,r,first,currentAge);
+  const firstPlacement=resolveBuildingPlacementOnTile(q,r,tile,first,currentAge,firstTerrain);
+  if(!firstPlacement.ok)return null;
+  const recordsAfterFirst=tile.buildings.slice();
+  if(firstPlacement.replaceIndex>=0)recordsAfterFirst.splice(firstPlacement.replaceIndex,1);
+  recordsAfterFirst.push(buildingRecordFromCatalog(first));
+  const intermediate={...tile,buildings:recordsAfterFirst};
+  const secondTerrain=canPlaceBuildingOnHex(q,r,second,currentAge);
+  const secondPlacement=resolveBuildingPlacementOnTile(q,r,intermediate,second,currentAge,secondTerrain);
+  if(!secondPlacement.ok)return null;
+  const afterRecords=recordsAfterFirst.slice();
+  if(secondPlacement.replaceIndex>=0)afterRecords.splice(secondPlacement.replaceIndex,1);
+  afterRecords.push(buildingRecordFromCatalog(second));
+  if(afterRecords.length!==2||!isUniqueQuarterTile({buildings:afterRecords},currentAge))return null;
+
+  const dist=hexDistance(0,0,q,r);
+  const proximityWeight=dist===0?1:Math.max(0.55,1-(dist-1)*0.15);
+  const neighborCounts=countNeighborFeatures(q,r,currentAge);
+  const firstYield=sumYieldMap(buildingAdjacencyYieldMap(first,neighborCounts))
+    +sumYieldMap(buildingTerrainYieldMap(first,tile.type));
+  const secondYield=sumYieldMap(buildingAdjacencyYieldMap(second,neighborCounts))
+    +sumYieldMap(buildingTerrainYieldMap(second,tile.type));
+  const terrainScore=buildingTerrainPlacementBonus(first,tile.type)
+    +buildingTerrainPlacementBonus(second,tile.type);
+  const neighborDelta=buildingAdjacencyDeltaForNeighbors(q,r,tile.buildings,afterRecords,currentAge);
+  const palaceDelta=sumYieldMap(palaceAdjacencyDeltaForTile(q,r,tile.buildings,afterRecords,currentAge));
+  const overbuild=firstPlacement.mode==="overbuild"||secondPlacement.mode==="overbuild";
+  const score=((firstYield+secondYield+terrainScore+neighborDelta+palaceDelta)*2.2
+    +2*(BUILD_RADIUS+1-dist)*0.75)*proximityWeight
+    +4.5+8+(overbuild?2.5:0);
+  return {q,r,afterRecords,score,neighborCounts,overbuild,uniquePair:true};
 }
 
 // Evaluates how much total Wonder adjacency a Built Wonder at (q, r) provides to adjacent placed & future districts
@@ -3004,6 +3190,13 @@ function renderHexMap(){
       }
     }
 
+    if(tile.isDesert){
+      parts.push('<text x="-26" y="-25" fill="#edc979" stroke="#15110a" stroke-width="2" paint-order="stroke" font-size="7" font-weight="800">DES</text>');
+    }
+    if(tile.resourceType==="fish"){
+      parts.push('<text x="16" y="-25" fill="#a0f0e5" stroke="#10232a" stroke-width="2" paint-order="stroke" font-size="7" font-weight="800">FISH</text>');
+    }
+
     parts.push('<polygon class="'+borderClasses.join(" ")+'" points="'+hexPolygonPoints(0, 0, HEX_SIZE)+'"></polygon>');
     parts.push('<text class="hex-coord-text" x="0" y="-19">'+q+','+r+'</text>');
 
@@ -3052,17 +3245,28 @@ function renderInspector(){
   else if(tile.isWonder)typeLabel="PLACED · BUILT WONDER (AGELESS URBAN)";
   else if(tile.type==="mountain")typeLabel="MOUNTAIN (BLOCKED)";
   else if(tile.type==="wonder")typeLabel="NATURAL WONDER (BLOCKED)";
-  else if(tile.type==="coast")typeLabel=tile.hasResource?"COASTAL + RESOURCE (BLOCKED)": "COASTAL";
-  else if(tile.type==="lake")typeLabel=tile.hasResource?"LAKE + RESOURCE (BLOCKED)":"LAKE";
+  else if(tile.type==="coast")typeLabel=tile.hasResource
+    ?(tile.resourceType==="fish"?"COASTAL + FISH (BLOCKED)":"COASTAL + RESOURCE (BLOCKED)"):"COASTAL";
+  else if(tile.type==="lake")typeLabel=tile.hasResource
+    ?(tile.resourceType==="fish"?"LAKE + FISH (BLOCKED)":"LAKE + RESOURCE (BLOCKED)"):"LAKE";
   else if(tile.type==="river")typeLabel=tile.hasResource?"NAVIGABLE RIVER + RESOURCE (BLOCKED)": "NAVIGABLE RIVER";
   else if(tile.type==="minor_river")typeLabel="MINOR RIVER";
   else if(tile.type==="rough")typeLabel="ROUGH TERRAIN";
   else if(tile.type==="vegetation")typeLabel="VEGETATION";
-  else if(tile.hasResource)typeLabel="RESOURCE (BLOCKED)";
+  else if(tile.hasResource)typeLabel=tile.resourceType==="fish"?"FISH RESOURCE (BLOCKED)":"RESOURCE (BLOCKED)";
+  if(tile.isDesert)typeLabel+=" · DESERT";
   if(hexDistance(0,0,q,r)>BUILD_RADIUS)typeLabel+=" · RING 4 (ADJ ONLY)";
   document.getElementById("inspTitle").textContent="TILE ("+q+", "+r+") · "+typeLabel;
 
   const summaryEl=document.getElementById("inspSummary");
+  const palaceSummaryEl=document.getElementById("palaceAdjacencySummary");
+  const palaceYield=q===0&&r===0?palaceAdjacencyYieldMap(age):emptyYieldMap();
+  const palaceQuarterCount=q===0&&r===0?countNeighborFeatures(0,0,age).quarter:0;
+  palaceSummaryEl.hidden=q!==0||r!==0;
+  if(q===0&&r===0){
+    palaceSummaryEl.textContent="PALACE ADJACENCY: +"+palaceYield.Science+" SCIENCE · +"+palaceYield.Culture
+      +" CULTURE · "+palaceQuarterCount+" ACTIVE QUARTER"+(palaceQuarterCount===1?"":"S")+" IN D1.";
+  }
   summaryEl.classList.toggle("is-warning",placementNoticeIsWarning);
   summaryEl.classList.remove("is-disconnected");
   if(placementNotice){
@@ -3070,6 +3274,9 @@ function renderInspector(){
   }else if(tile.isWonder){
     const wEval=evaluateHexForWonder(q,r,{ignoreOccupancy:true});
     summaryEl.textContent="BUILT WONDER · +"+wEval.adjYield+" ADJACENCY TO "+wEval.boostedDistricts+" ADJACENT DISTRICTS.";
+  }else if(isUniqueQuarterTile(tile,age)){
+    const pair=getUniquePairFor(tile.buildings[0].name);
+    summaryEl.textContent="UNIQUE QUARTER · "+(pair?pair.civ:"")+" · PERMANENT AGELESS QUARTER.";
   }else if(tile.buildings.length){
     summaryEl.textContent=tile.type==="center"
       ?"PALACE / CITY HALL WITH "+displayBuildingName(tile.buildings[0].name)+"."
@@ -3107,7 +3314,8 @@ function renderInspector(){
   }
   const proximity=inspectorEv?inspectorEv.proximityWeight:Math.max(.55,1-(dist-1)*.15);
   document.getElementById("inspDist").textContent=dist+" HEX"+(dist>BUILD_RADIUS?" (OUTER)": "");
-  document.getElementById("inspAdj").textContent=inspectorEv?"+"+inspectorEv.adjYield:"+"+placedAdj;
+  const shownAdjacency=placedAdj+(q===0&&r===0?sumYieldMap(palaceYield):0);
+  document.getElementById("inspAdj").textContent=inspectorEv?"+"+inspectorEv.adjYield:"+"+shownAdjacency;
   document.getElementById("inspProx").textContent=dist>BUILD_RADIUS?"OUTER RING":Math.round(proximity*100)+"%";
   document.getElementById("inspScore").textContent=inspectorEv?(inspectorEv.valid||tile.isWonder||tile.buildings.some(record=>record.name===activeBuildingName)?inspectorEv.score.toFixed(1):"BLOCKED"):"EVALUATE";
 
@@ -3136,7 +3344,8 @@ function renderInspector(){
     else if(nt.type==="minor_river")label="MINOR RIV";
     else if(nt.type==="rough")label="ROUGH";
     else if(nt.type==="vegetation")label="VEG";
-    else if(nt.hasResource)label="RESOURCE";
+    else if(nt.hasResource)label=nt.resourceType==="fish"?"FISH":"RESOURCE";
+    if(nt.isDesert)label+="/DESERT";
     return '<span class="neighbor-chip">('+n.q+','+n.r+') '+escapeHtml(label)+'</span>';
   }).join("");
 
@@ -3195,19 +3404,30 @@ function applyBrushToHex(q, r){
   const cur=getTileData(q, r);
   const emptyDistrict={isWonder:false,buildings:[],specialists:0};
 
-  if(activeBrush==="mountain")setTileData(q, r, {type:"mountain", hasResource:false, ...emptyDistrict});
-  else if(activeBrush==="wonder")setTileData(q, r, {type:"wonder", hasResource:false, ...emptyDistrict});
-  else if(activeBrush==="coast")setTileData(q, r, {type:"coast", hasResource:cur.hasResource, ...emptyDistrict});
-  else if(activeBrush==="lake")setTileData(q, r, {type:"lake", hasResource:cur.hasResource, ...emptyDistrict});
-  else if(activeBrush==="river")setTileData(q, r, {type:"river", hasResource:cur.hasResource, ...emptyDistrict});
-  else if(activeBrush==="minor_river")setTileData(q, r, {type:"minor_river", hasResource:cur.hasResource, ...emptyDistrict});
-  else if(activeBrush==="rough")setTileData(q, r, {type:"rough", hasResource:cur.hasResource, ...emptyDistrict});
-  else if(activeBrush==="vegetation")setTileData(q, r, {type:"vegetation", hasResource:cur.hasResource, ...emptyDistrict});
+  if(activeBrush==="mountain")setTileData(q, r, {type:"mountain", hasResource:false, resourceType:null, ...emptyDistrict});
+  else if(activeBrush==="wonder")setTileData(q, r, {type:"wonder", hasResource:false, resourceType:null, ...emptyDistrict});
+  else if(activeBrush==="coast")setTileData(q, r, {type:"coast", hasResource:cur.hasResource, resourceType:cur.resourceType, ...emptyDistrict});
+  else if(activeBrush==="lake")setTileData(q, r, {type:"lake", hasResource:cur.hasResource, resourceType:cur.resourceType, ...emptyDistrict});
+  else if(activeBrush==="river")setTileData(q, r, {type:"river", hasResource:cur.hasResource, resourceType:cur.resourceType, ...emptyDistrict});
+  else if(activeBrush==="minor_river")setTileData(q, r, {type:"minor_river", hasResource:cur.hasResource, resourceType:cur.resourceType, ...emptyDistrict});
+  else if(activeBrush==="rough")setTileData(q, r, {type:"rough", hasResource:cur.hasResource, resourceType:cur.resourceType, ...emptyDistrict});
+  else if(activeBrush==="vegetation")setTileData(q, r, {type:"vegetation", hasResource:cur.hasResource, resourceType:cur.resourceType, ...emptyDistrict});
   else if(activeBrush==="resource"){
     const baseTerrain=BLOCKED_DISTRICT_TYPES.has(cur.type) ? "empty" : cur.type;
-    setTileData(q, r, {type:baseTerrain, hasResource:resourcePaintValue, ...emptyDistrict});
+    if(resourcePaintType==="fish"&&cur.type!=="coast"&&cur.type!=="lake"){
+      placementNotice="FISH CAN ONLY BE MARKED ON COAST OR LAKE.";
+      placementNoticeIsWarning=true;
+      return;
+    }
+    setTileData(q, r, {
+      type:baseTerrain,
+      hasResource:resourcePaintValue,
+      resourceType:resourcePaintValue?resourcePaintType:null,
+      ...emptyDistrict
+    });
   }
-  else if(activeBrush==="clear")setTileData(q, r, {type:"empty", hasResource:false, ...emptyDistrict});
+  else if(activeBrush==="desert")setTileData(q,r,{...cur,isDesert:!cur.isDesert});
+  else if(activeBrush==="clear")setTileData(q, r, {type:"empty", hasResource:false, resourceType:null, isDesert:false, ...emptyDistrict});
   else if(activeBrush==="district"){
     if(!activeBuildingName)return;
     const keepTerrain=cur.type;
@@ -3311,36 +3531,25 @@ function calculateSettlementTacticalScore(age){
     if(!buildingsByTile.has(key))buildingsByTile.set(key,{q,r,records:[]});
     buildingsByTile.get(key).records.push(record);
   });
+  score+=sumYieldMap(palaceAdjacencyYieldMap(age))*2.2;
   buildingsByTile.forEach(({q,r,records})=>{
     if(q===0&&r===0||records.length<2)return;
     score+=4.5;
-    if(hexDistance(0,0,q,r)===1)score+=4.4;
-    const uniqueCounts=new Map();
-    records.forEach(record=>{
-      const building=BUILDING_BY_NAME.get(record.name);
-      if(building&&building.category==="Unique"){
-        uniqueCounts.set(building.uniqueTo,(uniqueCounts.get(building.uniqueTo)||0)+1);
-      }
-    });
-    if([...uniqueCounts.values()].some(count=>count>=2))score+=8;
+    if(isUniqueQuarterTile({buildings:records},age))score+=8;
   });
   return score;
 }
 
 function autoPlacePriority(building){
-  const name=building.name;
-  const placement=normalizeText(building.placement||"");
-  if(["Lighthouse","Port","Cothon","Dockyard","Naval Arsenal","Naval Station"].includes(name)
-    ||(building.category==="Unique"&&placement.includes("coast")&&!placement.includes("adjacent to coast")))return 0;
-  if(building.category==="Unique"&&placement.includes("adjacent to coast"))return 1;
-  if(name==="Bath")return 7;
-  if(["Gristmill","Sawmill"].includes(name))return 2;
-  if(["Fishing Quay","Harbor","Shipyard","Wharf"].includes(name)||buildingSupportsLake(building))return 3;
-  if(name==="Aerodrome"||name==="Launch Pad")return 4;
+  const requirement=building.placement.req;
+  if(requirement==="coast")return 0;
+  if(requirement==="adj_coast")return 1;
+  if(requirement==="river")return 2;
+  if(requirement==="coast_or_lake_or_river"||requirement==="coast_or_river")return 3;
+  if(requirement==="flat")return 4;
   if(building.category==="Unique")return 5;
-  const adjacency=normalizeText(building.adjacency||"");
   if(isWarehouse(building))return 8;
-  if(adjacency&&adjacency!=="n a"&&adjacency!=="none")return 6;
+  if(building.adjRules.length)return 6;
   return 7;
 }
 
@@ -3365,17 +3574,8 @@ function restoreSettlementTiles(snapshot){
   activeSettlement().tiles=JSON.parse(JSON.stringify(snapshot));
 }
 
-const ANTIQUITY_BRIDGE_WAREHOUSE_NAMES=new Set(BUILDINGS
-  .filter(building=>building.age==="Antiquity"&&isWarehouse(building))
-  .map(building=>building.name));
-const STONECUTTER_BRIDGE_WAREHOUSE_NAMES=new Set(BUILDINGS
-  .filter(building=>building.name==="Stonecutter"&&building.age==="Exploration"&&isWarehouse(building))
-  .map(building=>building.name));
-
 function isBridgeWarehouse(building,age){
-  return Boolean(building&&isWarehouse(building)
-    &&((building.age==="Antiquity"&&ANTIQUITY_BRIDGE_WAREHOUSE_NAMES.has(building.name))
-      ||(building.age===age&&STONECUTTER_BRIDGE_WAREHOUSE_NAMES.has(building.name))));
+  return Boolean(building&&building.bridgeEligible&&building.age===age);
 }
 
 function bestPendingBuildingScore(q,r,buildings,age){
@@ -3509,11 +3709,7 @@ function uniqueQuarterSignatures(age){
   allHexCoords().forEach(({q,r})=>{
     const key=hexKey(q,r);
     const records=activeBuildingRecords(getTileData(q,r).buildings,age);
-    const uniques=records.map(record=>BUILDING_BY_NAME.get(record.name))
-      .filter(building=>building&&building.category==="Unique");
-    if(uniques.length>=2&&uniques.every(building=>building.uniqueTo===uniques[0].uniqueTo)){
-      signatures.add(key+"|"+uniques.map(building=>building.name).sort().join("|"));
-    }
+    if(isUniqueQuarterTile({buildings:records},age))signatures.add(key+"|"+records.map(record=>record.name).sort().join("|"));
   });
   return signatures;
 }
@@ -3616,8 +3812,7 @@ function isAutoWonderCandidate(q,r){
 }
 
 function wonderAdjacencyWeight(building){
-  const adjacency=normalizeText(building.adjacency||"");
-  return /\bper\s+wonders?\b/.test(adjacency)?1.75:1;
+  return building.adjRules.some(rule=>rule.source==="built_wonder")?1.75:1;
 }
 
 function wonderPotentialAtTile(q,r,beneficiaries,age){
@@ -3723,6 +3918,26 @@ function autoPlaceWonders(age,plannedBuildings){
   return placed;
 }
 
+function findBestUniquePairPlacement(pair,age){
+  if(!pair)return null;
+  const connected=connectedUrbanTileKeys();
+  let bestConnected=null;
+  let bestFallback=null;
+  allHexCoords().forEach(({q,r})=>{
+    if(q===0&&r===0)return;
+    const evaluation=evaluateHexForUniquePair(q,r,pair.building,pair.partner,age);
+    if(!evaluation)return;
+    if(!bestFallback||evaluation.score>bestFallback.evaluation.score){
+      bestFallback={q,r,evaluation};
+    }
+    if(isConnectedUrbanPlacement(q,r,connected)
+      &&(!bestConnected||evaluation.score>bestConnected.evaluation.score)){
+      bestConnected={q,r,evaluation};
+    }
+  });
+  return bestConnected||bestFallback;
+}
+
 function autoPlaceCurrentEra(){
   const age=activeEra();
   const unplaced=availableIndividualBuildings().filter(building=>
@@ -3739,6 +3954,7 @@ function autoPlaceCurrentEra(){
 
   const ordered=orderBuildingsForAutoPlace(unplaced);
   const placedNames=[];
+  const processedUniquePairs=new Set();
   ordered.filter(building=>isBridgeWarehouse(building,age)).forEach(warehouse=>{
     const pendingTargets=ordered.filter(building=>
       !isBridgeWarehouse(building,age)&&!placedNames.includes(building.name)
@@ -3759,6 +3975,27 @@ function autoPlaceCurrentEra(){
   const placementCoords=allHexCoords();
   for(const building of ordered){
     if(placedNames.includes(building.name)||findBuildingPosition(building.name))continue;
+    const uniquePair=getUniquePairFor(building);
+    const partnerPending=uniquePair&&ordered.some(candidate=>candidate.name===uniquePair.partner.name)
+      &&!findBuildingPosition(uniquePair.partner.name)&&!placedNames.includes(uniquePair.partner.name);
+    if(partnerPending){
+      if(processedUniquePairs.has(uniquePair.id))continue;
+      processedUniquePairs.add(uniquePair.id);
+      const bestPair=findBestUniquePairPlacement(uniquePair,age);
+      if(!bestPair)continue;
+      const tile=getTileData(bestPair.q,bestPair.r);
+      setTileData(bestPair.q,bestPair.r,{
+        type:tile.type,
+        hasResource:tile.hasResource,
+        resourceType:tile.resourceType,
+        isDesert:tile.isDesert,
+        isWonder:false,
+        buildings:bestPair.evaluation.afterRecords,
+        specialists:tile.specialists
+      },true);
+      placedNames.push(uniquePair.building.name,uniquePair.partner.name);
+      continue;
+    }
     const pendingForPlacement=ordered.filter(candidate=>
       !placedNames.includes(candidate.name)&&!findBuildingPosition(candidate.name)
     );
@@ -3827,6 +4064,7 @@ function autoPlaceCurrentEra(){
     for(const name of placedNames){
       const position=findBuildingPosition(name);
       if(!position)continue;
+      if(isUniqueQuarterTile(position.tile,age))continue;
       const snapshot=JSON.parse(JSON.stringify(activeSettlement().tiles));
       const source=getTileData(position.q,position.r);
       const sourceBuildings=source.buildings.filter(record=>record.name!==name);
@@ -3989,75 +4227,7 @@ function initHexMapControls(){
 
   document.getElementById("autoPlaceBtn").addEventListener("click",autoPlaceCurrentEra);
 
-  document.getElementById("clearDistrictsBtn").addEventListener("click",()=>{
-    const tiles=activeSettlement().tiles;
-    const currentAge=activeEra();
-    let removedBuildings=0;
-    let removedWonders=0;
-    if(!tiles["0,0"]||typeof tiles["0,0"]!=="object"){
-      tiles["0,0"]={type:"center",hasResource:false,buildings:[],placedAge:null,isAgeless:false,isWonder:false,specialists:0};
-    }
-    Object.keys(tiles).forEach(key=>{
-      const t=tiles[key];
-      if(key==="0,0"){
-        t.buildings=(Array.isArray(t.buildings)?t.buildings:[]).slice(0,1).filter(record=>{
-          if(record&&typeof record==="object"&&record.age===currentAge){
-            removedBuildings++;
-            return false;
-          }
-          return true;
-        });
-        t.type="center";
-        t.hasResource=false;
-        t.placedAge=null;
-        t.isAgeless=false;
-        t.isWonder=false;
-        const activeBuildings=t.buildings.filter(record=>{
-          const status=buildingAgeStatus(record,currentAge);
-          return status==="current"||status==="ageless";
-        });
-        t.specialists=activeBuildings.length?Math.max(0,Math.min(4,Number(t.specialists||0))):0;
-        return;
-      }
-      if(t.isWonder){
-        if(!t.autoPlaced||t.placedAge!==currentAge)return;
-        removedWonders++;
-        const keep={type:t.type||"empty",hasResource:Boolean(t.hasResource)};
-        if(keep.type==="empty"&&!keep.hasResource)delete tiles[key];
-        else tiles[key]={...keep,buildings:[],isWonder:false,specialists:0};
-        return;
-      }
-      if(Array.isArray(t.buildings)){
-        t.buildings=t.buildings.filter(record=>{
-          const placedAge=record&&typeof record==="object" ? record.age : null;
-          if(placedAge===currentAge){
-            removedBuildings++;
-            return false;
-          }
-          return true;
-        });
-      }
-      if(!Array.isArray(t.buildings))t.buildings=[];
-      const activeBuildings=t.buildings.filter(record=>{
-        const status=buildingAgeStatus(record,currentAge);
-        return status==="current"||status==="ageless";
-      });
-      if(!activeBuildings.length)t.specialists=0;
-      if(t.buildings.length) return;
-      t.specialists=0;
-      t.iconSrc=null;
-      t.label=null;
-      t.placedAge=null;
-      t.isAgeless=false;
-      t.isWonder=false;
-      if((t.type||"empty")==="empty"&&!t.hasResource)delete tiles[key];
-    });
-    placementNotice="CLEARED "+removedBuildings+" "+(removedBuildings===1?"BUILDING":"BUILDINGS")+" AND "+removedWonders+" "+(removedWonders===1?"WONDER":"WONDERS")+" FROM "+currentAge+".";
-    placementNoticeIsWarning=false;
-    saveState();
-    renderHexMap();
-    refreshClustersOnly();
-  });
+  document.getElementById("clearDistrictsBtn").addEventListener("click",clearDistrictsForActiveEra);
 
   // Specialist stepper buttons (urban districts only, not Wonders)
   function adjustSpecialists(delta){
@@ -4076,7 +4246,14 @@ function initHexMapControls(){
   document.getElementById("hexToolbar").addEventListener("click",e=>{
     const btn=e.target.closest(".brush-btn");
     if(!btn)return;
-    activeBrush=btn.dataset.brush;
+    const selectedBrush=btn.dataset.brush;
+    if(selectedBrush==="fish"){
+      activeBrush="resource";
+      resourcePaintType="fish";
+    }else{
+      activeBrush=selectedBrush;
+      if(selectedBrush==="resource")resourcePaintType="generic";
+    }
     placementNotice="";
     document.querySelectorAll("#hexToolbar .brush-btn").forEach(b=>b.classList.toggle("active",b===btn));
     renderInspector();
@@ -4099,7 +4276,8 @@ function initHexMapControls(){
     isPointerPainting=activeBrush!=="inspect" && activeBrush!=="district";
     const q=Number(g.dataset.q), r=Number(g.dataset.r);
     if(activeBrush==="resource"){
-      resourcePaintValue=!getTileData(q, r).hasResource;
+      const tile=getTileData(q,r);
+      resourcePaintValue=!(tile.hasResource&&tile.resourceType===resourcePaintType);
     }
     selectedHexKey=hexKey(q, r);
     applyBrushToHex(q, r);
@@ -4137,6 +4315,76 @@ function initHexMapControls(){
     placementNotice="";
     renderHexMap();
   });
+}
+
+function clearDistrictsForActiveEra(){
+  const tiles=activeSettlement().tiles;
+  const currentAge=activeEra();
+  let removedBuildings=0;
+  let removedWonders=0;
+  if(!tiles["0,0"]||typeof tiles["0,0"]!=="object"){
+    tiles["0,0"]={type:"center",hasResource:false,buildings:[],placedAge:null,isAgeless:false,isWonder:false,specialists:0};
+  }
+  Object.keys(tiles).forEach(key=>{
+    const t=tiles[key];
+    if(key==="0,0"){
+      t.buildings=(Array.isArray(t.buildings)?t.buildings:[]).slice(0,1).filter(record=>{
+        if(record&&typeof record==="object"&&record.age===currentAge){
+          removedBuildings++;
+          return false;
+        }
+        return true;
+      });
+      t.type="center";
+      t.hasResource=false;
+      t.placedAge=null;
+      t.isAgeless=false;
+      t.isWonder=false;
+      const activeBuildings=t.buildings.filter(record=>{
+        const status=buildingAgeStatus(record,currentAge);
+        return status==="current"||status==="ageless";
+      });
+      t.specialists=activeBuildings.length?Math.max(0,Math.min(4,Number(t.specialists||0))):0;
+      return;
+    }
+    if(t.isWonder){
+      if(!t.autoPlaced||t.placedAge!==currentAge)return;
+      removedWonders++;
+      const keep={type:t.type||"empty",hasResource:Boolean(t.hasResource),resourceType:null,isDesert:Boolean(t.isDesert)};
+      if(keep.type==="empty"&&!keep.hasResource&&!keep.isDesert)delete tiles[key];
+      else tiles[key]={...keep,buildings:[],isWonder:false,specialists:0};
+      return;
+    }
+    if(Array.isArray(t.buildings)){
+      t.buildings=t.buildings.filter(record=>{
+        const placedAge=record&&typeof record==="object" ? record.age : null;
+        if(placedAge===currentAge){
+          removedBuildings++;
+          return false;
+        }
+        return true;
+      });
+    }
+    if(!Array.isArray(t.buildings))t.buildings=[];
+    const activeBuildings=t.buildings.filter(record=>{
+      const status=buildingAgeStatus(record,currentAge);
+      return status==="current"||status==="ageless";
+    });
+    if(!activeBuildings.length)t.specialists=0;
+    if(t.buildings.length)return;
+    t.specialists=0;
+    t.iconSrc=null;
+    t.label=null;
+    t.placedAge=null;
+    t.isAgeless=false;
+    t.isWonder=false;
+    if((t.type||"empty")==="empty"&&!t.hasResource&&!t.isDesert)delete tiles[key];
+  });
+  placementNotice="CLEARED "+removedBuildings+" "+(removedBuildings===1?"BUILDING":"BUILDINGS")+" AND "+removedWonders+" "+(removedWonders===1?"WONDER":"WONDERS")+" FROM "+currentAge+".";
+  placementNoticeIsWarning=false;
+  saveState();
+  renderHexMap();
+  refreshClustersOnly();
 }
 
 // Cluster cards and adjacency demand summary
