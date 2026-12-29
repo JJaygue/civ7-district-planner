@@ -5,10 +5,11 @@ import { fileURLToPath } from "node:url";
 import {
   BUILDINGS,
   BUILDING_BY_NAME,
+  ICON_ALIASES,
   canonicalBuildingName,
   getUniquePairFor
 } from "../src/data/buildings.js";
-import { allUrbanConnectorsConnected, connectedUrbanTileKeys } from "../src/engine/hexGrid.js";
+import { allHexCoords, allUrbanConnectorsConnected, connectedUrbanTileKeys } from "../src/engine/hexGrid.js";
 import { buildStrategyContext } from "../src/engine/strategyContext.js";
 import { createPlacementEngine, clearDistrictsForEra, isUniqueQuarterTile } from "../src/engine/placement.js";
 import { createYieldEngine } from "../src/engine/yields.js";
@@ -244,6 +245,57 @@ await check("neutral 20-building era fixtures match tracked monolith scores and 
   }
 });
 
+await check("AUTO-PLACE places a Wonder for already placed per-Wonder beneficiaries", () => {
+  const result = autoPlaceCurrentEra({
+    tiles: {
+      "0,0": { type: "center", hasResource: false, buildings: [], placedAge: null, isAgeless: false, isWonder: false, specialists: 0 },
+      "1,0": { type: "empty", hasResource: false, buildings: [{ name: "Academy", age: "Antiquity", isAgeless: false, singleSlot: false }], specialists: 0 }
+    },
+    era: "Antiquity",
+    buildings: [building("Academy")],
+    strategyContext: context(),
+    isCapital: true
+  });
+  assert.equal(result.success, true);
+  assert.equal(result.autoWondersPlaced, 1);
+  assert.equal(Object.values(result.tiles).filter(tile => tile.isWonder).length, 1);
+});
+
+await check("AUTO-PLACE ignores future Wonder potential on incompatible neighbor terrain", () => {
+  const tiles = {
+    "0,0": { type: "center", hasResource: false, buildings: [], placedAge: null, isAgeless: false, isWonder: false, specialists: 0 }
+  };
+  for (const { q, r } of allHexCoords()) {
+    if (q === 0 && r === 0) continue;
+    tiles[`${q},${r}`] = { type: "mountain", hasResource: false, buildings: [], specialists: 0 };
+  }
+  tiles["0,1"] = { type: "empty", hasResource: false, buildings: [], specialists: 0 };
+  tiles["1,0"] = { type: "lake", hasResource: false, buildings: [], specialists: 0 };
+  const result = autoPlaceCurrentEra({
+    tiles,
+    era: "Antiquity",
+    buildings: [building("Cothon")],
+    strategyContext: context(),
+    isCapital: true
+  });
+  assert.equal(Object.values(result.tiles).filter(tile => tile.isWonder).length, 0);
+});
+
+await check("catalog entries without sprites declare a clean null icon contract", async () => {
+  const assetNames = new Set(await readdir(path.join(root, "assets")));
+  for (const name of ["Ancient Bridge", "Ancient Walls", "City Hall", "Medieval Bridge", "Medieval Walls", "Modern Bridge"]) {
+    assert.equal(BUILDING_BY_NAME.get(name).icon, null);
+  }
+  for (const entry of BUILDINGS) {
+    if (entry.icon === null) continue;
+    const slug = ICON_ALIASES[entry.name] || entry.name.toLowerCase().normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_|_$/g, "");
+    assert.ok(assetNames.has(`${slug}.webp`), `${entry.name} references missing sprite ${slug}.webp`);
+  }
+});
+
 await check("AUTO-PLACE opportunity-cost map favors cheap bridge terrain over premium adjacent terrain", () => {
   setTile(1, 0, { ...getTileData(1, 0), type: "empty" });
   setTile(0, 1, { ...getTileData(0, 1), type: "empty" });
@@ -337,18 +389,53 @@ await check("planner store owns snapshots, era, capital, and persistence", () =>
   };
   const store = createPlannerStore({ storage });
   store.state.era = "Exploration";
-  store.state.isCapital = false;
+  store.state.strategy = { ...store.state.strategy, isCapital: false };
   store.setTileData(1, 0, { type: "empty", hasResource: false, buildings: [{ name: "Library", age: "Exploration" }], specialists: 2 });
   assert.equal(store.saveState(), true);
+  const payload = JSON.parse(values.get("civ7_district_planner_v2"));
+  assert.equal(payload.strategy.isCapital, false);
+  assert.equal(Object.hasOwn(payload, "isCapital"), false);
   const restored = createPlannerStore({ storage });
   restored.loadState();
   assert.equal(restored.state.era, "Exploration");
-  assert.equal(restored.state.isCapital, false);
+  assert.equal(restored.state.strategy.isCapital, false);
   assert.equal(restored.getTileData(1, 0).specialists, 2);
   const snapshot = restored.snapshot();
   restored.reset();
   restored.restoreSnapshot(snapshot);
   assert.equal(restored.getTileData(1, 0).buildings[0].name, "Library");
+});
+
+await check("legacy capital migrates once to the strategy source of truth", () => {
+  const values = new Map([["civ7_district_planner_v2", JSON.stringify({
+    settlements: {
+      "capital-1": { id: "capital-1", name: "Legacy", tiles: { "0,0": { type: "center", hasResource: false, buildings: [], specialists: 0 } } }
+    },
+    activeSettlementId: "capital-1",
+    settlementCounter: 3,
+    era: "Antiquity",
+    isCapital: false,
+    strategy: {}
+  })]]);
+  const store = createPlannerStore({ storage: { getItem: key => values.get(key) || null, setItem: (key, value) => values.set(key, value) } });
+  store.loadState();
+  assert.equal(store.state.strategy.isCapital, false);
+  assert.equal(Object.hasOwn(store.state, "isCapital"), false);
+  store.saveState();
+  const saved = JSON.parse(values.get("civ7_district_planner_v2"));
+  assert.equal(saved.strategy.isCapital, false);
+  assert.equal(Object.hasOwn(saved, "isCapital"), false);
+});
+
+await check("syncretism civilization persists and restores exactly", () => {
+  const values = new Map();
+  const storage = { getItem: key => values.get(key) || null, setItem: (key, value) => values.set(key, value) };
+  const first = createPlannerStore({ storage });
+  first.state.savedSynCiv = "Aksumite";
+  assert.equal(first.saveState(), true);
+  const restored = createPlannerStore({ storage });
+  restored.loadState();
+  assert.equal(restored.state.savedSynCiv, "Aksumite");
 });
 
 await check("Pachacuti and Tirakuna mountain bonuses compose in strategy context", () => {

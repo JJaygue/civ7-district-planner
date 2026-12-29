@@ -614,6 +614,14 @@ function wonderPotentialAtTile(q,r,pendingUnits,age){
   pendingUnits.forEach(unit=>{
     const evaluation=evaluateAutoPlaceUnitAtTile(unit,q,r,age);
     if(!evaluation||!evaluation.valid)return;
+    const occupiedSlots=tile.buildings.length;
+    if(unit.uniquePair){
+      if(occupiedSlots>0)return;
+    }else{
+      const hasFreeSlot=occupiedSlots<2;
+      const terrain=canPlaceBuildingOnHex(q,r,unit.buildings[0],age);
+      if(!hasFreeSlot||!terrain.ok)return;
+    }
     const gain=unit.buildings.reduce((sum,building)=>sum
       +weightedYieldTotal(buildingAdjacencyYieldMap(building,SINGLE_WONDER_NEIGHBOR))
         *wonderAdjacencyWeight(building)*2.2,0);
@@ -634,7 +642,12 @@ function wonderPotentialAtTile(q,r,pendingUnits,age){
 }
 
 function autoPlaceWonders(age,plannedUnits,potentialMap){
-  const beneficiaries=plannedUnits.some(unit=>unit.buildings.some(building=>buildingWonderBonus(building)>0));
+  const placedBeneficiaries=activeSettlementBuildings(age).some(({record})=>{
+    const building=BUILDING_BY_NAME.get(record.name);
+    return Boolean(building&&buildingWonderBonus(building)>0);
+  });
+  const pendingBeneficiaries=plannedUnits.some(unit=>unit.buildings.some(building=>buildingWonderBonus(building)>0));
+  const beneficiaries=placedBeneficiaries||pendingBeneficiaries;
   if(!beneficiaries)return 0;
   const activeCount=activeSettlementBuildings(age).length
     +plannedUnits.reduce((sum,unit)=>sum+unit.buildings.length,0);

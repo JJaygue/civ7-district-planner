@@ -39,58 +39,55 @@
     <div class="brand-copy"><span class="brand-kicker">CIVILIZATION VII</span><span class="brand-title">DISTRICT PLANNER</span></div>
   </div>
   <div class="hud-context" id="hudContext" aria-live="polite">
-    <span class="hud-context-mark" aria-hidden="true"></span><span class="hud-context-divider" aria-hidden="true"></span><span class="hud-context-text" id="hudContextText"></span>
+    <span class="hud-context-text" id="hudContextText"></span>
+  </div>
+  <div class="hud-actions">
+    <div class="era-selector" role="group" aria-label="Era">
+      <button type="button" class="era-button active" data-era="Antiquity" aria-pressed="true"><img src="assets/antiquity.png" alt=""><span>ANTIQUITY</span></button>
+      <button type="button" class="era-button" data-era="Exploration" aria-pressed="false"><img src="assets/exploration.webp" alt=""><span>EXPLORATION</span></button>
+      <button type="button" class="era-button" data-era="Modern" aria-pressed="false"><img src="assets/modern_age.webp" alt=""><span>MODERN</span></button>
+      <select id="eraSelect" hidden aria-hidden="true" tabindex="-1"><option value="Antiquity">ANTIQUITY</option><option value="Exploration">EXPLORATION</option><option value="Modern">Modern</option></select>
+    </div>
+    <button type="button" class="hud-button" id="capitalToggleBtn" aria-pressed="true">CAPITAL</button>
+    <button type="button" class="hud-button" id="strategyToggleBtn" aria-haspopup="dialog" aria-expanded="false">STRATEGY (0)</button>
+    <button type="button" class="hud-button primary" id="autoPlaceBtn">AUTO-PLACE</button>
+    <button type="button" class="hud-button" id="clearDistrictsBtn">CLEAR ERA</button>
+    <button type="button" class="hud-button danger" id="resetMapBtn">RESET</button>
   </div>
 </header>
 <main>
 <h1 class="sr-only">CIVILIZATION VII DISTRICT PLANNER</h1>
 <section id="planner">
-  <section class="panel controls-panel" aria-label="Planner configuration">
-    <div class="controls" id="controlsGrid">
-      <div class="era-selector" role="group" aria-label="Era">
-        <button type="button" class="era-button active" data-era="Antiquity" aria-pressed="true"><img src="assets/antiquity.png" alt=""><span>ANTIQUITY</span></button>
-        <button type="button" class="era-button" data-era="Exploration" aria-pressed="false"><img src="assets/exploration.png" alt=""><span>EXPLORATION</span></button>
-        <button type="button" class="era-button" data-era="Modern" aria-pressed="false"><img src="assets/modern_age.png" alt=""><span>MODERN</span></button>
-        <select id="eraSelect" hidden aria-hidden="true" tabindex="-1"><option value="Antiquity">ANTIQUITY</option><option value="Exploration">EXPLORATION</option><option value="Modern">MODERN</option></select>
+  <aside class="panel control-panel" id="leftPanel" aria-label="Planner tools">
+    <div class="panel-header"><h2>PLANNER TOOLS</h2><button type="button" class="panel-close" id="leftPanelCloseBtn" aria-label="Close planner tools">×</button></div>
+    <div hidden>
+      <select id="settlementSelect" class="settlement-select" aria-label="Active settlement"></select>
+      <div id="settlementRenameBox" hidden>
+        <input type="text" id="settlementRenameInput" maxlength="32" aria-label="Settlement name">
+        <button type="button" id="saveRenameBtn">SAVE</button>
+        <button type="button" id="cancelRenameBtn">CANCEL</button>
       </div>
-      <label>MAIN CIVILIZATION<select id="mainCiv"></select></label>
-      <label id="synLabel">SYNCRETISM<select id="synCiv"></select></label>
+      <button type="button" id="renameSettlementBtn">RENAME</button>
+      <button type="button" id="addSettlementBtn">NEW</button>
+      <button type="button" id="deleteSettlementBtn">DELETE</button>
     </div>
-  </section>
-
-  <!-- Interactive Settlement Hex Map -->
-  <section class="panel hex-map-panel" aria-labelledby="hexMapHeading">
-    <div class="hex-map-heading">
-      <h2 id="hexMapHeading">SETTLEMENT HEX MAP · CITY CENTER + RINGS 1–3 BUILDABLE · RING 4 ADJACENCY ONLY</h2>
-      <div class="settlement-bar">
-        <select id="settlementSelect" class="settlement-select" aria-label="Active settlement"></select>
-        <div id="settlementRenameBox" class="settlement-rename-box" hidden>
-          <input type="text" id="settlementRenameInput" class="settlement-rename-input" maxlength="32" aria-label="Settlement name">
-          <button type="button" class="hex-action-btn primary" id="saveRenameBtn">SAVE</button>
-          <button type="button" class="hex-action-btn" id="cancelRenameBtn">CANCEL</button>
-        </div>
-        <button type="button" class="hex-action-btn" id="renameSettlementBtn">RENAME</button>
-        <button type="button" class="hex-action-btn primary" id="addSettlementBtn">+ NEW</button>
-        <button type="button" class="hex-action-btn danger" id="deleteSettlementBtn">DELETE</button>
-        <button type="button" class="hex-action-btn primary" id="autoPlaceBtn" title="AUTO-PLACE CURRENT-ERA DISTRICTS AND BENEFICIAL BUILT WONDERS">AUTO-PLACE</button>
-        <button type="button" class="hex-action-btn" id="strategyToggleBtn" aria-haspopup="dialog" aria-expanded="false">STRATEGY (0)</button>
-        <button type="button" class="hex-action-btn" id="clearDistrictsBtn" title="REMOVE PLACED DISTRICTS &amp; WONDERS ONLY">CLEAR DISTRICTS</button>
-      </div>
+    <div class="tabs" role="tablist" aria-label="Planner tool tabs">
+      <button type="button" class="tab-button active" data-layout-tab="terrain" role="tab" aria-selected="true">TERRENO</button>
+      <button type="button" class="tab-button" data-layout-tab="buildings" role="tab" aria-selected="false">EDIFICIOS</button>
     </div>
-
-    <div class="hex-workspace">
-      <div>
+    <div class="panel-body">
+      <section class="tab-panel active" data-layout-panel="terrain">
         <div class="hex-toolbar" id="hexToolbar" role="group" aria-label="Hex map brush tools">
-          <button type="button" class="brush-btn active" data-brush="mountain"><img src="assets/mountain.png" alt=""><span>MOUNTAIN</span></button>
-          <button type="button" class="brush-btn" data-brush="wonder"><img src="assets/natural_wonder.png" alt=""><span>NAT. WONDER</span></button>
-          <button type="button" class="brush-btn" data-brush="resource"><img src="assets/resource.png" alt=""><span>RESOURCE</span></button>
+          <button type="button" class="brush-btn active" data-brush="mountain"><img src="assets/mountain.webp" alt=""><span>MOUNTAIN</span></button>
+          <button type="button" class="brush-btn" data-brush="wonder"><img src="assets/natural_wonder.webp" alt=""><span>NAT. WONDER</span></button>
+          <button type="button" class="brush-btn" data-brush="resource"><img src="assets/resource.webp" alt=""><span>RESOURCE</span></button>
           <button type="button" class="brush-btn" data-brush="fish" title="TOGGLE FISH RESOURCE ON COAST OR LAKE"><span>FISH</span></button>
-          <button type="button" class="brush-btn" data-brush="coast"><img src="assets/coastal.png" alt=""><span>COASTAL</span></button>
+          <button type="button" class="brush-btn" data-brush="coast"><img src="assets/coastal.webp" alt=""><span>COASTAL</span></button>
           <button type="button" class="brush-btn" data-brush="lake" title="LAKE (VALID FOR FISHING QUAY & HARBOR)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" fill="#145e6c" stroke="#70d4f088"/><path d="M4 9c2-2 4 2 6 0s4-2 6 0 3 1 4 0M4 15c2-2 4 2 6 0s4-2 6 0 3 1 4 0" fill="none" stroke="#a0f0e5" stroke-width="1.8" stroke-linecap="round"/></svg>
             <span>LAKE</span>
           </button>
-          <button type="button" class="brush-btn" data-brush="river"><img src="assets/navigable_river.png" alt=""><span>NAV. RIVER</span></button>
+          <button type="button" class="brush-btn" data-brush="river"><img src="assets/navigable_river.webp" alt=""><span>NAV. RIVER</span></button>
           <button type="button" class="brush-btn" data-brush="minor_river" title="MINOR RIVER (VALID FOR BATH, GRISTMILL & SAWMILL)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" fill="#173036" stroke="#70b7dc88"/><path d="M5 19C8 14 10 14 12 11s3-3 7-6" fill="none" stroke="#70d4f0" stroke-width="3" stroke-linecap="round"/></svg>
             <span>MINOR RIVER</span>
@@ -99,43 +96,36 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" fill="#2b251f" stroke="#a77a4388"/><path d="M4 17 9 9l4 5 3-4 4 7H4Z" fill="#a77a43"/></svg>
             <span>ROUGH</span>
           </button>
-          <button type="button" class="brush-btn" data-brush="vegetation" title="VEGETATION (BONUS FOR K'UH NAH & CITY PARK)"><img src="assets/redwood_forest.png" alt=""><span>VEGETATION</span></button>
+          <button type="button" class="brush-btn" data-brush="vegetation" title="VEGETATION (BONUS FOR K'UH NAH & CITY PARK)"><img src="assets/redwood_forest.webp" alt=""><span>VEGETATION</span></button>
           <button type="button" class="brush-btn" data-brush="desert" title="TOGGLE DESERT FEATURE WITHOUT CHANGING TERRAIN"><span>DESERT</span></button>
           <button type="button" class="brush-btn" data-brush="inspect"><span>INSPECT</span></button>
           <button type="button" class="brush-btn" data-brush="clear"><span>CLEAR</span></button>
         </div>
-
-        <div class="hex-eval-bar">
-          <div class="hex-eval-head">
-            <span class="hex-eval-label">ACTIVE URBAN DISTRICT / WONDER · CLICK TO PLACE OR EVALUATE</span>
-            <div class="hex-eval-controls">
-              <span id="clusterQuotaBadge" class="cluster-quota-badge" aria-live="polite">0 / 0 PLACED</span>
-            </div>
-          </div>
-          <div id="districtPicker" class="district-picker" role="group" aria-label="Select active district or wonder for evaluation and placement"></div>
+      </section>
+      <section class="tab-panel" data-layout-panel="buildings">
+        <div class="controls" id="controlsGrid">
+          <label>MAIN CIVILIZATION<select id="mainCiv"></select></label>
+          <label id="synLabel">SYNCRETISM<select id="synCiv"></select></label>
         </div>
+        <div id="districtPicker" class="district-picker" role="group" aria-label="Select active district or wonder"></div>
+      </section>
+    </div>
+  </aside>
 
+  <section class="hex-map-panel" aria-labelledby="hexMapHeading">
+    <h2 id="hexMapHeading" class="sr-only">SETTLEMENT HEX MAP</h2>
+    <div class="hex-workspace">
+      <div class="map-column">
         <div class="hex-stage-box">
-          <svg id="hexSvg" class="hex-svg" viewBox="-356 -322 712 644" role="img" aria-label="Settlement hexagonal map with Palace and one optional building at 0,0, buildable rings 1 to 3, and outer adjacency ring 4"></svg>
-          <div class="hex-legend">
-            <span><i class="legend-swatch" style="background:#5a4624;border-color:#e6cb86"></i>PALACE</span>
-            <span><i class="legend-swatch" style="background:#384452"></i>MOUNTAIN</span>
-            <span><i class="legend-swatch" style="background:#2d3c4c"></i>NAT. WONDER</span>
-            <span><i class="legend-swatch" style="background:#4b3b1c;border-color:#e6cb86"></i>BUILT WONDER (URBAN)</span>
-            <span><i class="legend-swatch" style="background:#3d3522"></i>RESOURCE</span>
-            <span><i class="legend-swatch" style="background:#193549"></i>COASTAL</span>
-            <span><i class="legend-swatch" style="background:#1b4353"></i>NAV. RIVER</span>
-            <span><i class="legend-swatch" style="background:#173238;border-color:#70d4f0"></i>MINOR RIVER</span>
-            <span><i class="legend-swatch" style="background:#2e2822"></i>ROUGH</span>
-            <span><i class="legend-swatch" style="background:#182e22"></i>VEGETATION</span>
-            <span><i class="legend-swatch" style="background:#263b34;border-color:#3ddcce"></i>PLACED</span>
-            <span><i class="legend-swatch" style="background:#2b2016;border-style:dashed;border-color:#ed8a38"></i>OBSOLETE (OVERBUILD)</span>
-            <span><i class="legend-swatch" style="background:#0d121a;border-style:dashed;border-color:#7a8a99;opacity:.5"></i>RING 4 (ADJ ONLY)</span>
-          </div>
+          <svg id="hexSvg" class="hex-svg" viewBox="-356 -322 712 644" role="img" aria-label="Settlement hexagonal map"></svg>
         </div>
       </div>
+    </div>
+  </section>
 
-      <aside class="hex-inspector" aria-live="polite">
+  <aside class="panel inspector-panel" id="hexInspector" aria-live="polite">
+    <div class="panel-header"><h2>TACTICAL INSPECTOR</h2><button type="button" class="panel-close" id="inspectorCloseBtn" aria-label="Close inspector">×</button></div>
+    <div class="inspector-scroll">
         <div class="inspector-card">
           <h3 id="inspTitle">TILE (0, 0) · PALACE</h3>
           <p id="inspSummary" class="inspector-notice"></p>
@@ -157,18 +147,17 @@
             </div>
             <p class="specialist-note">+2 SCI, +2 CULT &amp; +50% TILE ADJACENCY · -2 FOOD &amp; -2 HAPPINESS EACH.</p>
           </div>
-          <div style="margin-top:8px;color:var(--gold-bright);font-size:.55rem;font-weight:800;letter-spacing:.1em">6 NEIGHBORS (AXIAL ADJACENCY)</div>
+          <div class="neighbor-heading">6 NEIGHBORS (AXIAL ADJACENCY)</div>
           <div class="neighbors-list" id="inspNeighbors"></div>
         </div>
 
         <div class="inspector-card">
           <h3>TOP OPTIMAL TILES (CITY CENTER + RINGS 1–3)</h3>
-          <p style="margin:0;color:var(--muted);font-size:.56rem;line-height:1.35">RANKED BY 1-DISTRICT 6-NEIGHBOR ADJACENCY (INCLUDING RING 4 &amp; NEIGHBOR BUILDINGS) &amp; PROXIMITY.</p>
+          <p class="optimal-caption">RANKED BY ADJACENCY AND PROXIMITY.</p>
           <div class="optimal-list" id="optimalTilesList"></div>
         </div>
-      </aside>
     </div>
-  </section>
+  </aside>
 
   <div class="planner">
     <section class="panel quarters" aria-labelledby="planHeading">
@@ -195,6 +184,13 @@
   </div>
 </section>
 </main>
+<div class="mobile-backdrop" id="mobileBackdrop"></div>
+<nav class="bottom-nav" aria-label="Mobile planner panels">
+  <button type="button" class="bottom-nav-button" data-layout-open="terrain">TERRENO</button>
+  <button type="button" class="bottom-nav-button" data-layout-open="buildings">EDIFICIOS</button>
+  <button type="button" class="bottom-nav-button" data-layout-open="inspector">INSPECTOR</button>
+  <button type="button" class="bottom-nav-button" data-layout-open="actions">ACCIONES</button>
+</nav>
 <dialog id="strategyDialog" class="strategy-dialog" aria-labelledby="strategyDialogTitle">
   <div class="strategy-dialog-head">
     <h2 id="strategyDialogTitle">STRATEGIC CONTEXT</h2>

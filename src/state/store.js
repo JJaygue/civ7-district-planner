@@ -12,7 +12,6 @@ export function createPlannerStore({ storage = globalThis.localStorage } = {}) {
   let savedMainCiv=null;
   let savedSynCiv=null;
   let strategyState={...DEFAULT_STRATEGY_STATE,options:[],builtWonders:[]};
-  let isCapital=true;
   let era="Antiquity";
   let activeAdjacencyFilter=null;
   let currentClusters=[];
@@ -29,7 +28,7 @@ export function createPlannerStore({ storage = globalThis.localStorage } = {}) {
     settlements:[()=>settlements,value=>settlements=value],activeSettlementId:[()=>activeSettlementId,value=>activeSettlementId=value],
     settlementCounter:[()=>settlementCounter,value=>settlementCounter=value],savedEra:[()=>savedEra,value=>savedEra=value],
     savedMainCiv:[()=>savedMainCiv,value=>savedMainCiv=value],savedSynCiv:[()=>savedSynCiv,value=>savedSynCiv=value],
-    strategy:[()=>strategyState,value=>strategyState=value],isCapital:[()=>isCapital,value=>isCapital=value],era:[()=>era,value=>era=value],
+    strategy:[()=>strategyState,value=>strategyState=value],era:[()=>era,value=>era=value],
     activeAdjacencyFilter:[()=>activeAdjacencyFilter,value=>activeAdjacencyFilter=value],currentClusters:[()=>currentClusters,value=>currentClusters=value],
     activeBrush:[()=>activeBrush,value=>activeBrush=value],selectedHexKey:[()=>selectedHexKey,value=>selectedHexKey=value],
     isPointerPainting:[()=>isPointerPainting,value=>isPointerPainting=value],placementNotice:[()=>placementNotice,value=>placementNotice=value],
@@ -199,7 +198,7 @@ function saveState(){
   try {
     storage.setItem(STORAGE_KEY,JSON.stringify({
       settlements,activeSettlementId,settlementCounter,era,
-      mainCiv:savedMainCiv,synCiv:savedSynCiv,strategy:strategyState,isCapital
+      mainCiv:savedMainCiv,synCiv:savedSynCiv,strategy:strategyState
     }));
   } catch (error) {
     return false;
@@ -216,8 +215,13 @@ function loadState(){
     era=savedEra||"Antiquity";
     if(data?.mainCiv)savedMainCiv=data.mainCiv;
     if(data?.synCiv)savedSynCiv=data.synCiv;
-    if(data?.strategy)strategyState=normalizeStrategyState(data.strategy);
-    if(typeof data?.isCapital==="boolean")isCapital=data.isCapital;
+    const legacyCapital=typeof data?.isCapital==="boolean" ? data.isCapital : undefined;
+    if(data?.strategy)strategyState=normalizeStrategyState({
+      ...data.strategy,
+      isCapital:data?.strategy?.isCapital===undefined&&legacyCapital!==undefined
+        ? legacyCapital
+        : data.strategy.isCapital
+    });
     if(data&&data.settlements&&typeof data.settlements==="object"&&Object.keys(data.settlements).length>0){
       settlements=data.settlements;
       Object.entries(settlements).forEach(([id,s])=>normalizeSettlementRecord(s,id));
@@ -342,7 +346,6 @@ function setTileData(q, r, data, skipSave=false){
     savedMainCiv=null;
     savedSynCiv=null;
     strategyState={...DEFAULT_STRATEGY_STATE,options:[],builtWonders:[]};
-    isCapital=true;
     era="Antiquity";
   }
   return {state,defaultSettlements,normalizeSettlementRecord,saveState,loadState,activeSettlement,getTileData,setTileData,snapshot,restoreSnapshot,createSettlement,deleteActiveSettlement,renameActiveSettlement,replaceActiveTiles,setActiveSettlement,reset};
