@@ -98,11 +98,24 @@ function initBrushEvents(dependencies, applyBrushToHex) {
     const button = event.target.closest(".brush-btn");
     if (!button) return;
     state.activeBrush = button.dataset.brush === "fish" ? "resource" : button.dataset.brush;
+    if (button.dataset.brush !== "district") state.activeBuildingName = null;
     state.resourcePaintType = button.dataset.brush === "fish" ? "fish" : "generic";
     state.placementNotice = "";
     document.querySelectorAll("#hexToolbar .brush-btn").forEach(item => item.classList.toggle("active", item === button));
+    document.querySelectorAll(".edit-mode-btn").forEach(item => item.classList.toggle("active", item === button));
+    renderHexMap();
     renderInspector();
   });
+  document.querySelectorAll(".edit-mode-btn").forEach(button => button.addEventListener("click", () => {
+    state.activeBrush = button.dataset.brush;
+    state.activeBuildingName = null;
+    state.resourcePaintType = "generic";
+    state.placementNotice = "";
+    document.querySelectorAll("#hexToolbar .brush-btn").forEach(item => item.classList.remove("active"));
+    document.querySelectorAll(".edit-mode-btn").forEach(item => item.classList.toggle("active", item === button));
+    renderHexMap();
+    renderInspector();
+  }));
   const svg = domRefs.get("hexSvg");
   svg.addEventListener("mousedown", event => {
     const group = event.target.closest("g[data-q]");

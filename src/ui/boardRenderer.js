@@ -33,6 +33,10 @@ function renderHexMap(){
 
     const cellClasses=["hex-cell"];
     if(ev.isOuter)cellClasses.push("is-outer-ring");
+    const activeSelection=getActiveBuildingName();
+    if(activeSelection && stateIsPlacementMode(activeSelection, ev)){
+      cellClasses.push(ev.valid?"hex-valid-target":"hex-invalid-target");
+    }
 
     const borderClasses=["hex-border"];
     if(isCenter)borderClasses.push("is-center");
@@ -164,6 +168,10 @@ function renderHexMap(){
   renderDistrictPicker();
 }
   return {renderHexMap};
+}
+
+function stateIsPlacementMode(activeSelection, ev){
+  return Boolean(activeSelection) && Number.isFinite(ev.dist);
 }
 
 export function createClusterRenderer(dependencies) {

@@ -46,7 +46,7 @@ export function createInspectorRenderer(dependencies) {
   const palaceQuarterCount=q===0&&r===0?countNeighborFeatures(0,0,age).quarter:0;
   palaceSummaryEl.hidden=q!==0||r!==0;
   if(q===0&&r===0){
-    palaceSummaryEl.textContent="PALACE ADJACENCY: +"+palaceYield.Science+" SCIENCE · +"+palaceYield.Culture
+    palaceSummaryEl.textContent="PALACE ADJACENCY  ·  +"+palaceYield.Science+" SCIENCE  ·  +"+palaceYield.Culture
       +" CULTURE · "+palaceQuarterCount+" ACTIVE QUARTER"+(palaceQuarterCount===1?"":"S")+" IN D1.";
   }
   summaryEl.classList.toggle("is-warning",placementNoticeIsWarning);
@@ -113,23 +113,23 @@ export function createInspectorRenderer(dependencies) {
     const nt=getTileData(n.q,n.r);
     let label="LAND";
     if(nt.type==="center")label="PALACE";
-    else if(nt.isWonder)label="WONDER";
+    else if(nt.isWonder)label="Built Wonder";
     else if(nt.buildings.length){
       const roles=[...new Set(activeBuildingRecords(nt.buildings,age).flatMap(record=>{
         const building=BUILDING_BY_NAME.get(record.name);
         return building?buildingRoleSet(building):[];
       }))].slice(0,2);
       label=roles.join("/")||"BUILDING";
-    }else if(nt.type==="wonder")label="NAT.WND";
-    else if(nt.type==="coast")label="COASTAL";
-    else if(nt.type==="lake")label="LAKE";
-    else if(nt.type==="river")label="NAV.RIVER";
-    else if(nt.type==="minor_river")label="MINOR RIV";
-    else if(nt.type==="rough")label="ROUGH";
-    else if(nt.type==="vegetation")label="VEG";
-    else if(nt.hasResource)label=nt.resourceType==="fish"?"FISH":"RESOURCE";
-    if(nt.isDesert)label+="/DESERT";
-    return '<span class="neighbor-chip">('+n.q+','+n.r+') '+escapeHtml(label)+'</span>';
+    }    else if(nt.type==="wonder")label="Natural Wonder";
+    else if(nt.type==="coast")label="Coastal";
+    else if(nt.type==="lake")label="Lake";
+    else if(nt.type==="river")label="Navigable River";
+    else if(nt.type==="minor_river")label="Minor River";
+    else if(nt.type==="rough")label="Rough";
+    else if(nt.type==="vegetation")label="Vegetation";
+    else if(nt.hasResource)label=nt.resourceType==="fish"?"Fish":"Resource";
+    if(nt.isDesert)label+=" · Desert";
+    return '<span class="neighbor-chip"><span class="neighbor-coord">('+n.q+','+n.r+') </span><span class="neighbor-label">'+escapeHtml(label)+'</span></span>';
   }).join("");
 
   const listRows=[];
@@ -175,7 +175,9 @@ export function createInspectorRenderer(dependencies) {
   const combined=[...placedHtml,...rankedHtml];
   domRefs.get("optimalTilesList").innerHTML=combined.length
     ? combined.join("")
-    : '<div class="optimal-empty">NO VALID TILES IN THE CITY CENTER OR RINGS 1–3, OR NO ACTIVE SELECTION.</div>';
+    : '<div class="optimal-empty">'+(activeBuildingName
+      ?"NO VALID TILES IN THE CITY CENTER OR RINGS 1–3."
+      :"Select a building in the Buildings tab to rank optimal tiles.")+'</div>';
 }
 
   return { renderInspector };

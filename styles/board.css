@@ -1,4 +1,8 @@
 .hex-cell { cursor: pointer; }
+.hex-invalid-target .hex-fill { fill: #080b10; filter: grayscale(1) brightness(.28); }
+.hex-invalid-target .hex-bg-img { opacity: .16; filter: grayscale(1) brightness(.25); }
+.hex-valid-target .hex-fill { filter: brightness(1.12); }
+.hex-valid-target .hex-border { stroke: var(--science); stroke-width: 2; }
 .hex-fill { stroke: rgba(255, 255, 255, .08); stroke-width: 1; transition: fill .12s ease, filter .12s ease; }
 .hex-border {
   fill: none;

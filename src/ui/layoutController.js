@@ -16,6 +16,26 @@ export function initLayoutController() {
     panels.forEach(panel => panel.classList.toggle("active", panel.dataset.layoutPanel === name));
   };
   tabs.forEach(tab => tab.addEventListener("click", () => selectTab(tab.dataset.layoutTab)));
+  const status = document.getElementById("placingStatus");
+  const civChip = document.getElementById("strategyCivChip");
+  const refreshBuildingStatus = () => {
+    const selected = document.querySelector(".district-pick-btn.active");
+    status.textContent = selected
+      ? "PLACING: " + (selected.title || selected.textContent.trim()).toUpperCase()
+      : "Select a building to highlight valid tiles";
+    const strategyCiv = document.getElementById("strategyCiv")?.value;
+    const mainCiv = document.getElementById("mainCiv")?.value;
+    civChip.textContent = (strategyCiv || mainCiv || "NO CIVILIZATION") + " · Strategy";
+  };
+  document.getElementById("districtPicker").addEventListener("click", event => {
+    if (event.target.closest(".district-pick-btn")) setTimeout(refreshBuildingStatus, 0);
+  });
+  document.querySelectorAll("[data-brush]").forEach(button => button.addEventListener("click", () => setTimeout(refreshBuildingStatus, 0)));
+  civChip.addEventListener("click", () => document.getElementById("strategyToggleBtn").click());
+  document.getElementById("strategyCiv")?.addEventListener("change", refreshBuildingStatus);
+  document.getElementById("mainCiv")?.addEventListener("change", refreshBuildingStatus);
+  refreshBuildingStatus();
+  setTimeout(refreshBuildingStatus, 0);
 
   const closeMobile = () => {
     left.classList.remove("is-open");
@@ -38,7 +58,12 @@ export function initLayoutController() {
     if (button.dataset.layoutOpen === "actions") openActions();
     else openMobile(button.dataset.layoutOpen);
   }));
-  document.getElementById("leftPanelCloseBtn").addEventListener("click", closeMobile);
+  document.getElementById("leftPanelCloseBtn").addEventListener("click", () => {
+    if (window.matchMedia("(min-width: 1024px)").matches) {
+      left.classList.add("is-collapsed");
+      document.getElementById("planner").classList.add("left-collapsed");
+    } else closeMobile();
+  });
   document.getElementById("inspectorCloseBtn").addEventListener("click", () => {
     if (window.matchMedia("(min-width: 1024px)").matches) {
       inspector.classList.toggle("is-collapsed");
@@ -68,6 +93,24 @@ export function initLayoutController() {
     localStorage.removeItem("civ7_district_planner_v2");
     location.reload();
   });
+
+  const leftReopen = document.createElement("button");
+  leftReopen.type = "button";
+  leftReopen.className = "panel-reopen left-reopen";
+  leftReopen.textContent = "TOOLS";
+  leftReopen.addEventListener("click", () => {
+    left.classList.remove("is-collapsed");
+    document.getElementById("planner").classList.remove("left-collapsed");
+  });
+  const inspectorReopen = document.createElement("button");
+  inspectorReopen.type = "button";
+  inspectorReopen.className = "panel-reopen inspector-reopen";
+  inspectorReopen.textContent = "INSPECTOR";
+  inspectorReopen.addEventListener("click", () => {
+    inspector.classList.remove("is-collapsed");
+    document.getElementById("planner").classList.remove("inspector-collapsed");
+  });
+  document.getElementById("planner").append(leftReopen, inspectorReopen);
 
   function openActions() {
     const existing = document.getElementById("actionsSheet");

@@ -22,10 +22,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 2 36 11v18L20 38 4 29V11L20 2Z' fill='%23141a20' stroke='%23c9a65b' stroke-width='1.5'/%3E%3Cpath d='m20 7 11 6.3v13.4L20 33 9 26.7V13.3L20 7Z' fill='none' stroke='%237a6130' stroke-width='1'/%3E%3Cpath d='m20 11 7 9-7 9-7-9 7-9Z' fill='%23c9a65b'/%3E%3C/svg%3E">
 <title>CIVILIZATION VII - DISTRICT PLANNER</title>
-  <link rel="stylesheet" href="./styles/tokens.css">
-  <link rel="stylesheet" href="./styles/layout.css">
-  <link rel="stylesheet" href="./styles/board.css">
-  <link rel="stylesheet" href="./styles/modals.css">
+  <link rel="stylesheet" href="./styles/tokens.css?v=20261229">
+  <link rel="stylesheet" href="./styles/layout.css?v=20261229">
+  <link rel="stylesheet" href="./styles/board.css?v=20261229">
+  <link rel="stylesheet" href="./styles/modals.css?v=20261229">
 
 </head>
 <body>
@@ -60,7 +60,9 @@
 <section id="planner">
   <aside class="panel control-panel" id="leftPanel" aria-label="Planner tools">
     <div class="panel-header"><h2>PLANNER TOOLS</h2><button type="button" class="panel-close" id="leftPanelCloseBtn" aria-label="Close planner tools">×</button></div>
-    <div hidden>
+    <div id="controlsGrid" hidden>
+      <label>MAIN CIVILIZATION<select id="mainCiv" aria-label="Main civilization"></select></label>
+      <label id="synLabel">SYNCRETISM<select id="synCiv" aria-label="Syncretism civilization"></select></label>
       <select id="settlementSelect" class="settlement-select" aria-label="Active settlement"></select>
       <div id="settlementRenameBox" hidden>
         <input type="text" id="settlementRenameInput" maxlength="32" aria-label="Settlement name">
@@ -71,9 +73,19 @@
       <button type="button" id="addSettlementBtn">NEW</button>
       <button type="button" id="deleteSettlementBtn">DELETE</button>
     </div>
+    <div class="edit-mode-bar" role="group" aria-label="Editing modes">
+      <button type="button" class="edit-mode-btn" data-brush="inspect">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"></circle><path d="m15 15 5 5"></path></svg>
+        <span>INSPECT</span>
+      </button>
+      <button type="button" class="edit-mode-btn" data-brush="clear">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"></path></svg>
+        <span>CLEAR</span>
+      </button>
+    </div>
     <div class="tabs" role="tablist" aria-label="Planner tool tabs">
-      <button type="button" class="tab-button active" data-layout-tab="terrain" role="tab" aria-selected="true">TERRENO</button>
-      <button type="button" class="tab-button" data-layout-tab="buildings" role="tab" aria-selected="false">EDIFICIOS</button>
+      <button type="button" class="tab-button active" data-layout-tab="terrain" role="tab" aria-selected="true">TERRAIN</button>
+      <button type="button" class="tab-button" data-layout-tab="buildings" role="tab" aria-selected="false">BUILDINGS</button>
     </div>
     <div class="panel-body">
       <section class="tab-panel active" data-layout-panel="terrain">
@@ -81,7 +93,10 @@
           <button type="button" class="brush-btn active" data-brush="mountain"><img src="assets/mountain.webp" alt=""><span>MOUNTAIN</span></button>
           <button type="button" class="brush-btn" data-brush="wonder"><img src="assets/natural_wonder.webp" alt=""><span>NAT. WONDER</span></button>
           <button type="button" class="brush-btn" data-brush="resource"><img src="assets/resource.webp" alt=""><span>RESOURCE</span></button>
-          <button type="button" class="brush-btn" data-brush="fish" title="TOGGLE FISH RESOURCE ON COAST OR LAKE"><span>FISH</span></button>
+          <button type="button" class="brush-btn" data-brush="fish" title="TOGGLE FISH RESOURCE ON COAST OR LAKE">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c4-6 10-6 14 0-4 6-10 6-14 0Z"></path><circle cx="15" cy="12" r="1"></circle><path d="M17 12h4l-2-3 2 3-2 3Z"></path></svg>
+            <span>FISH</span>
+          </button>
           <button type="button" class="brush-btn" data-brush="coast"><img src="assets/coastal.webp" alt=""><span>COASTAL</span></button>
           <button type="button" class="brush-btn" data-brush="lake" title="LAKE (VALID FOR FISHING QUAY & HARBOR)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" fill="#145e6c" stroke="#70d4f088"/><path d="M4 9c2-2 4 2 6 0s4-2 6 0 3 1 4 0M4 15c2-2 4 2 6 0s4-2 6 0 3 1 4 0" fill="none" stroke="#a0f0e5" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -97,15 +112,16 @@
             <span>ROUGH</span>
           </button>
           <button type="button" class="brush-btn" data-brush="vegetation" title="VEGETATION (BONUS FOR K'UH NAH & CITY PARK)"><img src="assets/redwood_forest.webp" alt=""><span>VEGETATION</span></button>
-          <button type="button" class="brush-btn" data-brush="desert" title="TOGGLE DESERT FEATURE WITHOUT CHANGING TERRAIN"><span>DESERT</span></button>
-          <button type="button" class="brush-btn" data-brush="inspect"><span>INSPECT</span></button>
-          <button type="button" class="brush-btn" data-brush="clear"><span>CLEAR</span></button>
+          <button type="button" class="brush-btn" data-brush="desert" title="TOGGLE DESERT FEATURE WITHOUT CHANGING TERRAIN">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"></path></svg>
+            <span>DESERT</span>
+          </button>
         </div>
       </section>
       <section class="tab-panel" data-layout-panel="buildings">
-        <div class="controls" id="controlsGrid">
-          <label>MAIN CIVILIZATION<select id="mainCiv"></select></label>
-          <label id="synLabel">SYNCRETISM<select id="synCiv"></select></label>
+        <div class="building-status-bar">
+          <div id="placingStatus" class="placing-status">Select a building to highlight valid tiles</div>
+          <button type="button" id="strategyCivChip" class="strategy-civ-chip" aria-haspopup="dialog">ROMAN · Strategy</button>
         </div>
         <div id="districtPicker" class="district-picker" role="group" aria-label="Select active district or wonder"></div>
       </section>
@@ -186,28 +202,47 @@
 </main>
 <div class="mobile-backdrop" id="mobileBackdrop"></div>
 <nav class="bottom-nav" aria-label="Mobile planner panels">
-  <button type="button" class="bottom-nav-button" data-layout-open="terrain">TERRENO</button>
-  <button type="button" class="bottom-nav-button" data-layout-open="buildings">EDIFICIOS</button>
+  <button type="button" class="bottom-nav-button" data-layout-open="terrain">TERRAIN</button>
+  <button type="button" class="bottom-nav-button" data-layout-open="buildings">BUILDINGS</button>
   <button type="button" class="bottom-nav-button" data-layout-open="inspector">INSPECTOR</button>
   <button type="button" class="bottom-nav-button" data-layout-open="actions">ACCIONES</button>
 </nav>
 <dialog id="strategyDialog" class="strategy-dialog" aria-labelledby="strategyDialogTitle">
   <div class="strategy-dialog-head">
     <h2 id="strategyDialogTitle">STRATEGIC CONTEXT</h2>
+    <span id="strategyActiveCount" class="strategy-active-count">0 ACTIVE</span>
+    <div class="strategy-tabs" role="tablist">
+      <button type="button" class="strategy-tab active" data-strategy-tab="focus">FOCUS &amp; LEADER/CIV</button>
+      <button type="button" class="strategy-tab" data-strategy-tab="policies">TRADITIONS &amp; POLICIES</button>
+      <button type="button" class="strategy-tab" data-strategy-tab="wonders">WONDERS</button>
+    </div>
+    <button type="button" class="hex-action-btn" id="strategyResetBtn">RESET STRATEGY</button>
     <button type="button" class="hex-action-btn" id="strategyCloseBtn">CLOSE</button>
   </div>
+  <div class="strategy-search-row">
+    <input id="strategySearch" type="search" placeholder="Search policies and wonders" aria-label="Search policies and wonders">
+  </div>
   <div class="strategy-dialog-content">
-    <details class="strategy-section" open>
-      <summary>FOCUS, LEADER &amp; CIVILIZATION</summary>
+    <section class="strategy-section strategy-tab-panel active" data-strategy-panel="focus">
+      <h3>FOCUS, LEADER &amp; CIVILIZATION</h3>
       <div class="strategy-section-body">
         <div class="strategy-grid">
-          <label class="strategy-field">LEADER
-            <input id="strategyLeader" list="strategyLeaderOptions" autocomplete="off" placeholder="NONE">
-            <datalist id="strategyLeaderOptions"></datalist>
-          </label>
-          <label class="strategy-field">STRATEGIC CIVILIZATION · ACTIVE ERA
-            <select id="strategyCiv"></select>
-          </label>
+          <div id="strategyLeaderPicker" class="visual-select">
+            <button type="button" class="visual-select-trigger" aria-haspopup="listbox" aria-expanded="false"></button>
+            <button type="button" class="visual-select-clear" aria-label="Clear leader">×</button>
+            <div class="visual-select-popover" role="listbox">
+              <input type="search" class="visual-select-search" placeholder="Search leaders" aria-label="Search leaders">
+              <div class="visual-select-list"></div>
+            </div>
+          </div>
+          <div id="strategyCivPicker" class="visual-select">
+            <button type="button" class="visual-select-trigger" aria-haspopup="listbox" aria-expanded="false"></button>
+            <button type="button" class="visual-select-clear" aria-label="Clear civilization">×</button>
+            <div class="visual-select-popover" role="listbox">
+              <input type="search" class="visual-select-search" placeholder="Search civilizations" aria-label="Search civilizations">
+              <div class="visual-select-list"></div>
+            </div>
+          </div>
           <label class="strategy-field">YIELD FOCUS
             <select id="strategyFocus">
               <option value="balanced">BALANCED</option>
@@ -229,9 +264,9 @@
         <p class="strategy-note">SELECTING A CIVILIZATION ALSO SYNCHRONIZES THE MAIN CIVILIZATION SELECTOR; ITS UNIQUE BUILDING PAIR REMAINS AVAILABLE TO AUTO-PLACE.</p>
         <p id="strategyStatus" class="strategy-note" aria-live="polite"></p>
       </div>
-    </details>
-    <details class="strategy-section" open>
-      <summary>TRADITIONS &amp; POLICIES</summary>
+    </section>
+    <section class="strategy-section strategy-tab-panel" data-strategy-panel="policies">
+      <h3>TRADITIONS &amp; POLICIES</h3>
       <div class="strategy-section-body">
         <label class="strategy-field strategy-filter">FILTER CATEGORY
           <select id="strategyCategoryFilter">
@@ -245,9 +280,9 @@
         <div id="strategyOptions" class="strategy-options"></div>
         <p class="strategy-note">SPECIALIST LEVEL REPRESENTS ACTIVE SCHOLARS, ENLIGHTENMENT, HUMANISM, PANJI OR YANGBAN CARDS, CAPPED AT +3.</p>
       </div>
-    </details>
-    <details class="strategy-section" open>
-      <summary>SPATIAL WONDERS</summary>
+    </section>
+    <section class="strategy-section strategy-tab-panel" data-strategy-panel="wonders">
+      <h3>SPATIAL WONDERS</h3>
       <div class="strategy-section-body">
         <label class="strategy-field">NATURAL WONDER EFFECT · APPLIES TO ALL NATURAL WONDER TILES
           <select id="strategyNaturalWonder">
@@ -262,10 +297,9 @@
         <div id="strategyWonderOptions" class="strategy-options"></div>
         <p class="strategy-note">MACHU PIKCHU ENABLES ONE BUILT WONDER ON A MOUNTAIN AND ITS CULTURE / GOLD AURA.</p>
       </div>
-    </details>
+    </section>
   </div>
   <div class="strategy-dialog-actions">
-    <button type="button" class="hex-action-btn" id="strategyResetBtn">RESET STRATEGY</button>
     <button type="button" class="hex-action-btn primary" id="strategyApplyBtn">APPLY &amp; CLOSE</button>
   </div>
 </dialog>

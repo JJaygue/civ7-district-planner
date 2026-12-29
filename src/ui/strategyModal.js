@@ -2,20 +2,34 @@ import {
   CIVILIZATIONS, DEFAULT_STRATEGY_STATE, STRATEGY_BUILT_WONDERS,
   STRATEGY_LEADERS, STRATEGY_OPTIONS
 } from "../data/strategyCatalog.js";
+import { effectPills, strategyIcon } from "./strategyIcons.js";
 
 export function createStrategyModal(dependencies) {
   const {
     domRefs, escapeHtml, normalizeStrategyState, renderHexMap, saveState,
-    invalidateStrategyContext, strategy
+    invalidateStrategyContext, strategy, renderDistrictPicker
   } = dependencies;function renderStrategyOptions(containerId,options,selectedIds,dataAttribute){
   const container=domRefs.get(containerId);
   if(!container)return;
   const selected=new Set(selectedIds);
-  container.innerHTML=options.map(option=>
-    '<label class="strategy-option'+(selected.has(option.id)?" is-active":"")+'">'+
-    '<input type="checkbox" data-'+dataAttribute+'="'+escapeHtml(option.id)+'"'+(selected.has(option.id)?" checked":"")+'>'+
-    '<span>'+escapeHtml(option.name)+'</span></label>'
-  ).join("");
+  container.innerHTML=options.map(option=>{
+    const summary=optionSummary(option);
+    return '<label class="strategy-option '+(selected.has(option.id)?"is-active ":"")+(dataAttribute==="strategy-wonder"?"wonder-card ":"")+'">'+
+      '<input type="checkbox" data-'+dataAttribute+'="'+escapeHtml(option.id)+'"'+(selected.has(option.id)?" checked":"")+'>'+
+      '<span class="strategy-card-icon">'+(dataAttribute==="strategy-wonder"?strategyIcon("wonder",option.name):'<span class="strategy-card-glyph">◆</span>')+'</span>'+
+      '<span class="strategy-card-copy"><strong>'+escapeHtml(option.name)+'</strong><small>'+escapeHtml(option.category.toUpperCase())+'</small><span class="effect-pills">'+effectPills(summary)+'</span></span>'+
+      '<span class="strategy-card-state">ACTIVE</span></label>';
+  }).join("");
+}
+function optionSummary(option){
+  const effect=option.effects||option.extraAdj||option.selfTileBonus||option.quarterBonus||option.palaceBonus||option;
+  if(typeof effect==="string")return effect;
+  const rules=[...(effect.extraAdj||[]),...(effect.selfTileBonus||[]),...(effect.quarterBonus||[]),...(effect.palaceBonus||[])];
+  const values=[];
+  rules.forEach(rule=>{
+    Object.entries(rule.yields||{}).forEach(([yieldName,value])=>values.push((value>0?"+" :"")+value+" "+yieldName));
+  });
+  return values.join(" · ")||"Spatial effect";
 }
 function renderStrategyControls(){
   const category=domRefs.get("strategyCategoryFilter")?.value||"all";
@@ -36,6 +50,33 @@ function renderStrategyControls(){
   if(capital)capital.checked=strategy.value.isCapital;
   const natural=domRefs.get("strategyNaturalWonder");
   if(natural)natural.value=strategy.value.naturalWonder;
+  renderVisualSelector("strategyLeaderPicker",STRATEGY_LEADERS,strategy.value.leader,"leader");
+  renderVisualSelector("strategyCivPicker",
+    (CIVILIZATIONS[domRefs.get("eraSelect").value]||[]).map(name=>({name,era:domRefs.get("eraSelect").value})),
+    strategy.value.civilization,"civilization");
+  const activeCount=domRefs.get("strategyActiveCount");
+  if(activeCount)activeCount.textContent=getStrategyBonusCount()+" ACTIVE";
+}
+function renderVisualSelector(containerId,items,selectedValue,kind){
+  const container=domRefs.get(containerId);
+  if(!container)return;
+  const trigger=container.querySelector(".visual-select-trigger");
+  const list=container.querySelector(".visual-select-list");
+  const selected=items.find(item=>item.name===selectedValue);
+  const era=domRefs.get("eraSelect")?.value||"";
+  if(trigger){
+    trigger.innerHTML='<span class="visual-select-icon">'+(selected?strategyIcon(kind,selected.name,selected.attributes):'<span class="strategy-card-glyph">—</span>')+'</span>'+
+      '<span class="visual-select-copy"><strong>'+escapeHtml(selected?selected.name:"None")+'</strong><small>'+escapeHtml(selected?(kind==="leader"?(selected.attributes||[]).join(" · "):era+" · Spatial bonus"): "CLEAR SELECTION")+'</small></span>';
+  }
+  if(list){
+    list.innerHTML=items.map(item=>{
+      const active=item.name===selectedValue;
+      const attrs=kind==="leader"?(item.attributes||[]).join(" · "):item.era+" · Civilization";
+      return '<button type="button" class="visual-select-option '+(active?"is-active":"")+'" data-kind="'+kind+'" data-value="'+escapeHtml(item.name)+'">'+
+        '<span class="visual-select-icon">'+strategyIcon(kind,item.name,item.attributes)+'</span>'+
+        '<span><strong>'+escapeHtml(item.name)+'</strong><small>'+escapeHtml(attrs)+'</small><em>'+escapeHtml(kind==="leader"?"Leader spatial effects":"Civilization spatial effects")+'</em></span></button>';
+    }).join("");
+  }
 }
 function getStrategyBonusCount(){
   return Number(Boolean(strategy.value.leader))+Number(Boolean(strategy.value.civilization))
@@ -44,8 +85,6 @@ function getStrategyBonusCount(){
     +Number(strategy.value.specialistLevel>0)+Number(!strategy.value.isCapital);
 }
 function updateStrategyCivilizations(){
-  const select=domRefs.get("strategyCiv");
-  if(!select)return;
   const era=domRefs.get("eraSelect").value;
   const civilizations=CIVILIZATIONS[era]||[];
   let resetCivilization=false;
@@ -54,11 +93,9 @@ function updateStrategyCivilizations(){
     strategy.value={...strategy.value,civilization:""};
     invalidateStrategyContext();
   }
-  select.innerHTML='<option value="">NO STRATEGIC CIVILIZATION BONUS</option>'
-    +civilizations.map(civ=>'<option value="'+escapeHtml(civ)+'">'+escapeHtml(civ.toUpperCase())+"</option>").join("");
-  select.value=strategy.value.civilization;
   const button=domRefs.get("strategyToggleBtn");
   if(button)button.textContent="STRATEGY ("+getStrategyBonusCount()+")";
+  renderStrategyControls();
   if(resetCivilization){
     saveState();
     renderHexMap();
@@ -79,7 +116,7 @@ function applyStrategyControlState(syncMainCiv=false){
   strategy.value=normalizeStrategyState({
     ...strategy.value,
     leader:leader?leader.name:"",
-    civilization:domRefs.get("strategyCiv").value,
+    civilization:strategy.value.civilization,
     focus:domRefs.get("strategyFocus").value,
     specialistLevel:domRefs.get("strategySpecialistLevel").value,
     isCapital:domRefs.get("strategyCapital").checked,
@@ -103,10 +140,8 @@ function applyStrategyControlState(syncMainCiv=false){
 }
 function initStrategyControls(){
   const dialog=domRefs.get("strategyDialog");
-  const datalist=domRefs.get("strategyLeaderOptions");
-  datalist.innerHTML=STRATEGY_LEADERS.map(leader=>
-    '<option value="'+escapeHtml(leader.name)+'"></option>'
-  ).join("");
+  setupVisualSelect("strategyLeaderPicker","leader");
+  setupVisualSelect("strategyCivPicker","civilization");
   updateStrategyCivilizations();
   renderStrategyControls();
   domRefs.get("strategyToggleBtn").addEventListener("click",()=>{
@@ -127,12 +162,70 @@ function initStrategyControls(){
     renderHexMap();
   });
   domRefs.get("strategyCategoryFilter").addEventListener("change",renderStrategyControls);
+  domRefs.get("strategySearch").addEventListener("input",filterStrategyCards);
+  document.querySelectorAll(".strategy-tab").forEach(tab=>tab.addEventListener("click",()=>{
+    document.querySelectorAll(".strategy-tab").forEach(item=>item.classList.toggle("active",item===tab));
+    document.querySelectorAll(".strategy-tab-panel").forEach(panel=>panel.classList.toggle("active",panel.dataset.strategyPanel===tab.dataset.strategyTab));
+  }));
   domRefs.get("strategyOptions").addEventListener("change",()=>applyStrategyControlState());
   domRefs.get("strategyWonderOptions").addEventListener("change",()=>applyStrategyControlState());
-  ["strategyLeader","strategyFocus","strategySpecialistLevel","strategyCapital","strategyNaturalWonder"]
+  ["strategyFocus","strategySpecialistLevel","strategyCapital","strategyNaturalWonder"]
     .forEach(id=>domRefs.get(id).addEventListener("change",()=>applyStrategyControlState()));
-  domRefs.get("strategyCiv").addEventListener("change",()=>applyStrategyControlState(true));
   domRefs.get("eraSelect").addEventListener("change",updateStrategyCivilizations);
+}
+
+function setupVisualSelect(containerId,kind){
+  const container=domRefs.get(containerId);
+  if(!container)return;
+  const trigger=container.querySelector(".visual-select-trigger");
+  const search=container.querySelector(".visual-select-search");
+  const list=container.querySelector(".visual-select-list");
+  trigger.addEventListener("click",()=>{
+    const open=container.classList.toggle("is-open");
+    trigger.setAttribute("aria-expanded",String(open));
+    if(open)search.focus();
+  });
+  search.addEventListener("input",()=>{
+    const query=search.value.trim().toLowerCase();
+    list.querySelectorAll(".visual-select-option").forEach(option=>{
+      option.hidden=!option.textContent.toLowerCase().includes(query);
+    });
+  });
+  list.addEventListener("click",event=>{
+    const option=event.target.closest(".visual-select-option");
+    if(!option)return;
+    if(kind==="leader"){
+      strategy.value={...strategy.value,leader:option.dataset.value};
+    }else{
+      strategy.value={...strategy.value,civilization:option.dataset.value};
+      const main=domRefs.get("mainCiv");
+      if(main.value!==option.dataset.value){
+        main.value=option.dataset.value;
+        main.dispatchEvent(new Event("change"));
+      }
+    }
+    container.classList.remove("is-open");
+    trigger.setAttribute("aria-expanded","false");
+    invalidateStrategyContext();
+    renderStrategyControls();
+    saveState();
+    renderHexMap();
+  });
+  container.querySelector(".visual-select-clear").addEventListener("click",()=>{
+    strategy.value={...strategy.value,[kind==="leader"?"leader":"civilization"]:""};
+    container.classList.remove("is-open");
+    invalidateStrategyContext();
+    renderStrategyControls();
+    saveState();
+    renderHexMap();
+  });
+}
+
+function filterStrategyCards(){
+  const query=(domRefs.get("strategySearch").value||"").trim().toLowerCase();
+  document.querySelectorAll("#strategyOptions .strategy-option,#strategyWonderOptions .strategy-option").forEach(card=>{
+    card.hidden=!card.textContent.toLowerCase().includes(query);
+  });
 }
 
   return {

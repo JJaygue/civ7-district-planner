@@ -934,19 +934,21 @@ function renderDistrictPicker(){
   const picker=domRefs.get("districtPicker");
   if(!picker)return;
   const wonderCount=findAllPlacedWonders().length;
-  let html='<button type="button" class="district-pick-btn'+(state.activeBuildingName==="__WONDER__"?" active":"")+'" data-building-name="__WONDER__" aria-pressed="'+String(state.activeBuildingName==="__WONDER__")+'">'+
+  const yieldClass=building=>buildingYieldClass(building);
+  const wonderState=state.activeBuildingName==="__WONDER__";
+  let html='<button type="button" class="district-pick-btn wonder '+(wonderState?"active ":"")+'" data-building-name="__WONDER__" aria-pressed="'+String(wonderState)+'" title="Built Wonder">'+
     '<span class="district-pick-icon"><img src="assets/wonder.webp" alt=""></span>'+
-    '<span class="district-pick-copy"><strong>BUILT WONDER</strong><small>UNLIMITED · NO LIMIT</small></span>'+
-    '<span class="district-pick-status" aria-hidden="true">'+wonderCount+" ON MAP"+'</span></button>';
+    '<span class="district-pick-copy"><strong>Built Wonder</strong></span>'+
+    '<span class="district-pick-state">'+wonderCount+" placed"+'</span></button>';
   availableIndividualBuildings().forEach(building=>{
     const pos=findBuildingPosition(building.name);
     const active=state.activeBuildingName===building.name;
-    const terrain=buildingPlacementLabel(building);
     const fallback=safeAttrJsString(fallbackSvg(building));
-    html+='<button type="button" class="district-pick-btn'+(active?" active":"")+(pos?" is-placed":"")+'" data-building-name="'+escapeHtml(building.name)+'" aria-pressed="'+String(active)+'">'+
+    const name=displayBuildingName(building.name);
+    html+='<button type="button" class="district-pick-btn '+yieldClass(building)+(active?" active":"")+(pos?" is-placed":"")+'" data-building-name="'+escapeHtml(building.name)+'" aria-pressed="'+String(active)+'" title="'+escapeHtml(name)+'">'+
       '<span class="district-pick-icon"><img src="'+escapeHtml(iconUrl(building))+'" alt="" onerror="this.onerror=null;this.src='+fallback+'"></span>'+
-      '<span class="district-pick-copy"><strong>'+escapeHtml(displayBuildingName(building.name))+'</strong><small>'+escapeHtml(terrain)+'</small></span>'+
-      '<span class="district-pick-status" aria-hidden="true">'+(pos?"("+pos.q+","+pos.r+")":"OPEN")+'</span></button>';
+      '<span class="district-pick-copy"><strong>'+escapeHtml(name)+'</strong></span>'+
+      '<span class="district-pick-state">'+(pos?"Placed":"")+'</span></button>';
   });
   picker.innerHTML=html;
   const badge=domRefs.get("clusterQuotaBadge");
@@ -956,6 +958,19 @@ function renderDistrictPicker(){
       return sum;
     },0);
     badge.textContent=placed+" BUILDINGS PLACED";
+  }
+
+  function buildingYieldClass(building){
+    const types=building.types||[];
+    const effects=String(building.effects||"");
+    if(building.category==="Unique")return "yield-unique";
+    const mappings=[
+      ["Science","Science"],["Culture","Culture"],["Production","Production"],
+      ["Gold","Gold"],["Food","Food"],["Happiness","Happiness"],
+      ["Influence","Influence"],["Military","Military"]
+    ];
+    const match=mappings.find(([role])=>types.some(type=>type.includes(role))||effects.includes(role));
+    return match?("yield-"+match[1].toLowerCase()):"yield-neutral";
   }
 }
 
