@@ -1,0 +1,13 @@
+export const HEX_RADIUS=4;
+export const BUILD_RADIUS=3;
+export const HEX_SIZE=44;
+export const HEX_DIRS=[{q:1,r:0},{q:1,r:-1},{q:0,r:-1},{q:-1,r:0},{q:-1,r:1},{q:0,r:1}];
+export const BLOCKED_DISTRICT_TYPES=new Set(['center','mountain','wonder']);
+export const VALID_TILE_TYPES=new Set(['center','empty','mountain','wonder','coast','lake','river','minor_river','rough','vegetation']);
+export const LAND_TILES=['empty','minor_river','rough','vegetation'];
+export const FLAT_TILES=['empty','minor_river'];
+export const ALL_WONDER_TILES=['empty','minor_river','rough','vegetation','coast'];
+export const WONDER_CLUSTER_ID='planned-wonder';
+export const AGE_ORDER={Antiquity:0,Exploration:1,Modern:2};
+export const STORAGE_KEY='civ7_district_planner_v2';
+export const YIELD_KEYS=['Science','Culture','Gold','Food','Happiness','Production','Influence'];

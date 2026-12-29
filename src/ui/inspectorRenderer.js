@@ -1,0 +1,182 @@
+import { BUILD_RADIUS } from "../data/mapConstants.js";
+import { allHexCoords, getHexNeighbors, hexDistance, hexKey, parseHexKey } from "../engine/hexGrid.js";
+
+export function createInspectorRenderer(dependencies) {
+  const {
+    BUILDING_BY_NAME, activeBuildingRecords, activeEra, activeRecordsFormQuarter,
+    adjacencyFallbackSvg, buildingAdjacencyOnNeighbors, buildingAgeStatus,
+    buildingRoleSet, canPlaceBuildingOnHex, connectedUrbanTileKeys, countNeighborFeatures,
+    displayBuildingName, domRefs, emptyYieldMap, escapeHtml, evaluateHexForBuilding,
+    evaluateHexForWonder, findAllPlacedWonders, findBuildingPosition,
+    getTileData, getUniquePairFor, isUniqueQuarterTile, isUrbanConnectorTile,
+    palaceAdjacencyYieldMap, quarterBonusYieldMap, sumYieldMap,
+    getActiveBuildingName, getSelectedHexKey, getPlacementNotice, getPlacementNoticeWarning
+  } = dependencies;
+  function renderInspector(){
+    const activeBuildingName=getActiveBuildingName();
+    const selectedHexKey=getSelectedHexKey();
+    const placementNotice=getPlacementNotice();
+    const placementNoticeIsWarning=getPlacementNoticeWarning();
+  const {q,r}=parseHexKey(selectedHexKey);
+  const tile=getTileData(q,r);
+  const age=activeEra();
+  let typeLabel="FLAT LAND";
+  if(tile.type==="center")typeLabel=tile.buildings.length
+    ?"PALACE / CITY HALL · BUILDING SLOT USED"
+    :"PALACE / CITY HALL · ONE BUILDING SLOT";
+  else if(tile.isWonder)typeLabel="PLACED · BUILT WONDER (AGELESS URBAN)";
+  else if(tile.type==="mountain")typeLabel="MOUNTAIN (BLOCKED)";
+  else if(tile.type==="wonder")typeLabel="NATURAL WONDER (BLOCKED)";
+  else if(tile.type==="coast")typeLabel=tile.hasResource
+    ?(tile.resourceType==="fish"?"COASTAL + FISH (BLOCKED)":"COASTAL + RESOURCE (BLOCKED)"):"COASTAL";
+  else if(tile.type==="lake")typeLabel=tile.hasResource
+    ?(tile.resourceType==="fish"?"LAKE + FISH (BLOCKED)":"LAKE + RESOURCE (BLOCKED)"):"LAKE";
+  else if(tile.type==="river")typeLabel=tile.hasResource?"NAVIGABLE RIVER + RESOURCE (BLOCKED)": "NAVIGABLE RIVER";
+  else if(tile.type==="minor_river")typeLabel="MINOR RIVER";
+  else if(tile.type==="rough")typeLabel="ROUGH TERRAIN";
+  else if(tile.type==="vegetation")typeLabel="VEGETATION";
+  else if(tile.hasResource)typeLabel=tile.resourceType==="fish"?"FISH RESOURCE (BLOCKED)":"RESOURCE (BLOCKED)";
+  if(tile.isDesert)typeLabel+=" · DESERT";
+  if(hexDistance(0,0,q,r)>BUILD_RADIUS)typeLabel+=" · RING 4 (ADJ ONLY)";
+  domRefs.get("inspTitle").textContent="TILE ("+q+", "+r+") · "+typeLabel;
+
+  const summaryEl=domRefs.get("inspSummary");
+  const palaceSummaryEl=domRefs.get("palaceAdjacencySummary");
+  const palaceYield=q===0&&r===0?palaceAdjacencyYieldMap(age):emptyYieldMap();
+  const palaceQuarterCount=q===0&&r===0?countNeighborFeatures(0,0,age).quarter:0;
+  palaceSummaryEl.hidden=q!==0||r!==0;
+  if(q===0&&r===0){
+    palaceSummaryEl.textContent="PALACE ADJACENCY: +"+palaceYield.Science+" SCIENCE · +"+palaceYield.Culture
+      +" CULTURE · "+palaceQuarterCount+" ACTIVE QUARTER"+(palaceQuarterCount===1?"":"S")+" IN D1.";
+  }
+  summaryEl.classList.toggle("is-warning",placementNoticeIsWarning);
+  summaryEl.classList.remove("is-disconnected");
+  if(placementNotice){
+    summaryEl.textContent=placementNotice;
+  }else if(tile.isWonder){
+    const wEval=evaluateHexForWonder(q,r,{ignoreOccupancy:true});
+    summaryEl.textContent="BUILT WONDER · +"+wEval.adjYield+" ADJACENCY TO "+wEval.boostedDistricts+" ADJACENT DISTRICTS.";
+  }else if(isUniqueQuarterTile(tile,age)){
+    const pair=getUniquePairFor(tile.buildings[0].name);
+    summaryEl.textContent="UNIQUE QUARTER · "+(pair?pair.civ:"")+" · PERMANENT AGELESS QUARTER.";
+  }else if(tile.buildings.length){
+    summaryEl.textContent=tile.type==="center"
+      ?"PALACE / CITY HALL WITH "+displayBuildingName(tile.buildings[0].name)+"."
+      :"INDIVIDUAL BUILDINGS ON TILE.";
+  }else if(activeBuildingName && activeBuildingName!=="__WONDER__"){
+    const building=BUILDING_BY_NAME.get(activeBuildingName);
+    const check=building?canPlaceBuildingOnHex(q,r,building):null;
+    summaryEl.textContent=check?(check.ok?"EVALUATING: "+displayBuildingName(building.name):check.reason):"";
+  }else{
+    summaryEl.textContent=activeBuildingName==="__WONDER__"?"EVALUATING BUILT WONDER":"NO BUILDING SELECTED";
+  }
+  const isDisconnected=isUrbanConnectorTile(tile)&&!connectedUrbanTileKeys().has(hexKey(q,r));
+  summaryEl.classList.toggle("is-disconnected",isDisconnected);
+  if(isDisconnected){
+    summaryEl.textContent+=(summaryEl.textContent?" ":"")+"DISCONNECTED FROM CITY CENTER.";
+  }
+
+  const nCounts=countNeighborFeatures(q,r,age);
+  let placedAdj=0;
+  if(tile.buildings.length){
+    activeBuildingRecords(tile.buildings,age).forEach(record=>{
+      const building=BUILDING_BY_NAME.get(record.name);
+      if(building){
+        placedAdj+=buildingAdjacencyOnNeighbors(building,nCounts,tile,q,r);
+      }
+    });
+    placedAdj+=sumYieldMap(quarterBonusYieldMap(tile.buildings,q,r,age));
+  }
+  const dist=hexDistance(0,0,q,r);
+  let inspectorEv=null;
+  if(activeBuildingName==="__WONDER__"){
+    inspectorEv=evaluateHexForWonder(q,r,{ignoreOccupancy:true});
+  }else if(activeBuildingName){
+    const activeBuilding=BUILDING_BY_NAME.get(activeBuildingName);
+    if(activeBuilding)inspectorEv=evaluateHexForBuilding(q,r,activeBuilding,{currentAge:age});
+  }
+  const proximity=inspectorEv?inspectorEv.proximityWeight:Math.max(.55,1-(dist-1)*.15);
+  domRefs.get("inspDist").textContent=dist+" HEX"+(dist>BUILD_RADIUS?" (OUTER)": "");
+  const shownAdjacency=placedAdj+(q===0&&r===0?sumYieldMap(palaceYield):0);
+  domRefs.get("inspAdj").textContent=inspectorEv?"+"+inspectorEv.adjYield:"+"+shownAdjacency;
+  domRefs.get("inspProx").textContent=dist>BUILD_RADIUS?"OUTER RING":Math.round(proximity*100)+"%";
+  domRefs.get("inspScore").textContent=inspectorEv?(inspectorEv.valid||tile.isWonder||tile.buildings.some(record=>record.name===activeBuildingName)?inspectorEv.score.toFixed(1):"BLOCKED"):"EVALUATE";
+
+  const specBox=domRefs.get("specialistBox");
+  const activeRecords=activeBuildingRecords(tile.buildings,age);
+  const canAssignSpec=Boolean(activeRecords.length&&!tile.isWonder);
+  specBox.hidden=!canAssignSpec;
+  if(canAssignSpec)domRefs.get("specCountText").textContent=String(tile.specialists);
+
+  const neighbors=getHexNeighbors(q,r);
+  domRefs.get("inspNeighbors").innerHTML=neighbors.map(n=>{
+    const nt=getTileData(n.q,n.r);
+    let label="LAND";
+    if(nt.type==="center")label="PALACE";
+    else if(nt.isWonder)label="WONDER";
+    else if(nt.buildings.length){
+      const roles=[...new Set(activeBuildingRecords(nt.buildings,age).flatMap(record=>{
+        const building=BUILDING_BY_NAME.get(record.name);
+        return building?buildingRoleSet(building):[];
+      }))].slice(0,2);
+      label=roles.join("/")||"BUILDING";
+    }else if(nt.type==="wonder")label="NAT.WND";
+    else if(nt.type==="coast")label="COASTAL";
+    else if(nt.type==="lake")label="LAKE";
+    else if(nt.type==="river")label="NAV.RIVER";
+    else if(nt.type==="minor_river")label="MINOR RIV";
+    else if(nt.type==="rough")label="ROUGH";
+    else if(nt.type==="vegetation")label="VEG";
+    else if(nt.hasResource)label=nt.resourceType==="fish"?"FISH":"RESOURCE";
+    if(nt.isDesert)label+="/DESERT";
+    return '<span class="neighbor-chip">('+n.q+','+n.r+') '+escapeHtml(label)+'</span>';
+  }).join("");
+
+  const listRows=[];
+  if(tile.buildings.length){
+    tile.buildings.forEach(record=>{
+      const status=buildingAgeStatus(record,age);
+      listRows.push('<div class="optimal-row is-placed" data-building-row="'+escapeHtml(record.name)+'"><strong>'+escapeHtml(displayBuildingName(record.name))+' · '+status.toUpperCase()+' ('+q+', '+r+')</strong><button type="button" class="specialist-btn" data-remove-building="'+escapeHtml(record.name)+'" aria-label="Remove '+escapeHtml(record.name)+'">×</button></div>');
+    });
+  }
+  if(activeBuildingName==="__WONDER__"){
+    findAllPlacedWonders().forEach(w=>{
+      const ev=evaluateHexForWonder(w.q,w.r,{ignoreOccupancy:true});
+      listRows.push('<div class="optimal-row is-placed" data-hex-key="'+escapeHtml(w.key)+'"><strong>PLACED · WONDER ('+w.q+', '+w.r+') · D'+ev.dist+'</strong><span>ADJ +'+ev.adjYield+' · SCORE '+ev.score.toFixed(1)+' · AGELESS</span></div>');
+    });
+    allHexCoords().forEach(({q:cq,r:cr})=>{
+      if(findAllPlacedWonders().some(w=>w.q===cq&&w.r===cr))return;
+      const ev=evaluateHexForWonder(cq,cr);
+      if(ev.valid)listRows.push({key:hexKey(cq,cr),q:cq,r:cr,ev,ranked:true});
+    });
+  }else if(activeBuildingName){
+    const building=BUILDING_BY_NAME.get(activeBuildingName);
+    if(building){
+      const placed=findBuildingPosition(building.name);
+      if(placed){
+        const ev=evaluateHexForBuilding(placed.q,placed.r,building,{currentAge:age});
+        listRows.push('<div class="optimal-row is-placed" data-hex-key="'+escapeHtml(placed.key)+'"><strong>PLACED · '+escapeHtml(displayBuildingName(building.name))+' ('+placed.q+', '+placed.r+') · D'+ev.dist+'</strong><span>ADJ +'+ev.adjYield+' · SCORE '+ev.score.toFixed(1)+'</span></div>');
+      }
+      allHexCoords().forEach(({q:cq,r:cr})=>{
+        if(placed&&placed.q===cq&&placed.r===cr)return;
+        const ev=evaluateHexForBuilding(cq,cr,building,{currentAge:age});
+        if(ev.valid)listRows.push({key:hexKey(cq,cr),q:cq,r:cr,ev,ranked:true});
+      });
+    }
+  }
+
+  const rankedRows=listRows.filter(row=>typeof row==="object");
+  rankedRows.sort((a,b)=>b.ev.score-a.ev.score||a.ev.dist-b.ev.dist||a.key.localeCompare(b.key));
+  const rankedHtml=rankedRows.slice(0,5).map((item,index)=>{
+    const tag=item.ev.overbuild?" · OVERBUILD":(item.ev.uniquePair?" · UNIQUE PAIR":(item.ev.pair?" · PAIR":""));
+    return '<div class="optimal-row" data-hex-key="'+escapeHtml(item.key)+'"><strong>#'+(index+1)+' ('+item.q+', '+item.r+') · D'+item.ev.dist+tag+'</strong><span>ADJ +'+item.ev.adjYield+' · SCORE '+item.ev.score.toFixed(1)+'</span></div>';
+  });
+  const placedHtml=listRows.filter(row=>typeof row==="string");
+  const combined=[...placedHtml,...rankedHtml];
+  domRefs.get("optimalTilesList").innerHTML=combined.length
+    ? combined.join("")
+    : '<div class="optimal-empty">NO VALID TILES IN THE CITY CENTER OR RINGS 1–3, OR NO ACTIVE SELECTION.</div>';
+}
+
+  return { renderInspector };
+}
