@@ -27,7 +27,7 @@ Respeta estrictamente las reglas de dominio, el modelo de datos y las normas de 
 ## 2. Modelo de datos y persistencia
 
 - **Clave de `localStorage`**: `civ7_district_planner_v2`.
-- **Payload guardado**: `settlements`, `activeSettlementId`, `settlementCounter`, `era`, `mainCiv` y `synCiv`.
+- **Payload guardado**: `settlements`, `activeSettlementId`, `settlementCounter`, `era`, `mainCiv`, `synCiv` y `strategy` (contexto estratégico normalizado).
 - **Registro de edificios**: cada elemento de `tile.buildings` se normaliza al formato:
   ```json
   { "name": "Library", "age": "Antiquity", "isAgeless": false, "singleSlot": false }
@@ -136,6 +136,7 @@ Al pulsar `#clearDistrictsBtn`:
   - Las maravillas automáticas permanecen en el mapa durante la colocación de edificios y todos los pases de refinamiento, de modo que el evaluador, el score global, el mapa y el inspector reflejan la adyacencia real. No se crean maravillas virtuales.
   - **Idempotencia estricta**: ejecutar `AUTO-PLACE` dos veces seguidas en la misma Era no añade maravillas duplicadas ni cambia la disposición. Las maravillas automáticas existentes de la Era activa se reutilizan y las maravillas manuales o de Eras anteriores se conservan.
 - `AUTO-PLACE` considera `(0,0)` para edificios elegibles, pero nunca coloca allí edificios `Unique` (ni en la pasada inicial ni durante refinamiento); las parejas *Unique Quarter* se colocan juntas fuera del centro. El centro cuenta como Quarter activo en el score de adyacencias. El rendimiento real del Palacio por Quarters vecinos activos en D1 forma parte de `calculateSettlementTacticalScore()` y no debe duplicarse con un bono heurístico.
+- El diálogo `STRATEGY` conserva un estado neutro compatible con el comportamiento base y alimenta una única `buildStrategyContext()` usada por cálculo de rendimientos, puntuación, inspector y `AUTO-PLACE`. Sus ponderaciones y reglas activas de líder, civilización, enfoque, especialistas, políticas/tradiciones y maravillas deben combinarse en el evaluador compartido, no replicarse como ajustes aislados en el motor.
 - Si quedan edificios pendientes y la pasada inicial no logra colocar ninguno, `autoPlaceCurrentEra()` muestra los edificios con el terreno requerido y retorna antes del refinamiento y del guardado; las casillas de `settlement.tiles` permanecen intactas y repetir con el mismo estado vuelve a ser un no-op.
 - **Puntuación del refinamiento**: `calculateSettlementTacticalScore()` suma por *Quarter* activo el bono `+4.5` y `+8` por el *Unique Quarter* completo de la misma civilización. El rendimiento real del Palacio se puntúa desde sus rendimientos de Science/Culture; no añadir otro bono D1 duplicado. El *overbuild* es solo una preferencia del evaluador individual y no se conserva como bono en el score global.
 

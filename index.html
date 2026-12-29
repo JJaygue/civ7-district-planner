@@ -1032,6 +1032,47 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
 .district-effect span { color: var(--muted); font-size: .58rem; font-weight: 800; }
 .pair-list-empty { grid-column: 1 / -1; padding: 22px; border: 1px dashed #7a613080; color: var(--muted); text-align: center; }
 
+/* Strategic yield controls */
+.strategy-dialog {
+  width: min(940px, calc(100vw - 28px));
+  max-width: none;
+  max-height: min(88vh, 900px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #c9a65b9c;
+  border-radius: 5px;
+  color: var(--text);
+  background: linear-gradient(145deg, #18202a, #11161d 72%);
+  box-shadow: var(--shadow-deep), inset 0 1px #ffffff08;
+}
+.strategy-dialog::backdrop { background: #05080dcc; backdrop-filter: blur(5px); }
+.strategy-dialog[open] { display: flex; flex-direction: column; }
+.strategy-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid #c9a65b58; }
+.strategy-dialog-head h2 { margin: 0; color: var(--gold-bright); font: 700 1rem var(--serif); letter-spacing: .1em; }
+.strategy-dialog-content { display: grid; gap: 10px; padding: 12px; overflow: auto; }
+.strategy-section { border: 1px solid #ffffff1b; border-radius: 4px; background: #0c1118a8; }
+.strategy-section > summary { padding: 10px 12px; color: var(--gold-bright); font-size: .64rem; font-weight: 850; letter-spacing: .12em; cursor: pointer; }
+.strategy-section-body { display: grid; gap: 10px; padding: 0 12px 12px; }
+.strategy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.strategy-field { display: grid; min-width: 0; gap: 5px; color: var(--muted); font-size: .58rem; font-weight: 800; letter-spacing: .1em; }
+.strategy-field select, .strategy-field input { width: 100%; min-width: 0; min-height: 36px; padding: 0 9px; border: 1px solid #65717a75; border-radius: 3px; color: var(--text); background: #10151b; font: 650 .7rem var(--sans); }
+.strategy-inline-check { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: .62rem; font-weight: 750; letter-spacing: .06em; }
+.strategy-inline-check input, .strategy-option input { accent-color: var(--gold); }
+.strategy-filter { max-width: 260px; }
+.strategy-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.strategy-option { display: flex; min-width: 0; align-items: flex-start; gap: 7px; padding: 7px; border: 1px solid #ffffff16; border-radius: 3px; color: var(--muted); background: #151c24; font-size: .56rem; font-weight: 750; line-height: 1.35; letter-spacing: .04em; cursor: pointer; }
+.strategy-option.is-active { border-color: #c9a65b91; color: var(--gold-bright); background: #c9a65b12; }
+.strategy-option input { flex: 0 0 auto; margin: 1px 0 0; }
+.strategy-note { margin: 0; color: var(--muted); font-size: .55rem; line-height: 1.45; }
+.strategy-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; padding: 10px 12px; border-top: 1px solid #ffffff18; }
+@media (max-width: 780px) {
+  .strategy-dialog { width: calc(100vw - 14px); max-height: 92vh; }
+  .strategy-dialog-head { padding: 10px 12px; }
+  .strategy-dialog-content { padding: 8px; }
+  .strategy-grid { grid-template-columns: 1fr; }
+  .strategy-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @media (max-width: 1120px) {
   main { width: min(100% - 32px, 1580px); }
   .hex-workspace { grid-template-columns: minmax(0, 1fr); }
@@ -1235,6 +1276,7 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
         <button type="button" class="hex-action-btn primary" id="addSettlementBtn">+ NEW</button>
         <button type="button" class="hex-action-btn danger" id="deleteSettlementBtn">DELETE</button>
         <button type="button" class="hex-action-btn primary" id="autoPlaceBtn" title="AUTO-PLACE CURRENT-ERA DISTRICTS AND BENEFICIAL BUILT WONDERS">AUTO-PLACE</button>
+        <button type="button" class="hex-action-btn" id="strategyToggleBtn" aria-haspopup="dialog" aria-expanded="false">STRATEGY (0)</button>
         <button type="button" class="hex-action-btn" id="clearDistrictsBtn" title="REMOVE PLACED DISTRICTS &amp; WONDERS ONLY">CLEAR DISTRICTS</button>
       </div>
     </div>
@@ -1356,6 +1398,84 @@ main { position: relative; z-index: 1; width: min(100% - 40px, 1580px); margin: 
   </div>
 </section>
 </main>
+<dialog id="strategyDialog" class="strategy-dialog" aria-labelledby="strategyDialogTitle">
+  <div class="strategy-dialog-head">
+    <h2 id="strategyDialogTitle">STRATEGIC CONTEXT</h2>
+    <button type="button" class="hex-action-btn" id="strategyCloseBtn">CLOSE</button>
+  </div>
+  <div class="strategy-dialog-content">
+    <details class="strategy-section" open>
+      <summary>FOCUS, LEADER &amp; CIVILIZATION</summary>
+      <div class="strategy-section-body">
+        <div class="strategy-grid">
+          <label class="strategy-field">LEADER
+            <input id="strategyLeader" list="strategyLeaderOptions" autocomplete="off" placeholder="NONE">
+            <datalist id="strategyLeaderOptions"></datalist>
+          </label>
+          <label class="strategy-field">STRATEGIC CIVILIZATION · ACTIVE ERA
+            <select id="strategyCiv"></select>
+          </label>
+          <label class="strategy-field">YIELD FOCUS
+            <select id="strategyFocus">
+              <option value="balanced">BALANCED</option>
+              <option value="Science">SCIENCE</option>
+              <option value="Culture">CULTURE</option>
+              <option value="Production">PRODUCTION</option>
+              <option value="Gold">GOLD</option>
+              <option value="HappinessInfluence">HAPPINESS / INFLUENCE</option>
+            </select>
+          </label>
+          <label class="strategy-field">SPECIALIST POLICY LEVEL
+            <select id="strategySpecialistLevel">
+              <option value="0">LEVEL 0</option><option value="1">LEVEL +1</option>
+              <option value="2">LEVEL +2</option><option value="3">LEVEL +3</option>
+            </select>
+          </label>
+        </div>
+        <label class="strategy-inline-check"><input id="strategyCapital" type="checkbox" checked> CAPITAL WITH PALACE</label>
+        <p class="strategy-note">SELECTING A CIVILIZATION ALSO SYNCHRONIZES THE MAIN CIVILIZATION SELECTOR; ITS UNIQUE BUILDING PAIR REMAINS AVAILABLE TO AUTO-PLACE.</p>
+        <p id="strategyStatus" class="strategy-note" aria-live="polite"></p>
+      </div>
+    </details>
+    <details class="strategy-section" open>
+      <summary>TRADITIONS &amp; POLICIES</summary>
+      <div class="strategy-section-body">
+        <label class="strategy-field strategy-filter">FILTER CATEGORY
+          <select id="strategyCategoryFilter">
+            <option value="all">ALL CATEGORIES</option>
+            <option value="adjacency">ADJACENCIES</option>
+            <option value="terrain">TERRAIN</option>
+            <option value="quarter">QUARTERS / PALACE</option>
+            <option value="specialist">SPECIALISTS / OVERBUILD</option>
+          </select>
+        </label>
+        <div id="strategyOptions" class="strategy-options"></div>
+        <p class="strategy-note">SPECIALIST LEVEL REPRESENTS ACTIVE SCHOLARS, ENLIGHTENMENT, HUMANISM, PANJI OR YANGBAN CARDS, CAPPED AT +3.</p>
+      </div>
+    </details>
+    <details class="strategy-section" open>
+      <summary>SPATIAL WONDERS</summary>
+      <div class="strategy-section-body">
+        <label class="strategy-field">NATURAL WONDER EFFECT · APPLIES TO ALL NATURAL WONDER TILES
+          <select id="strategyNaturalWonder">
+            <option value="generic">GENERIC</option>
+            <option value="Hoerikwaggo">HOERIKWAGGO</option>
+            <option value="Iguazu">CATARACTS OF IGUAZU</option>
+            <option value="Redwood">REDWOOD FOREST</option>
+            <option value="Bermuda">BERMUDA TRIANGLE</option>
+            <option value="Mapua">MAPU'A 'A VAEA GEYSERS</option>
+          </select>
+        </label>
+        <div id="strategyWonderOptions" class="strategy-options"></div>
+        <p class="strategy-note">MACHU PIKCHU ENABLES ONE BUILT WONDER ON A MOUNTAIN AND ITS CULTURE / GOLD AURA.</p>
+      </div>
+    </details>
+  </div>
+  <div class="strategy-dialog-actions">
+    <button type="button" class="hex-action-btn" id="strategyResetBtn">RESET STRATEGY</button>
+    <button type="button" class="hex-action-btn primary" id="strategyApplyBtn">APPLY &amp; CLOSE</button>
+  </div>
+</dialog>
 <script>
 // Core game catalog: civilizations and building definitions across all three ages
 const CIVILIZATIONS={"Antiquity":["Achaemenid Persian","Aksumite","Assyrian","Babylonian","Carthaginian","Egyptian","Gallic","Greek","Han","Heian","Khmer","Mauryan","Maya","Mississippian","Roman","Silla","Tongan"],"Exploration":["Abbasid","Bulgarian","Chola","English","Goryeo","Hawaiian","Icelandic","Incan","Majapahit","Ming","Mongolian","Norman","Pirate","Sengoku","Shawnee","Songhai","Spanish","Vietnamese"],"Modern":["American","British","Bugandan","French Imperial","Joseon","Meiji Japanese","Mexican","Mughal","Nepalese","Ottoman","Prussian","Qajar","Qing","Russian","Siamese"]};
@@ -1410,7 +1530,9 @@ const BUILDING_BY_NAME = new Map(BUILDINGS.map(b => [b.name, b]));
 const ADJACENCY_SOURCE_FIELDS={
   coast:"coast",river:"navigableRiver",minor_river:"minorRiver",mountain:"mountain",
   natural_wonder:"naturalWonder",built_wonder:"builtWonder",resource:"resource",
-  fish:"fish",desert:"desert",vegetation:"vegetation",quarter:"quarter",district:"district",
+  fish:"fish",desert:"desert",vegetation:"vegetation",lake:"lake",palace:"palace",
+  fortification:"fortificationBuilding",
+  quarter:"quarter",district:"district",
   Culture:"cultureBuilding",Happiness:"happinessBuilding",Science:"scienceBuilding",
   Gold:"goldBuilding",Food:"foodBuilding",Production:"productionBuilding",
   Military:"militaryBuilding",Fortification:"fortificationBuilding"
@@ -1418,11 +1540,188 @@ const ADJACENCY_SOURCE_FIELDS={
 const ADJACENCY_SOURCE_LABELS={
   coast:"Coast",river:"Navigable River",minor_river:"Minor River",mountain:"Mountain",
   natural_wonder:"Natural Wonder",built_wonder:"Wonder",resource:"Resource",fish:"Fish",
-  desert:"Desert",vegetation:"Vegetation",quarter:"Quarter",district:"District",
+  desert:"Desert",vegetation:"Vegetation",lake:"Lake",palace:"Palace",
+  quarter:"Quarter",district:"District",
   Culture:"Culture Building",Happiness:"Happiness Building",Science:"Science Building",
   Gold:"Gold Building",Food:"Food Building",Production:"Production Building",
-  Military:"Military Building",Fortification:"Fortification"
+  Military:"Military Building",Fortification:"Fortification",fortification:"Fortification"
 };
+const STRATEGY_LEADERS=[
+  {name:"Ada Lovelace",attributes:["Scientific","Cultural"],yieldWeights:{Science:1.3}},
+  {name:"Alexander the Great",attributes:["Militaristic","Cultural"]},
+  {name:"Amina",attributes:["Economic","Militaristic"]},
+  {name:"Ashoka (Renunciante)",attributes:["Diplomatic","Expansionist"],yieldWeights:{Happiness:1.35},selfTileBonus:[{target:"all",condition:"adj_free_or_rural",yields:{Influence:0.25}}]},
+  {name:"Ashoka (Conquistador)",attributes:["Diplomatic","Militaristic"],yieldWeights:{Happiness:1.35}},
+  {name:"Augustus",attributes:["Cultural","Expansionist"]},
+  {name:"Benjamin Franklin",attributes:["Scientific","Diplomatic"],yieldWeights:{Production:1.1,Science:1.1}},
+  {name:"Catherine the Great",attributes:["Cultural","Scientific"]},
+  {name:"Charlemagne",attributes:["Militaristic","Scientific"],extraAdj:[
+    {target:"Military",source:"fortification",yield:"Happiness",value:1},
+    {target:"Science",source:"fortification",yield:"Happiness",value:1}
+  ]},
+  {name:"Confucius",attributes:["Expansionist","Scientific"],yieldWeights:{Science:1.25},specialistConcentration:0.7},
+  {name:"Edward Teach",attributes:["Economic","Militaristic"]},
+  {name:"Elizabeth I",attributes:["Cultural","Economic"]},
+  {name:"Friedrich (Baroque)",attributes:["Cultural","Militaristic"]},
+  {name:"Friedrich (Oblique)",attributes:["Scientific","Militaristic"]},
+  {name:"Genghis Khan",attributes:["Militaristic","Expansionist"]},
+  {name:"George Washington",attributes:["Diplomatic","Expansionist"]},
+  {name:"Gilgamesh",attributes:["Militaristic","Diplomatic"]},
+  {name:"Harriet Tubman",attributes:["Militaristic","Diplomatic"]},
+  {name:"Hatshepsut",attributes:["Economic","Cultural"]},
+  {name:"Himiko (Suma Sacerdotisa)",attributes:["Cultural","Diplomatic"],yieldWeights:{Culture:1.25,Happiness:1.2,Science:0.85}},
+  {name:"Himiko (Reina de Wa)",attributes:["Diplomatic","Scientific"]},
+  {name:"Ibn Battuta",attributes:["Wildcard"]},
+  {name:"Isabella",attributes:["Economic","Expansionist"]},
+  {name:"José Rizal",attributes:["Cultural","Diplomatic"]},
+  {name:"Lafayette",attributes:["Diplomatic","Cultural"]},
+  {name:"Lakshmibai",attributes:["Diplomatic","Militaristic"]},
+  {name:"Machiavelli",attributes:["Diplomatic","Economic"]},
+  {name:"Napoleon (Emperor)",attributes:["Diplomatic","Economic"]},
+  {name:"Napoleon (Revolutionary)",attributes:["Cultural","Militaristic"]},
+  {name:"Pachacuti",attributes:["Expansionist","Economic"],extraAdj:[{target:"all",source:"mountain",yield:"Food",value:1}],mountainSpecialist:true,specialistConcentration:0.35},
+  {name:"Sayyida al Hurra",attributes:["Diplomatic","Militaristic"]},
+  {name:"Simón Bolívar",attributes:["Expansionist","Militaristic"]},
+  {name:"Tecumseh",attributes:["Diplomatic","Militaristic"]},
+  {name:"Toyotomi Hideyoshi",attributes:["Militaristic","Cultural"]},
+  {name:"Trung Trac",attributes:["Militaristic","Scientific"]},
+  {name:"Xerxes (Achaemenid)",attributes:["Cultural","Economic"],quarterBonus:[{requiresRole:"any",condition:"unique",yields:{Culture:0.5}}]},
+  {name:"Xerxes (King of Kings)",attributes:["Economic","Militaristic"]},
+  {name:"Yi Sun-sin",attributes:["Scientific","Militaristic"]}
+];
+const STRATEGY_ATTRIBUTE_WEIGHTS={
+  Scientific:{Science:1.05},Cultural:{Culture:1.05},Economic:{Gold:1.05,Production:1.05},
+  Diplomatic:{Influence:1.05,Happiness:1.05},Expansionist:{Food:1.05,Production:1.05},
+  Militaristic:{Production:1.05},Wildcard:{Science:1.05,Culture:1.05,Gold:1.05,Food:1.05,Happiness:1.05,Production:1.05,Influence:1.05}
+};
+const STRATEGY_CIVILIZATION_RULES={
+  Egyptian:{selfTileBonus:[{target:"all",condition:"on_river",yields:{Production:2}}]},
+  Mississippian:{extraAdj:[{target:"all",source:"resource",yield:"Food",value:1}]},
+  Maya:{palaceBonus:[{source:"vegetation",yields:{Science:0.5}}]},
+  Khmer:{selfTileBonus:[{target:"all",condition:"on_river",yields:{Food:0.25}}]},
+  Roman:{selfTileBonus:[{target:"all",condition:"any",yields:{Culture:1},onlyCapital:true}]},
+  Majapahit:{extraAdj:[{target:"Culture",source:"coast",yield:"Culture",value:1}],coastalSpecialist:true},
+  Sengoku:{disabledAdj:[{role:"Culture",source:"mountain"},{role:"Science",source:"resource"}]},
+  English:{yieldWeights:{Gold:1.15,Culture:1.15}},
+  Russian:{quarterBonus:[{requiresRole:"any",yields:{Culture:1}}]},
+  Mughal:{yieldWeights:{Gold:1.75,Science:0.75,Culture:0.75,Production:0.75,Happiness:0.75,Influence:0.75,Food:1}},
+  "Meiji Japanese":{overbuildIncentive:1},
+  Joseon:{capitalSpecialistConcentration:0.6}
+};
+function strategyExtra(target,source,yieldName,value){
+  return {target,source,yield:yieldName,value};
+}
+function strategySelf(target,condition,yields,onlyCapital=false){
+  return {target,condition,yields,...(onlyCapital?{onlyCapital:true}:{})};
+}
+function strategyQuarter(requiresRole,yields,condition="any"){
+  return {requiresRole,condition,yields};
+}
+function strategyOption(id,name,category,effect){
+  return {id,name,category,...effect};
+}
+const STRATEGY_OPTIONS=[
+  strategyOption("shell-tempered-pottery-i","Shell-Tempered Pottery I","adjacency",{extraAdj:[
+    strategyExtra("Food","resource","Gold",1),strategyExtra("Gold","resource","Gold",1),
+    strategyExtra("warehouse_food","resource","Gold",1),strategyExtra("warehouse_prod","resource","Gold",1)
+  ]}),
+  strategyOption("shell-tempered-pottery-ii","Shell-Tempered Pottery II","adjacency",{extraAdj:[strategyExtra("all","resource","Gold",1)]}),
+  strategyOption("ammi-ditanas-hymn","Ammi-ditāna's Hymn","adjacency",{extraAdj:[strategyExtra("all","Happiness","Happiness",1)]}),
+  strategyOption("ugarum","Ugārum","quarter",{quarterBonus:[strategyQuarter("any",{Food:1},"any_capital")]}),
+  strategyOption("xiu-taixue","Xiu Taixue","adjacency",{extraAdj:[strategyExtra("Science","quarter","Science",1)]}),
+  strategyOption("akhet-i","Akhet I","adjacency",{extraAdj:[strategyExtra("all","river","Food",2)]}),
+  strategyOption("akhet-ii","Akhet II","adjacency",{extraAdj:[strategyExtra("all","river","Food",3)]}),
+  strategyOption("kemet-i","Kemet I","adjacency",{extraAdj:[strategyExtra("all","river","Culture",2)]}),
+  strategyOption("kemet-ii","Kemet II","adjacency",{extraAdj:[strategyExtra("all","river","Culture",3)]}),
+  strategyOption("milpa-i","Milpa I","terrain",{selfTileBonus:[strategySelf("Science","on_vegetation",{Science:2})]}),
+  strategyOption("milpa-ii","Milpa II","terrain",{selfTileBonus:[strategySelf("Happiness","on_vegetation",{Science:2})]}),
+  strategyOption("city-of-peace-i","City of Peace I","adjacency",{extraAdj:[strategyExtra("all","palace","Science",1)]}),
+  strategyOption("city-of-peace-ii","City of Peace II","adjacency",{extraAdj:[strategyExtra("all","palace","Science",1)]}),
+  strategyOption("rasool-i","Rasool I","adjacency",{extraAdj:[strategyExtra("all","palace","Happiness",1)]}),
+  strategyOption("rasool-ii","Rasool II","adjacency",{extraAdj:[strategyExtra("all","palace","Happiness",1)]}),
+  strategyOption("familia-regis","Familia Regis","quarter",{palaceBonus:[{source:"fortification",yields:{Happiness:1}}]}),
+  strategyOption("tirakuna-i","Tirakuna I","adjacency",{extraAdj:[
+    strategyExtra("Food","mountain","own",1),strategyExtra("Gold","mountain","own",1)
+  ]}),
+  strategyOption("tirakuna-ii","Tirakuna II","adjacency",{extraAdj:[
+    strategyExtra("Food","mountain","own",1),strategyExtra("Gold","mountain","own",1)
+  ]}),
+  strategyOption("sagarmatha","Sagarmatha","adjacency",{extraAdj:[
+    strategyExtra("Food","mountain","own",1),strategyExtra("Science","mountain","own",1)
+  ]}),
+  strategyOption("shusei-kokubo-ii","Shusei Kokubō II","adjacency",{extraAdj:[
+    strategyExtra("Science","coast","own",1),strategyExtra("Military","coast","own",1)
+  ]}),
+  strategyOption("interlacustrine-i","Interlacustrine I","adjacency",{extraAdj:[strategyExtra("all","lake","own",1)]}),
+  strategyOption("interlacustrine-ii","Interlacustrine II","adjacency",{extraAdj:[strategyExtra("all","lake","all_own",1)]}),
+  strategyOption("ebika-i","Ebika I","terrain",{selfTileBonus:[strategySelf("all","on_or_adj_lake",{Culture:1,Food:1})]}),
+  strategyOption("ebika-ii","Ebika II","terrain",{selfTileBonus:[strategySelf("all","on_or_adj_lake",{Culture:2,Food:2})]}),
+  strategyOption("hokulea-i","Hōkūle'a I","terrain",{selfTileBonus:[strategySelf("all","adj_coast",{Culture:1})]}),
+  strategyOption("hokulea-ii","Hōkūle'a II","terrain",{selfTileBonus:[strategySelf("all","adj_coast",{Culture:2})]}),
+  strategyOption("corregidor-i","Corregidor I","terrain",{selfTileBonus:[strategySelf("all","on_or_adj_coast",{Gold:2})]}),
+  strategyOption("corregidor-ii","Corregidor II","terrain",{selfTileBonus:[strategySelf("all","on_or_adj_coast",{Gold:2})]}),
+  strategyOption("brethren-coast-i","Brethren of the Coast I","terrain",{selfTileBonus:[
+    strategySelf("all","on_or_adj_coast",{Production:2}),strategySelf("all","not_on_or_adj_coast",{Happiness:-1})
+  ]}),
+  strategyOption("brethren-coast-ii","Brethren of the Coast II","terrain",{selfTileBonus:[
+    strategySelf("all","on_or_adj_coast",{Production:3}),strategySelf("all","not_on_or_adj_coast",{Happiness:-2})
+  ]}),
+  strategyOption("subak-i","Subak I","quarter",{quarterBonus:[strategyQuarter("any",{Food:2},"on_or_adj_coast")]}),
+  strategyOption("subak-ii","Subak II","quarter",{quarterBonus:[strategyQuarter("any",{Food:4},"on_or_adj_coast")]}),
+  strategyOption("negarakertagama-ii","Negarakertagama II","quarter",{quarterBonus:[strategyQuarter("any",{Culture:4},"on_or_adj_coast")]}),
+  strategyOption("royal-society-i","Royal Society I","terrain",{selfTileBonus:[
+    strategySelf("Culture","adj_coast",{Science:1}),strategySelf("Science","adj_coast",{Culture:1})
+  ]}),
+  strategyOption("royal-society-ii","Royal Society II","terrain",{selfTileBonus:[
+    strategySelf("Culture","adj_coast",{Science:2}),strategySelf("Science","adj_coast",{Culture:2})
+  ]}),
+  strategyOption("reidi-gudanna","Reiði Guðanna","adjacency",{extraAdj:[
+    strategyExtra("all","natural_wonder","Culture",1),strategyExtra("all","natural_wonder","Production",1)
+  ]}),
+  strategyOption("classical-revival","Classical Revival","adjacency",{extraAdj:[strategyExtra("all","built_wonder","Happiness",1)]}),
+  strategyOption("municipal-charters","Municipal Charters","adjacency",{extraAdj:[strategyExtra("warehouse_food","district","Food",1)]}),
+  strategyOption("developmentalism","Developmentalism","adjacency",{extraAdj:[strategyExtra("warehouse_prod","district","Production",1)]}),
+  strategyOption("sedef-kakma-i","Sedef Kakma I","quarter",{quarterBonus:[
+    strategyQuarter("Happiness",{Culture:3}),strategyQuarter("Culture",{Happiness:3})
+  ]}),
+  strategyOption("sedef-kakma-ii","Sedef Kakma II","quarter",{quarterBonus:[
+    strategyQuarter("Happiness",{Culture:5}),strategyQuarter("Culture",{Happiness:5})
+  ]}),
+  strategyOption("rationalism","Rationalism","specialist",{yieldWeights:{Gold:1.15,Science:1.15}}),
+  strategyOption("religious-orders","Religious Orders","specialist",{yieldWeights:{Culture:1.15,Happiness:1.15}}),
+  strategyOption("zapadnichestvo","Západnichestvo","specialist",{yieldWeights:{Science:1.15,Culture:0.85}}),
+  strategyOption("commune","Commune","specialist",{overbuildIncentive:0.5}),
+  strategyOption("alchemy","Alchemy","specialist",{overbuildIncentive:0.5}),
+  strategyOption("civil-engineering","Civil Engineering","specialist",{overbuildIncentive:0.5})
+];
+const STRATEGY_BUILT_WONDERS=[
+  strategyOption("colosseum","Colosseum","quarter",{quarterBonus:[strategyQuarter("any",{Happiness:2})]}),
+  strategyOption("pyramid-of-the-sun","Pyramid of the Sun","quarter",{quarterBonus:[strategyQuarter("any",{Culture:2})]}),
+  strategyOption("borobudur","Borobudur","quarter",{quarterBonus:[strategyQuarter("any",{Food:2,Happiness:2})]}),
+  strategyOption("eiffel-tower","Eiffel Tower","quarter",{quarterBonus:[strategyQuarter("any",{Culture:2,Happiness:2})]}),
+  strategyOption("pyramids","Pyramids","terrain",{selfTileBonus:[strategySelf("all","on_river_or_minor_river",{Gold:1,Production:1})]}),
+  strategyOption("petra","Petra","terrain",{selfTileBonus:[strategySelf("all","on_desert",{Gold:1,Production:1})]}),
+  strategyOption("brihadisvara","Temple of Brihadisvara","adjacency",{extraAdj:[strategyExtra("with_adj","river","Happiness",1)]}),
+  strategyOption("angkor-wat-eram","Angkor Wat / Eram Garden","specialist",{specialistConcentration:0.45}),
+  strategyOption("machu-pikchu","Machu Pikchu","adjacency",{extraAdj:[
+    strategyExtra("all","built_wonder","Culture",1),strategyExtra("all","built_wonder","Gold",1)
+  ],mountainWonder:true})
+];
+const STRATEGY_NATURAL_WONDERS={
+  generic:{},
+  Hoerikwaggo:{quarterBonus:[strategyQuarter("any",{Happiness:2},"adj_natural_wonder")]},
+  Iguazu:{extraAdj:[strategyExtra("all","natural_wonder","Production",2)]},
+  Redwood:{selfTileBonus:[strategySelf("all","on_vegetation",{Culture:1,Science:1})]},
+  Bermuda:{selfTileBonus:[strategySelf("all","on_or_adj_coast",{Science:1})]},
+  Mapua:{selfTileBonus:[strategySelf("all","adj_coast",{Culture:2})]}
+};
+const DEFAULT_STRATEGY_STATE={
+  leader:"",civilization:"",focus:"balanced",options:[],builtWonders:[],
+  naturalWonder:"generic",specialistLevel:0,isCapital:true
+};
+let strategyState={...DEFAULT_STRATEGY_STATE,options:[],builtWonders:[]};
+let cachedStrategyState=null;
+let cachedStrategyContext=null;
 
 function canonicalBuildingName(name){
   return BUILDING_NAME_ALIASES.get(name)||name;
@@ -1816,7 +2115,8 @@ function saveState(){
       settlementCounter,
       era: eraEl ? eraEl.value : savedEra,
       mainCiv: mainEl ? mainEl.value : savedMainCiv,
-      synCiv: synEl ? synEl.value : savedSynCiv
+      synCiv: synEl ? synEl.value : savedSynCiv,
+      strategy:strategyState
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   } catch (err) {
@@ -1832,6 +2132,7 @@ function loadState(){
     if(data?.era&&CIVILIZATIONS[data.era])savedEra=data.era;
     if(data?.mainCiv)savedMainCiv=data.mainCiv;
     if(data?.synCiv)savedSynCiv=data.synCiv;
+    if(data?.strategy)strategyState=normalizeStrategyState(data.strategy);
     if(data&&data.settlements&&typeof data.settlements==="object"&&Object.keys(data.settlements).length>0){
       settlements=data.settlements;
       Object.entries(settlements).forEach(([id,s])=>normalizeSettlementRecord(s,id));
@@ -1999,6 +2300,83 @@ function buildingRoleSet(b){
     return role?[role]:[];
   }))];
 }
+function mergeStrategyEffect(context,effect){
+  if(!effect)return;
+  Object.entries(effect.yieldWeights||{}).forEach(([yieldName,multiplier])=>{
+    if(YIELD_KEYS.includes(yieldName))context.yieldWeights[yieldName]*=multiplier;
+  });
+  ["extraAdj","disabledAdj","selfTileBonus","palaceBonus","quarterBonus"].forEach(key=>{
+    (effect[key]||[]).forEach(rule=>context[key].push({
+      ...rule,
+      ...(rule.yields?{yields:{...rule.yields}}:{})
+    }));
+  });
+  context.specialistConcentration+=effect.specialistConcentration||0;
+  context.overbuildIncentive+=effect.overbuildIncentive||0;
+  context.coastalSpecialist=context.coastalSpecialist||Boolean(effect.coastalSpecialist);
+  context.mountainSpecialist=context.mountainSpecialist||Boolean(effect.mountainSpecialist);
+  context.mountainWonder=context.mountainWonder||Boolean(effect.mountainWonder);
+  context.capitalSpecialistConcentration+=effect.capitalSpecialistConcentration||0;
+}
+function buildStrategyContext(strategyState){
+  const context={
+    yieldWeights:Object.fromEntries(YIELD_KEYS.map(yieldName=>[yieldName,1])),
+    extraAdj:[],disabledAdj:[],selfTileBonus:[],palaceBonus:[],quarterBonus:[],
+    specialistConcentration:0,overbuildIncentive:0,
+    coastalSpecialist:false,mountainSpecialist:false,mountainWonder:false,
+    isCapital:strategyState?.isCapital!==false,capitalSpecialistConcentration:0
+  };
+  const leader=STRATEGY_LEADERS.find(item=>item.name===strategyState?.leader);
+  if(leader){
+    leader.attributes.forEach(attribute=>{
+      Object.entries(STRATEGY_ATTRIBUTE_WEIGHTS[attribute]||{}).forEach(([yieldName,multiplier])=>{
+        context.yieldWeights[yieldName]*=multiplier;
+      });
+    });
+    mergeStrategyEffect(context,leader);
+  }
+  const civilization=STRATEGY_CIVILIZATION_RULES[strategyState?.civilization];
+  mergeStrategyEffect(context,civilization);
+  const selected=new Set(Array.isArray(strategyState?.options)?strategyState.options:[]);
+  STRATEGY_OPTIONS.filter(option=>selected.has(option.id)).forEach(option=>mergeStrategyEffect(context,option));
+  const selectedWonders=new Set(Array.isArray(strategyState?.builtWonders)?strategyState.builtWonders:[]);
+  STRATEGY_BUILT_WONDERS.filter(wonder=>selectedWonders.has(wonder.id))
+    .forEach(wonder=>mergeStrategyEffect(context,wonder));
+  mergeStrategyEffect(context,STRATEGY_NATURAL_WONDERS[strategyState?.naturalWonder]||{});
+  const focus=strategyState?.focus;
+  if(YIELD_KEYS.includes(focus))context.yieldWeights[focus]*=1.25;
+  if(focus==="HappinessInfluence"){
+    context.yieldWeights.Happiness*=1.25;
+    context.yieldWeights.Influence*=1.25;
+  }
+  context.specialistConcentration+=Math.max(0,Math.min(3,Number(strategyState?.specialistLevel)||0));
+  if(!context.isCapital)context.capitalSpecialistConcentration=0;
+  else context.specialistConcentration+=context.capitalSpecialistConcentration;
+  return context;
+}
+function currentStrategyContext(){
+  if(cachedStrategyState!==strategyState){
+    cachedStrategyState=strategyState;
+    cachedStrategyContext=buildStrategyContext(strategyState);
+  }
+  return cachedStrategyContext;
+}
+function normalizeStrategyState(raw){
+  const source=raw&&typeof raw==="object"?raw:{};
+  const validOptions=new Set(STRATEGY_OPTIONS.map(option=>option.id));
+  const validWonders=new Set(STRATEGY_BUILT_WONDERS.map(wonder=>wonder.id));
+  const focusValues=new Set(["balanced",...YIELD_KEYS,"HappinessInfluence"]);
+  return {
+    leader:STRATEGY_LEADERS.some(item=>item.name===source.leader)?source.leader:"",
+    civilization:Object.values(CIVILIZATIONS).flat().includes(source.civilization)?source.civilization:"",
+    focus:focusValues.has(source.focus)?source.focus:"balanced",
+    options:[...new Set(Array.isArray(source.options)?source.options.filter(id=>validOptions.has(id)):[])],
+    builtWonders:[...new Set(Array.isArray(source.builtWonders)?source.builtWonders.filter(id=>validWonders.has(id)):[])],
+    naturalWonder:Object.prototype.hasOwnProperty.call(STRATEGY_NATURAL_WONDERS,source.naturalWonder)?source.naturalWonder:"generic",
+    specialistLevel:Math.max(0,Math.min(3,Number(source.specialistLevel)||0)),
+    isCapital:source.isCapital!==false
+  };
+}
 function roleLabel(role){
   return {Culture:"Culture",Science:"Science",Diplomacy:"Diplomacy",Production:"Production",Happiness:"Happiness",Gold:"Gold",Food:"Food",Military:"Military",Water:"Water",Fortification:"Fortification",Resource:"Resource",Central:"Central",Bridge:"Bridge"}[role]||role;
 }
@@ -2082,6 +2460,134 @@ function availableBuildings(){
   return BUILDINGS.filter(b=>allowed[b.age]===ageLevel&&!b.defenseOnly
     &&!b.types.includes("Bridge")&&!b.types.includes("Central")
     &&(b.category==="Standard"||selected.includes(b.uniqueTo)));
+}
+
+function renderStrategyOptions(containerId,options,selectedIds,dataAttribute){
+  const container=document.getElementById(containerId);
+  if(!container)return;
+  const selected=new Set(selectedIds);
+  container.innerHTML=options.map(option=>
+    '<label class="strategy-option'+(selected.has(option.id)?" is-active":"")+'">'+
+    '<input type="checkbox" data-'+dataAttribute+'="'+escapeHtml(option.id)+'"'+(selected.has(option.id)?" checked":"")+'>'+
+    '<span>'+escapeHtml(option.name)+'</span></label>'
+  ).join("");
+}
+function renderStrategyControls(){
+  const category=document.getElementById("strategyCategoryFilter")?.value||"all";
+  renderStrategyOptions("strategyOptions",
+    STRATEGY_OPTIONS.filter(option=>category==="all"||option.category===category),
+    strategyState.options,"strategy-option");
+  renderStrategyOptions("strategyWonderOptions",STRATEGY_BUILT_WONDERS,
+    strategyState.builtWonders,"strategy-wonder");
+  const button=document.getElementById("strategyToggleBtn");
+  if(button)button.textContent="STRATEGY ("+getStrategyBonusCount()+")";
+  const leader=document.getElementById("strategyLeader");
+  if(leader)leader.value=strategyState.leader;
+  const focus=document.getElementById("strategyFocus");
+  if(focus)focus.value=strategyState.focus;
+  const specialist=document.getElementById("strategySpecialistLevel");
+  if(specialist)specialist.value=String(strategyState.specialistLevel);
+  const capital=document.getElementById("strategyCapital");
+  if(capital)capital.checked=strategyState.isCapital;
+  const natural=document.getElementById("strategyNaturalWonder");
+  if(natural)natural.value=strategyState.naturalWonder;
+}
+function getStrategyBonusCount(){
+  return Number(Boolean(strategyState.leader))+Number(Boolean(strategyState.civilization))
+    +Number(strategyState.focus!=="balanced")+strategyState.options.length
+    +strategyState.builtWonders.length+Number(strategyState.naturalWonder!=="generic")
+    +Number(strategyState.specialistLevel>0)+Number(!strategyState.isCapital);
+}
+function updateStrategyCivilizations(){
+  const select=document.getElementById("strategyCiv");
+  if(!select)return;
+  const era=document.getElementById("eraSelect").value;
+  const civilizations=CIVILIZATIONS[era]||[];
+  let resetCivilization=false;
+  if(!civilizations.includes(strategyState.civilization)){
+    resetCivilization=Boolean(strategyState.civilization);
+    strategyState={...strategyState,civilization:""};
+    cachedStrategyState=null;
+  }
+  select.innerHTML='<option value="">NO STRATEGIC CIVILIZATION BONUS</option>'
+    +civilizations.map(civ=>'<option value="'+escapeHtml(civ)+'">'+escapeHtml(civ.toUpperCase())+"</option>").join("");
+  select.value=strategyState.civilization;
+  const button=document.getElementById("strategyToggleBtn");
+  if(button)button.textContent="STRATEGY ("+getStrategyBonusCount()+")";
+  if(resetCivilization){
+    saveState();
+    renderHexMap();
+  }
+}
+function applyStrategyControlState(syncMainCiv=false){
+  const leaderInput=document.getElementById("strategyLeader");
+  const leaderName=leaderInput.value.trim();
+  const leader=STRATEGY_LEADERS.find(item=>item.name.toLowerCase()===leaderName.toLowerCase());
+  const status=document.getElementById("strategyStatus");
+  if(leaderName&&!leader){
+    status.textContent="SELECT A LEADER FROM THE SUGGESTIONS OR CLEAR THE FIELD.";
+    leaderInput.setAttribute("aria-invalid","true");
+    return false;
+  }
+  leaderInput.removeAttribute("aria-invalid");
+  status.textContent="";
+  strategyState=normalizeStrategyState({
+    ...strategyState,
+    leader:leader?leader.name:"",
+    civilization:document.getElementById("strategyCiv").value,
+    focus:document.getElementById("strategyFocus").value,
+    specialistLevel:document.getElementById("strategySpecialistLevel").value,
+    isCapital:document.getElementById("strategyCapital").checked,
+    naturalWonder:document.getElementById("strategyNaturalWonder").value,
+    options:[...document.querySelectorAll("[data-strategy-option]:checked")].map(input=>input.dataset.strategyOption),
+    builtWonders:[...document.querySelectorAll("[data-strategy-wonder]:checked")].map(input=>input.dataset.strategyWonder)
+  });
+  cachedStrategyState=null;
+  renderStrategyControls();
+  saveState();
+  if(syncMainCiv&&strategyState.civilization){
+    const main=document.getElementById("mainCiv");
+    if(main.value!==strategyState.civilization){
+      main.value=strategyState.civilization;
+      main.dispatchEvent(new Event("change"));
+      return true;
+    }
+  }
+  renderHexMap();
+  return true;
+}
+function initStrategyControls(){
+  const dialog=document.getElementById("strategyDialog");
+  const datalist=document.getElementById("strategyLeaderOptions");
+  datalist.innerHTML=STRATEGY_LEADERS.map(leader=>
+    '<option value="'+escapeHtml(leader.name)+'"></option>'
+  ).join("");
+  updateStrategyCivilizations();
+  renderStrategyControls();
+  document.getElementById("strategyToggleBtn").addEventListener("click",()=>{
+    dialog.showModal();
+    document.getElementById("strategyToggleBtn").setAttribute("aria-expanded","true");
+  });
+  const close=()=>document.getElementById("strategyToggleBtn").setAttribute("aria-expanded","false");
+  document.getElementById("strategyCloseBtn").addEventListener("click",()=>dialog.close());
+  document.getElementById("strategyApplyBtn").addEventListener("click",()=>dialog.close());
+  dialog.addEventListener("close",close);
+  dialog.addEventListener("cancel",close);
+  document.getElementById("strategyResetBtn").addEventListener("click",()=>{
+    strategyState={...DEFAULT_STRATEGY_STATE,options:[],builtWonders:[]};
+    cachedStrategyState=null;
+    updateStrategyCivilizations();
+    renderStrategyControls();
+    saveState();
+    renderHexMap();
+  });
+  document.getElementById("strategyCategoryFilter").addEventListener("change",renderStrategyControls);
+  document.getElementById("strategyOptions").addEventListener("change",()=>applyStrategyControlState());
+  document.getElementById("strategyWonderOptions").addEventListener("change",()=>applyStrategyControlState());
+  ["strategyLeader","strategyFocus","strategySpecialistLevel","strategyCapital","strategyNaturalWonder"]
+    .forEach(id=>document.getElementById(id).addEventListener("change",()=>applyStrategyControlState()));
+  document.getElementById("strategyCiv").addEventListener("change",()=>applyStrategyControlState(true));
+  document.getElementById("eraSelect").addEventListener("change",updateStrategyCivilizations);
 }
 
 // Building card rendering helpers
@@ -2705,7 +3211,7 @@ function activeRecordsFormQuarter(records){
 function countNeighborFeatures(q, r, currentAge=activeEra()){
   const counts={
     mountain:0, naturalWonder:0, builtWonder:0, resource:0, fish:0, desert:0,
-    coast:0, oceanCoast:0, navigableRiver:0, minorRiver:0, vegetation:0,
+    coast:0, oceanCoast:0, lake:0, palace:0, navigableRiver:0, minorRiver:0, vegetation:0,
     quarter:0, district:0,
     cultureBuilding:0, happinessBuilding:0, scienceBuilding:0,
     goldBuilding:0, foodBuilding:0, productionBuilding:0,
@@ -2723,6 +3229,8 @@ function countNeighborFeatures(q, r, currentAge=activeEra()){
       counts.coast++;
       counts.oceanCoast++;
     }
+    if(t.type==="lake")counts.lake++;
+    if(n.q===0&&n.r===0&&currentStrategyContext().isCapital)counts.palace++;
     if(t.type==="river")counts.navigableRiver++;
     if(t.type==="minor_river")counts.minorRiver++;
     if(t.type==="vegetation")counts.vegetation++;
@@ -2732,12 +3240,13 @@ function countNeighborFeatures(q, r, currentAge=activeEra()){
 }
 
 function palaceAdjacencyYieldMap(currentAge=activeEra()){
+  if(!currentStrategyContext().isCapital)return emptyYieldMap();
   const palace=BUILDING_BY_NAME.get("Palace");
   return palace?buildingAdjacencyYieldMap(palace,countNeighborFeatures(0,0,currentAge)):emptyYieldMap();
 }
 
 function palaceAdjacencyDeltaForTile(q,r,beforeRecords,afterRecords,currentAge){
-  if(hexDistance(0,0,q,r)!==1)return emptyYieldMap();
+  if(!currentStrategyContext().isCapital||hexDistance(0,0,q,r)!==1)return emptyYieldMap();
   const before=activeRecordsFormQuarter(activeBuildingRecords(beforeRecords,currentAge));
   const after=activeRecordsFormQuarter(activeBuildingRecords(afterRecords,currentAge));
   if(before===after)return emptyYieldMap();
@@ -2758,17 +3267,68 @@ function addYieldMaps(target, source, factor=1){
 function sumYieldMap(map){
   return YIELD_KEYS.reduce((sum,k)=>sum+(map[k]||0), 0);
 }
+function weightedYieldTotal(map,context=currentStrategyContext()){
+  return YIELD_KEYS.reduce((sum,yieldName)=>
+    sum+(map[yieldName]||0)*context.yieldWeights[yieldName],0);
+}
 
 // Computes per-stat placement adjacency yields for a single building given its 6 neighbor counts
-function buildingAdjacencyYieldMap(building, neighborCounts){
+function strategyBuildingTargetMatches(building,target,context=currentStrategyContext()){
+  if(target==="all"||target==="district")return true;
+  const roles=buildingRoleSet(building);
+  if(target==="warehouse_food")return isWarehouse(building)&&roles.includes("Food");
+  if(target==="warehouse_prod")return isWarehouse(building)&&roles.includes("Production");
+  if(target==="with_adj"){
+    const disabled=rule=>context.disabledAdj.some(item=>
+      item.source===rule.source&&roles.includes(item.role));
+    return building.adjRules.some(rule=>!disabled(rule))
+      ||context.extraAdj.some(rule=>rule.target!=="with_adj"
+        &&strategyBuildingTargetMatches(building,rule.target,context));
+  }
+  return roles.includes(target);
+}
+function strategyExtraYieldValues(building,yieldName,target="all"){
+  const base=[...new Set(baseYieldDetails(building).map(item=>item.stat))]
+    .map(yield=>({yield,value:1}));
+  if(yieldName==="all_own")return base;
+  if(yieldName==="own"){
+    const roleYield={Science:"Science",Culture:"Culture",Happiness:"Happiness",Gold:"Gold",
+      Food:"Food",Production:"Production",Military:"Production",Fortification:"Production"};
+    const preferred=roleYield[target];
+    return preferred&&base.some(item=>item.yield===preferred)
+      ?base.filter(item=>item.yield===preferred)
+      :base.length?[base[0]]:[];
+  }
+  return YIELD_KEYS.includes(yieldName)?[{yield:yieldName,value:1}]:[];
+}
+function buildingAdjacencyYieldMap(building,neighborCounts){
   const map=emptyYieldMap();
   if(!building||!Array.isArray(building.adjRules))return map;
+  const context=currentStrategyContext();
+  const roles=buildingRoleSet(building);
   building.adjRules.forEach(rule=>{
     const field=ADJACENCY_SOURCE_FIELDS[rule.source];
-    if(field&&rule.yield in map){
+    const disabled=context.disabledAdj.some(item=>item.source===rule.source&&roles.includes(item.role));
+    if(field&&rule.yield in map&&!disabled){
       map[rule.yield]+=(neighborCounts[field]||0)*rule.value;
     }
   });
+  context.extraAdj.forEach(rule=>{
+    const field=ADJACENCY_SOURCE_FIELDS[rule.source];
+    if(!field||!strategyBuildingTargetMatches(building,rule.target,context))return;
+    strategyExtraYieldValues(building,rule.yield,rule.target).forEach(item=>{
+      map[item.yield]+=(neighborCounts[field]||0)*rule.value*item.value;
+    });
+  });
+  if(building.name==="Palace"){
+    context.palaceBonus.forEach(rule=>{
+      const field=ADJACENCY_SOURCE_FIELDS[rule.source];
+      if(!field)return;
+      Object.entries(rule.yields).forEach(([yieldName,value])=>{
+        if(yieldName in map)map[yieldName]+=(neighborCounts[field]||0)*value;
+      });
+    });
+  }
   return map;
 }
 
@@ -2777,12 +3337,45 @@ function selfTerrainRuleMatches(rule,tileType){
   return rule.source===tileType;
 }
 
-function buildingTerrainYieldMap(building, tileType){
+function strategySelfConditionMatches(condition,tile,neighborCounts,q=0,r=0){
+  const type=typeof tile==="string"?tile:tile.type;
+  if(condition==="any")return true;
+  if(condition==="on_river")return type==="river";
+  if(condition==="on_river_or_minor_river")return type==="river"||type==="minor_river";
+  if(condition==="on_or_adj_coast")return type==="coast"||(neighborCounts.coast||0)>0;
+  if(condition==="adj_coast")return (neighborCounts.coast||0)>0;
+  if(condition==="not_on_or_adj_coast")return type!=="coast"&&(neighborCounts.coast||0)===0;
+  if(condition==="on_or_adj_lake")return type==="lake"||(neighborCounts.lake||0)>0;
+  if(condition==="on_vegetation")return type==="vegetation";
+  if(condition==="on_desert")return Boolean(typeof tile==="object"&&tile.isDesert);
+  if(condition==="adj_natural_wonder")return (neighborCounts.naturalWonder||0)>0;
+  if(condition==="adj_mountain")return (neighborCounts.mountain||0)>0;
+  if(condition==="adj_free_or_rural"){
+    return getHexNeighbors(q,r).some(neighborCoord=>{
+      const neighbor=getTileData(neighborCoord.q,neighborCoord.r);
+      return hexDistance(0,0,neighborCoord.q,neighborCoord.r)<=BUILD_RADIUS&&!isUrbanConnectorTile(neighbor)
+        &&!neighbor.hasResource&&["empty","minor_river","rough","vegetation"].includes(neighbor.type);
+    });
+  }
+  return false;
+}
+function buildingTerrainYieldMap(building,tile,neighborCounts,q=0,r=0,context=currentStrategyContext()){
   const map=emptyYieldMap();
-  if(!building||!Array.isArray(building.selfTerrainRules))return map;
-  building.selfTerrainRules.forEach(rule=>{
+  if(!building)return map;
+  (building.selfTerrainRules||[]).forEach(rule=>{
+    const tileType=typeof tile==="string"?tile:tile.type;
     if(selfTerrainRuleMatches(rule,tileType)&&rule.yield in map)map[rule.yield]+=rule.value;
   });
+  if(typeof tile==="object"&&neighborCounts){
+    context.selfTileBonus.forEach(rule=>{
+      if(rule.onlyCapital&&!context.isCapital
+        ||!strategyBuildingTargetMatches(building,rule.target,context)
+        ||!strategySelfConditionMatches(rule.condition,tile,neighborCounts,q,r))return;
+      Object.entries(rule.yields).forEach(([yieldName,value])=>{
+        if(yieldName in map)map[yieldName]+=value;
+      });
+    });
+  }
   return map;
 }
 
@@ -2792,10 +3385,37 @@ function buildingTerrainPlacementBonus(building,tileType){
     sum+(selfTerrainRuleMatches(rule,tileType)?(rule.scoreValue||0):0),0);
 }
 
-function buildingAdjacencyOnNeighbors(building, neighborCounts, tileType="empty"){
+function buildingAdjacencyOnNeighbors(building,neighborCounts,tile="empty",q=0,r=0){
   const adj=sumYieldMap(buildingAdjacencyYieldMap(building, neighborCounts));
-  const ter=sumYieldMap(buildingTerrainYieldMap(building, tileType));
+  const ter=sumYieldMap(buildingTerrainYieldMap(building,tile,neighborCounts,q,r));
   return adj + ter;
+}
+
+function quarterBonusYieldMap(records,q,r,currentAge,context=currentStrategyContext()){
+  const map=emptyYieldMap();
+  const active=activeBuildingRecords(records,currentAge);
+  if(!activeRecordsFormQuarter(active))return map;
+  const roles=new Set(active.flatMap(record=>{
+    const building=BUILDING_BY_NAME.get(record.name);
+    return building?buildingRoleSet(building):[];
+  }));
+  const unique=isUniqueQuarterTile({buildings:active},currentAge);
+  const neighbors=countNeighborFeatures(q,r,currentAge);
+  const tile=getTileData(q,r);
+  context.quarterBonus.forEach(rule=>{
+    const roleMatches=rule.requiresRole==="any"||roles.has(rule.requiresRole);
+    const condition=rule.condition||"any";
+    const conditionMatches=condition==="any"
+      ||condition==="any_capital"&&context.isCapital
+      ||condition==="unique"&&unique
+      ||condition==="on_or_adj_coast"&&(tile.type==="coast"||neighbors.coast>0)
+      ||condition==="adj_natural_wonder"&&neighbors.naturalWonder>0;
+    if(!roleMatches||!conditionMatches||rule.onlyCapital&&!context.isCapital)return;
+    Object.entries(rule.yields).forEach(([yieldName,value])=>{
+      if(yieldName in map)map[yieldName]+=value;
+    });
+  });
+  return map;
 }
 
 function activeBuildingRecords(records,currentAge){
@@ -2807,6 +3427,7 @@ function activeBuildingRecords(records,currentAge){
 
 function buildingAdjacencyDeltaForNeighbors(q,r,beforeRecords,afterRecords,currentAge){
   let delta=0;
+  const context=currentStrategyContext();
   getHexNeighbors(q,r).forEach(n=>{
     const neighborTile=getTileData(n.q,n.r);
     if(neighborTile.isWonder)return;
@@ -2820,8 +3441,8 @@ function buildingAdjacencyDeltaForNeighbors(q,r,beforeRecords,afterRecords,curre
     neighbors.forEach(record=>{
       const neighborBuilding=BUILDING_BY_NAME.get(record.name);
       if(!neighborBuilding)return;
-      delta+=sumYieldMap(buildingAdjacencyYieldMap(neighborBuilding,afterCounts))
-        -sumYieldMap(buildingAdjacencyYieldMap(neighborBuilding,beforeCounts));
+      delta+=weightedYieldTotal(buildingAdjacencyYieldMap(neighborBuilding,afterCounts),context)
+        -weightedYieldTotal(buildingAdjacencyYieldMap(neighborBuilding,beforeCounts),context);
     });
   });
   return delta;
@@ -2863,7 +3484,11 @@ function evaluateHexForBuilding(q,r,building,options={}){
   const neighborCounts=countNeighborFeatures(q,r,age);
   const adjMap=emptyYieldMap();
   addYieldMaps(adjMap,buildingAdjacencyYieldMap(building,neighborCounts));
-  addYieldMaps(adjMap,buildingTerrainYieldMap(building,tile.type));
+  addYieldMaps(adjMap,buildingTerrainYieldMap(building,tile,neighborCounts,q,r));
+  const quarterBefore=quarterBonusYieldMap(beforeRecords,q,r,age);
+  const quarterAfter=quarterBonusYieldMap(afterRecords,q,r,age);
+  addYieldMaps(adjMap,quarterAfter);
+  addYieldMaps(adjMap,quarterBefore,-1);
   const adjYield=sumYieldMap(adjMap);
   const placementTerrainBonus=buildingTerrainPlacementBonus(building,tile.type);
   const neighborAdjacencyDelta=placement.ok
@@ -2878,9 +3503,10 @@ function evaluateHexForBuilding(q,r,building,options={}){
   });
   const mode=alreadyPlaced?"placed":placement.mode;
   const score=placement.ok
-    ?((adjYield+placementTerrainBonus+neighborAdjacencyDelta+sumYieldMap(palaceAdjacencyDeltaMap))*2.2
+    ?((weightedYieldTotal(adjMap)+placementTerrainBonus+neighborAdjacencyDelta
+      +weightedYieldTotal(palaceAdjacencyDeltaMap))*2.2
       +(BUILD_RADIUS+1-dist)*0.75)*proximityWeight
-      +(pair?4.5:0)+(overbuild?2.5:0)+(uniquePair?8:0)
+      +(pair?4.5:0)+(overbuild?2.5+currentStrategyContext().overbuildIncentive:0)+(uniquePair?8:0)
     :0;
 
   return {
@@ -2912,37 +3538,54 @@ function evaluateHexForUniquePair(q,r,first,second,currentAge){
   const proximityWeight=dist===0?1:Math.max(0.55,1-(dist-1)*0.15);
   const neighborCounts=countNeighborFeatures(q,r,currentAge);
   const firstYield=sumYieldMap(buildingAdjacencyYieldMap(first,neighborCounts))
-    +sumYieldMap(buildingTerrainYieldMap(first,tile.type));
+    +sumYieldMap(buildingTerrainYieldMap(first,tile,neighborCounts,q,r));
   const secondYield=sumYieldMap(buildingAdjacencyYieldMap(second,neighborCounts))
-    +sumYieldMap(buildingTerrainYieldMap(second,tile.type));
+    +sumYieldMap(buildingTerrainYieldMap(second,tile,neighborCounts,q,r));
   const terrainScore=buildingTerrainPlacementBonus(first,tile.type)
     +buildingTerrainPlacementBonus(second,tile.type);
   const neighborDelta=buildingAdjacencyDeltaForNeighbors(q,r,tile.buildings,afterRecords,currentAge);
-  const palaceDelta=sumYieldMap(palaceAdjacencyDeltaForTile(q,r,tile.buildings,afterRecords,currentAge));
+  const palaceDelta=weightedYieldTotal(palaceAdjacencyDeltaForTile(q,r,tile.buildings,afterRecords,currentAge));
+  const quarterBefore=quarterBonusYieldMap(tile.buildings,q,r,currentAge);
+  const quarterAfter=quarterBonusYieldMap(afterRecords,q,r,currentAge);
+  const quarterDelta=weightedYieldTotal(quarterAfter)-weightedYieldTotal(quarterBefore);
   const overbuild=firstPlacement.mode==="overbuild"||secondPlacement.mode==="overbuild";
-  const score=((firstYield+secondYield+terrainScore+neighborDelta+palaceDelta)*2.2
+  const score=((weightedYieldTotal(buildingAdjacencyYieldMap(first,neighborCounts))
+      +weightedYieldTotal(buildingTerrainYieldMap(first,tile,neighborCounts,q,r))
+      +weightedYieldTotal(buildingAdjacencyYieldMap(second,neighborCounts))
+      +weightedYieldTotal(buildingTerrainYieldMap(second,tile,neighborCounts,q,r))
+      +terrainScore+neighborDelta+palaceDelta+quarterDelta)*2.2
     +2*(BUILD_RADIUS+1-dist)*0.75)*proximityWeight
-    +4.5+8+(overbuild?2.5:0);
+    +4.5+8+(overbuild?2.5+currentStrategyContext().overbuildIncentive:0);
   return {
     q,r,afterRecords,score,neighborCounts,overbuild,uniquePair:true,valid:true,mode:"pair",
-    adjYield:firstYield+secondYield,
+    adjYield:firstYield+secondYield+sumYieldMap(quarterAfter)-sumYieldMap(quarterBefore),
     placementTerrainBonus:terrainScore,
     neighborAdjacencyDelta:neighborDelta
   };
 }
 
 // Evaluates how much total Wonder adjacency a Built Wonder at (q, r) provides to adjacent placed & future districts
+function canPlaceMountainWonderAt(q,r){
+  if(!currentStrategyContext().mountainWonder||getTileData(q,r).type!=="mountain")return false;
+  const key=hexKey(q,r);
+  return !findAllPlacedWonders().some(wonder=>
+    wonder.key!==key&&wonder.tile.type==="mountain");
+}
+
 function evaluateHexForWonder(q,r,options={}){
   const dist=hexDistance(0, 0, q, r);
   const isOuter=dist>BUILD_RADIUS;
   const proximityWeight=isOuter ? 0 : (dist===0?1:Math.max(0.55, 1 - (dist - 1) * 0.15));
   const neighborCounts=countNeighborFeatures(q, r);
   const tile=getTileData(q,r);
+  const context=currentStrategyContext();
+  const key=hexKey(q,r);
+  const mountainWonderAllowed=canPlaceMountainWonderAt(q,r);
   let placement={ok:true,overbuild:false,reason:""};
   if(q===0&&r===0)placement={ok:false,overbuild:false,reason:"CANNOT PLACE WONDERS ON PALACE."};
   else if(isOuter)placement={ok:false,overbuild:false,reason:"RING 4 IS OUTER ADJACENCY ONLY."};
   else if(tile.type==="river"||tile.type==="lake")placement={ok:false,overbuild:false,reason:"BUILT WONDERS CANNOT BE PLACED ON NAVIGABLE RIVERS OR LAKES."};
-  else if(BLOCKED_DISTRICT_TYPES.has(tile.type)||tile.hasResource)placement={ok:false,overbuild:false,reason:"CANNOT PLACE ON PALACE, MOUNTAIN, NATURAL WONDER OR RESOURCE."};
+  else if((BLOCKED_DISTRICT_TYPES.has(tile.type)&&!mountainWonderAllowed)||tile.hasResource)placement={ok:false,overbuild:false,reason:"CANNOT PLACE ON PALACE, MOUNTAIN, NATURAL WONDER OR RESOURCE."};
   else if(tile.isWonder&&!options.ignoreOccupancy)placement={ok:false,overbuild:false,reason:"A BUILT WONDER ALREADY OCCUPIES THIS TILE."};
   else if(tile.buildings.length>0&&!options.ignoreOccupancy)placement={ok:false,overbuild:false,reason:"A BUILT WONDER OCCUPIES THE WHOLE TILE."};
   const adjMap=emptyYieldMap();
@@ -2962,7 +3605,7 @@ function evaluateHexForWonder(q,r,options={}){
           bldgs.forEach(b=>{
             const wm=buildingAdjacencyYieldMap(b, SINGLE_WONDER_NEIGHBOR);
             addYieldMaps(adjMap, wm);
-            tileGain+=sumYieldMap(wm);
+            tileGain+=weightedYieldTotal(wm,context);
           });
           if(tileGain>0){
             placedGain+=tileGain;
@@ -3305,9 +3948,10 @@ function renderInspector(){
     activeBuildingRecords(tile.buildings,age).forEach(record=>{
       const building=BUILDING_BY_NAME.get(record.name);
       if(building){
-        placedAdj+=buildingAdjacencyOnNeighbors(building,nCounts,tile.type);
+        placedAdj+=buildingAdjacencyOnNeighbors(building,nCounts,tile,q,r);
       }
     });
+    placedAdj+=sumYieldMap(quarterBonusYieldMap(tile.buildings,q,r,age));
   }
   const dist=hexDistance(0,0,q,r);
   let inspectorEv=null;
@@ -3454,7 +4098,7 @@ function applyBrushToHex(q, r){
         placementNoticeIsWarning=true;
         return;
       }
-      if(BLOCKED_DISTRICT_TYPES.has(cur.type)||cur.hasResource){
+      if((BLOCKED_DISTRICT_TYPES.has(cur.type)&&!canPlaceMountainWonderAt(q,r))||cur.hasResource){
         placementNotice="CANNOT PLACE ON PALACE, MOUNTAIN, NATURAL WONDER OR RESOURCE.";
         placementNoticeIsWarning=true;
         return;
@@ -3522,6 +4166,7 @@ function activeSettlementBuildings(age){
 function calculateSettlementTacticalScore(age){
   const placed=activeSettlementBuildings(age);
   let score=0;
+  const context=currentStrategyContext();
   const buildingsByTile=new Map();
   placed.forEach(({q,r,tile,record})=>{
     const building=BUILDING_BY_NAME.get(record.name);
@@ -3529,18 +4174,40 @@ function calculateSettlementTacticalScore(age){
     const dist=hexDistance(0,0,q,r);
     const proximityWeight=dist===0?1:Math.max(0.55,1-(dist-1)*0.15);
     const neighborCounts=countNeighborFeatures(q,r,age);
-    const tileYield=buildingAdjacencyOnNeighbors(building,neighborCounts,tile.type)
-      +buildingTerrainPlacementBonus(building,tile.type);
+    const yields=emptyYieldMap();
+    addYieldMaps(yields,buildingAdjacencyYieldMap(building,neighborCounts));
+    addYieldMaps(yields,buildingTerrainYieldMap(building,tile,neighborCounts,q,r));
+    const tileYield=weightedYieldTotal(yields,context)+buildingTerrainPlacementBonus(building,tile.type);
     score+=(tileYield*2.2+(BUILD_RADIUS+1-dist)*0.75)*proximityWeight;
     const key=hexKey(q,r);
     if(!buildingsByTile.has(key))buildingsByTile.set(key,{q,r,records:[]});
     buildingsByTile.get(key).records.push(record);
   });
-  score+=sumYieldMap(palaceAdjacencyYieldMap(age))*2.2;
+  score+=weightedYieldTotal(palaceAdjacencyYieldMap(age),context)*2.2;
   buildingsByTile.forEach(({q,r,records})=>{
-    if(q===0&&r===0||records.length<2)return;
-    score+=4.5;
+    const active=activeBuildingRecords(records,age);
+    if(activeRecordsFormQuarter(active)){
+      const quarterYield=quarterBonusYieldMap(active,q,r,age,context);
+      const proximityWeight=q===0&&r===0?1:Math.max(0.55,1-(hexDistance(0,0,q,r)-1)*0.15);
+      score+=weightedYieldTotal(quarterYield,context)*2.2*proximityWeight;
+    }
+    if((q!==0||r!==0)&&records.length>=2)score+=4.5;
     if(isUniqueQuarterTile({buildings:records},age))score+=8;
+    if(context.specialistConcentration>0){
+      const neighborCounts=countNeighborFeatures(q,r,age);
+      const adjacency=active.reduce((sum,record)=>{
+        const building=BUILDING_BY_NAME.get(record.name);
+        if(!building)return sum;
+        const yields=emptyYieldMap();
+        addYieldMaps(yields,buildingAdjacencyYieldMap(building,neighborCounts));
+        addYieldMaps(yields,buildingTerrainYieldMap(building,getTileData(q,r),neighborCounts,q,r));
+        return sum+weightedYieldTotal(yields,context);
+      },0);
+      let affinity=1;
+      if(context.coastalSpecialist&&(neighborCounts.coast>0||getTileData(q,r).type==="coast"))affinity+=0.25;
+      if(context.mountainSpecialist&&neighborCounts.mountain>0)affinity+=0.25;
+      score+=Math.max(0,adjacency)**2*context.specialistConcentration*0.12*affinity;
+    }
   });
   return score;
 }
@@ -3550,7 +4217,7 @@ function compareHexCoords(a,b){
 }
 
 function adjacencyFamilyForSource(source){
-  if(["coast","river","fish"].includes(source))return "water";
+  if(["coast","river","fish","lake"].includes(source))return "water";
   if(["mountain","natural_wonder"].includes(source))return "mountain";
   if(source==="resource")return "resource";
   if(source==="desert")return "desert";
@@ -3558,15 +4225,47 @@ function adjacencyFamilyForSource(source){
   return null;
 }
 
+function effectiveBuildingAdjacencySources(building,context=currentStrategyContext()){
+  const roles=buildingRoleSet(building);
+  const sources=[];
+  building.adjRules.forEach(rule=>{
+    if(context.disabledAdj.some(item=>item.source===rule.source&&roles.includes(item.role)))return;
+    sources.push({
+      source:rule.source,
+      value:rule.value*context.yieldWeights[rule.yield]
+    });
+  });
+  context.extraAdj.forEach(rule=>{
+    if(!strategyBuildingTargetMatches(building,rule.target,context))return;
+    const yieldValue=strategyExtraYieldValues(building,rule.yield,rule.target)
+      .reduce((sum,item)=>sum+item.value*context.yieldWeights[item.yield],0);
+    if(yieldValue>0)sources.push({source:rule.source,value:rule.value*yieldValue});
+  });
+  return sources;
+}
+function strategyConditionFamily(condition){
+  if(["on_river","on_river_or_minor_river","on_or_adj_coast","adj_coast","not_on_or_adj_coast","on_or_adj_lake"].includes(condition))return "water";
+  if(condition==="adj_mountain"||condition==="adj_natural_wonder")return "mountain";
+  if(condition==="on_desert")return "desert";
+  if(condition==="on_vegetation")return "selfTerrain";
+  return null;
+}
 function computeTilePotentialMap(buildings=availableIndividualBuildings().filter(building=>building.age===activeEra()),age=activeEra()){
+  const context=currentStrategyContext();
   const demand={water:0,mountain:0,resource:0,desert:0,selfTerrain:0};
   buildings.forEach(building=>{
-    building.adjRules.forEach(rule=>{
+    effectiveBuildingAdjacencySources(building,context).forEach(rule=>{
       const family=adjacencyFamilyForSource(rule.source);
       if(family)demand[family]+=rule.value;
     });
     building.selfTerrainRules.forEach(rule=>{
       if(["vegetation","rough","flat"].includes(rule.source))demand.selfTerrain+=Math.max(rule.value,rule.scoreValue||0);
+    });
+    context.selfTileBonus.forEach(rule=>{
+      if(strategyBuildingTargetMatches(building,rule.target,context)){
+        const family=strategyConditionFamily(rule.condition);
+        if(family)demand[family]+=Math.max(0,sumYieldMap(rule.yields));
+      }
     });
     demand.selfTerrain+=buildingTerrainPlacementBonus(building,"rough");
   });
@@ -3577,7 +4276,7 @@ function computeTilePotentialMap(buildings=availableIndividualBuildings().filter
     const tile=getTileData(q,r);
     if(tile.isWonder||tile.hasResource||BLOCKED_DISTRICT_TYPES.has(tile.type))return;
     const neighbors=countNeighborFeatures(q,r,age);
-    const water={coast:neighbors.coast,river:neighbors.navigableRiver,fish:neighbors.fish};
+    const water={coast:neighbors.coast,river:neighbors.navigableRiver,fish:neighbors.fish,lake:neighbors.lake};
     const mountain={mountain:neighbors.mountain,naturalWonder:neighbors.naturalWonder};
     const selfTerrain={
       vegetation:tile.type==="vegetation"?1:0,
@@ -3591,7 +4290,7 @@ function computeTilePotentialMap(buildings=availableIndividualBuildings().filter
         &&!BLOCKED_DISTRICT_TYPES.has(neighborTile.type);
     }).length;
     const familyPotential={
-      water:water.coast+water.river+water.fish,
+      water:water.coast+water.river+water.fish+water.lake,
       mountain:mountain.mountain+mountain.naturalWonder,
       resource:neighbors.resource,
       desert:neighbors.desert,
@@ -3614,9 +4313,10 @@ function computeTilePotentialMap(buildings=availableIndividualBuildings().filter
 function autoPlacePriority(building){
   if(building.category==="Unique")return 0;
   if(isTerrainRestrictedAutoBuilding(building))return 1;
-  if(building.adjRules.some(rule=>adjacencyFamilyForSource(rule.source))
+  if(effectiveBuildingAdjacencySources(building).some(rule=>adjacencyFamilyForSource(rule.source))
     ||building.selfTerrainRules.some(rule=>["vegetation","rough","flat"].includes(rule.source)))return 2;
-  if(building.adjRules.some(rule=>["quarter","district","Culture","Happiness","Science","Gold","Military","Fortification"].includes(rule.source)))return 3;
+  if(effectiveBuildingAdjacencySources(building).some(rule=>
+    ["quarter","district","Culture","Happiness","Science","Gold","Military","Fortification"].includes(rule.source)))return 3;
   return 4;
 }
 
@@ -3679,7 +4379,7 @@ function orderAutoPlaceUnits(units,age){
     domain:countValidUnitTiles(unit,age),
     terrainDomain:countTerrainUnitTiles(unit,age),
     value:unit.buildings.reduce((sum,building)=>sum
-      +building.adjRules.reduce((adj,rule)=>adj+rule.value,0)
+      +effectiveBuildingAdjacencySources(building).reduce((adj,rule)=>adj+rule.value,0)
       +building.selfTerrainRules.reduce((self,rule)=>self+Math.max(rule.value,rule.scoreValue||0),0),0)
   })).sort((a,b)=>a.unit.priority-b.unit.priority
     ||(a.unit.priority===1?a.domain-b.domain:0)
@@ -3847,7 +4547,8 @@ function autoPlaceOpportunityWeight(building){
 function autoPlaceOpportunityCost(q,r,unit,evaluation,potentialMap,age){
   const potential=potentialMap.get(hexKey(q,r));
   if(!potential)return 0;
-  const gain=(evaluation.adjYield||0)+(evaluation.placementTerrainBonus||0);
+  const gain=weightedYieldTotal(evaluation.adjMap||emptyYieldMap())
+    +(evaluation.placementTerrainBonus||0);
   const weight=unit.buildings.reduce((total,building)=>total+autoPlaceOpportunityWeight(building),0)
     /unit.buildings.length;
   if(gain<=0.001)return potential.opportunityCost*weight*0.8;
@@ -3905,7 +4606,7 @@ function calculateAutoPlaceObjectiveScore(age,potentialMap){
     const counts=countNeighborFeatures(q,r,age);
     const realized=active.reduce((sum,record)=>{
       const building=BUILDING_BY_NAME.get(record.name);
-      return sum+(building?buildingAdjacencyOnNeighbors(building,counts,tile.type)
+      return sum+(building?buildingAdjacencyOnNeighbors(building,counts,tile,q,r)
         +buildingTerrainPlacementBonus(building,tile.type):0);
     },0);
     if(realized<=0.001)score-=potential.opportunityCost*0.35;
@@ -4045,12 +4746,13 @@ function refineAutoPlacements(age,potentialMap){
 function isAutoWonderCandidate(q,r){
   if((q===0&&r===0)||hexDistance(0,0,q,r)>BUILD_RADIUS)return false;
   const tile=getTileData(q,r);
-  return ALL_WONDER_TILES.includes(tile.type)&&tile.type!=="coast"
+  const placeableTerrain=tile.type==="mountain"?canPlaceMountainWonderAt(q,r):ALL_WONDER_TILES.includes(tile.type);
+  return placeableTerrain&&tile.type!=="coast"
     &&!tile.hasResource&&!tile.isWonder&&tile.buildings.length===0;
 }
 
 function wonderAdjacencyWeight(building){
-  return building.adjRules.some(rule=>rule.source==="built_wonder")?1.75:1;
+  return effectiveBuildingAdjacencySources(building).some(rule=>rule.source==="built_wonder")?1.75:1;
 }
 
 function wonderPotentialAtTile(q,r,pendingUnits,age){
@@ -4060,7 +4762,8 @@ function wonderPotentialAtTile(q,r,pendingUnits,age){
     const evaluation=evaluateAutoPlaceUnitAtTile(unit,q,r,age);
     if(!evaluation||!evaluation.valid)return;
     const gain=unit.buildings.reduce((sum,building)=>sum
-      +buildingWonderBonus(building)*wonderAdjacencyWeight(building)*2.2,0);
+      +weightedYieldTotal(buildingAdjacencyYieldMap(building,SINGLE_WONDER_NEIGHBOR))
+        *wonderAdjacencyWeight(building)*2.2,0);
     if(gain>0)options.push({unit,gain});
   });
   options.sort((a,b)=>b.gain-a.gain||a.unit.key.localeCompare(b.unit.key));
@@ -4101,7 +4804,9 @@ function autoPlaceWonders(age,plannedUnits,potentialMap){
         return sum+activeBuildingRecords(getTileData(neighbor.q,neighbor.r).buildings,age)
           .reduce((gain,record)=>{
             const building=BUILDING_BY_NAME.get(record.name);
-            return gain+(building?buildingWonderBonus(building)*2.2*proximityWeight:0);
+            return gain+(building?weightedYieldTotal(
+              buildingAdjacencyYieldMap(building,SINGLE_WONDER_NEIGHBOR)
+            )*2.2*proximityWeight:0);
           },0);
       },0);
       const futureGain=getHexNeighbors(q,r).reduce((sum,neighbor)=>{
@@ -4110,7 +4815,9 @@ function autoPlaceWonders(age,plannedUnits,potentialMap){
         if(neighborTile.isWonder)return sum;
         const placedGain=activeBuildingRecords(neighborTile.buildings,age).reduce((gain,record)=>{
           const building=BUILDING_BY_NAME.get(record.name);
-          return gain+(building?buildingWonderBonus(building)*2.2:0);
+          return gain+(building?weightedYieldTotal(
+            buildingAdjacencyYieldMap(building,SINGLE_WONDER_NEIGHBOR)
+          )*2.2:0);
         },0);
         const key=hexKey(neighbor.q,neighbor.r);
         if(!futurePotentialCache.has(key)){
@@ -4687,6 +5394,7 @@ try {
   initHexMapControls();
   initAdjacencyControls();
   initSelectors();
+  initStrategyControls();
 } catch (error) {
   console.error("Failed to initialize Civilization VII District Planner:", error);
 }
