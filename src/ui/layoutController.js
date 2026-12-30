@@ -9,6 +9,7 @@ export function initLayoutController() {
   const bottomButtons = [...document.querySelectorAll("[data-layout-open]")];
   let openPanel = null;
 
+  const clearButton = document.querySelector('.edit-mode-btn[data-brush="clear"]');
   const selectTab = name => {
     tabs.forEach(tab => {
       const active = tab.dataset.layoutTab === name;
@@ -16,6 +17,16 @@ export function initLayoutController() {
       tab.setAttribute("aria-selected", String(active));
     });
     panels.forEach(panel => panel.classList.toggle("active", panel.dataset.layoutPanel === name));
+    if (clearButton) {
+      const buildingsMode = name === "buildings";
+      const label = buildingsMode ? "CLEAR BUILDING" : "CLEAR TERRAIN";
+      clearButton.querySelector("span").textContent = label;
+      clearButton.title = buildingsMode
+        ? "Remove buildings and built wonders, keeping terrain and resources."
+        : "Clear terrain only on tiles without buildings, wonders, or improvements.";
+      clearButton.setAttribute("aria-label", clearButton.title);
+    }
+    window.dispatchEvent(new CustomEvent("planner:layout-tab-change", { detail: { name } }));
   };
   tabs.forEach(tab => tab.addEventListener("click", () => selectTab(tab.dataset.layoutTab)));
   const status = document.getElementById("placingStatus");
@@ -78,25 +89,6 @@ export function initLayoutController() {
   backdrop.addEventListener("click", closeMobile);
   window.addEventListener("keydown", event => {
     if (event.key === "Escape") closeMobile();
-  });
-
-  const capital = document.getElementById("capitalToggleBtn");
-  const strategyCapital = document.getElementById("strategyCapital");
-  const syncCapital = () => {
-    const active = strategyCapital.checked;
-    capital.setAttribute("aria-pressed", String(active));
-  };
-  capital.addEventListener("click", () => {
-    strategyCapital.checked = !strategyCapital.checked;
-    strategyCapital.dispatchEvent(new Event("change"));
-    syncCapital();
-  });
-  strategyCapital.addEventListener("change", syncCapital);
-  syncCapital();
-
-  document.getElementById("resetMapBtn").addEventListener("click", () => {
-    localStorage.removeItem("civ7_district_planner_v2");
-    location.reload();
   });
 
   const leftReopen = document.createElement("button");

@@ -18,6 +18,62 @@ export function isUniqueQuarterTile(tile, currentAge) {
   return Boolean(pair && pair.partner.name === active[1].name);
 }
 
+export function clearBuildingTile(q, r, sourceTile) {
+  const tile = sourceTile && typeof sourceTile === "object" ? sourceTile : {};
+  const isCenter = q === 0 && r === 0;
+  const cleared = {
+    ...tile,
+    type: isCenter ? "center" : (tile.type || "empty"),
+    hasResource: isCenter ? false : Boolean(tile.hasResource),
+    resourceType: isCenter || !tile.hasResource ? null : (tile.resourceType || "generic"),
+    buildings: [],
+    isWonder: false,
+    specialists: 0
+  };
+  delete cleared.placedAge;
+  delete cleared.isAgeless;
+  delete cleared.autoPlaced;
+  return { ok: true, tile: cleared };
+}
+
+export function clearTerrainTile(q, r, sourceTile) {
+  const tile = sourceTile && typeof sourceTile === "object" ? sourceTile : {};
+  const hasImprovement = Boolean(tile.improvement || tile.hasImprovement
+    || (Array.isArray(tile.improvements) && tile.improvements.length));
+  if ((q === 0 && r === 0) || tile.isWonder || tile.type === "wonder"
+    || (Array.isArray(tile.buildings) && tile.buildings.length) || hasImprovement) {
+    return { ok: false, reason: "CLEAR TERRAIN ONLY WORKS ON UNOCCUPIED TILES." };
+  }
+  return {
+    ok: true,
+    tile: {
+      type: "empty",
+      hasResource: false,
+      resourceType: null,
+      isDesert: false,
+      buildings: [],
+      isWonder: false,
+      specialists: 0
+    }
+  };
+}
+
+export function resetSettlementHexData() {
+  return {
+    "0,0": {
+      type: "center",
+      hasResource: false,
+      resourceType: null,
+      isDesert: false,
+      buildings: [],
+      placedAge: null,
+      isAgeless: false,
+      isWonder: false,
+      specialists: 0
+    }
+  };
+}
+
 export function clearDistrictsForEra(sourceTiles, currentAge) {
   const tiles = Object.fromEntries(Object.entries(sourceTiles).map(([key, tile]) => [
     key,

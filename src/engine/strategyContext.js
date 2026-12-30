@@ -96,7 +96,6 @@ export function normalizeStrategyState(raw) {
     naturalWonder: Object.prototype.hasOwnProperty.call(STRATEGY_NATURAL_WONDERS, source.naturalWonder)
       ? source.naturalWonder
       : "generic",
-    specialistLevel: Math.max(0, Math.min(3, Number(source.specialistLevel) || 0)),
-    isCapital: source.isCapital !== false
+    specialistLevel: Math.max(0, Math.min(3, Number(source.specialistLevel) || 0))
   };
 }

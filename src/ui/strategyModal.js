@@ -70,8 +70,6 @@ function renderStrategyControls(){
   });
   const specialist=domRefs.get("strategySpecialistLevel");
   if(specialist)specialist.value=String(strategy.value.specialistLevel);
-  const capital=domRefs.get("strategyCapital");
-  if(capital)capital.checked=strategy.value.isCapital;
   renderVisualSelector("strategyLeaderPicker",STRATEGY_LEADERS,strategy.value.leader,"leader");
   renderVisualSelector("strategyCivPicker",
     (CIVILIZATIONS[domRefs.get("eraSelect").value]||[]).map(name=>({name,era:domRefs.get("eraSelect").value})),
@@ -104,7 +102,7 @@ function getStrategyBonusCount(){
   return Number(Boolean(strategy.value.leader))+Number(Boolean(strategy.value.civilization))
     +Number(strategy.value.focus!=="balanced")+strategy.value.options.length
     +strategy.value.builtWonders.length+Number(strategy.value.naturalWonder!=="generic")
-    +Number(strategy.value.specialistLevel>0)+Number(!strategy.value.isCapital);
+    +Number(strategy.value.specialistLevel>0);
 }
 function updateStrategyCivilizations(){
   const era=domRefs.get("eraSelect").value;
@@ -141,7 +139,6 @@ function applyStrategyControlState(syncMainCiv=false){
     civilization:strategy.value.civilization,
     focus:domRefs.get("strategyFocus").value,
     specialistLevel:domRefs.get("strategySpecialistLevel").value,
-    isCapital:domRefs.get("strategyCapital").checked,
     naturalWonder:document.querySelector("[data-strategy-natural-wonder]:checked")?.value||"generic",
     options:[...document.querySelectorAll("[data-strategy-option]:checked")].map(input=>input.dataset.strategyOption),
     builtWonders:[...document.querySelectorAll("[data-strategy-wonder]:checked")].map(input=>input.dataset.strategyWonder)
@@ -196,7 +193,7 @@ function initStrategyControls(){
   domRefs.get("strategyOptions").addEventListener("change",()=>applyStrategyControlState());
   domRefs.get("strategyWonderOptions").addEventListener("change",()=>applyStrategyControlState());
   domRefs.get("strategyNaturalWonderOptions").addEventListener("change",()=>applyStrategyControlState());
-  ["strategyFocus","strategySpecialistLevel","strategyCapital"]
+  ["strategyFocus","strategySpecialistLevel"]
     .forEach(id=>domRefs.get(id).addEventListener("change",()=>applyStrategyControlState()));
   domRefs.get("eraSelect").addEventListener("change",updateStrategyCivilizations);
 }

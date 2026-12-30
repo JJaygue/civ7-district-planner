@@ -191,5 +191,5 @@ export const STRATEGY_NATURAL_WONDERS={
 };
 export const DEFAULT_STRATEGY_STATE={
   leader:"",civilization:"",focus:"balanced",options:[],builtWonders:[],
-  naturalWonder:"generic",specialistLevel:0,isCapital:true
+  naturalWonder:"generic",specialistLevel:0
 };

@@ -2,7 +2,7 @@ import { BUILD_RADIUS, HEX_SIZE } from "../data/mapConstants.js";
 import { allHexCoords, axialToPixel, hexDistance, hexKey, hexPolygonPoints } from "../engine/hexGrid.js";
 
 export function createBoardRenderer(dependencies){
-  const {BUILDING_BY_NAME,activeEra,adjacencyFallbackSvg,domRefs,evaluateHexForBuilding,evaluateHexForWonder,fallbackSvg,findAllPlacedWonders,getOptimalHexKeys,getTileBuildings,getTileData,iconUrl,lakeTerrainFallbackSvg,renderDistrictPicker,safeAttrJsString,tileEraStatus,tileFillColor,getActiveBuildingName,getSelectedHexKey,escapeHtml,buildingAgeStatus}=dependencies;
+  const {BUILDING_BY_NAME,activeEra,adjacencyFallbackSvg,domRefs,evaluateHexForBuilding,evaluateHexForWonder,fallbackSvg,findAllPlacedWonders,getOptimalHexKeys,getTileBuildings,getTileData,iconUrl,lakeTerrainFallbackSvg,renderDistrictPicker,safeAttrJsString,tileEraStatus,tileFillColor,getActiveBuildingName,getSelectedHexKey,escapeHtml,buildingAgeStatus,getIsCapital,getActiveBrush,isBuildingsMode}=dependencies;
 function renderHexMap(){
   const svg=domRefs.get("hexSvg");
   const age=activeEra();
@@ -30,9 +30,12 @@ function renderHexMap(){
     const isCenter=q===0&&r===0;
     const isOptimal=optimalSet.has(key);
     const isSelected=key===getSelectedHexKey();
+    const clearTerrainBlocked=getActiveBrush()==="clear"&&!isBuildingsMode()
+      &&(isCenter||tile.isWonder||tile.type==="wonder"||tile.buildings?.length||tile.improvement||tile.hasImprovement||tile.improvements?.length);
 
     const cellClasses=["hex-cell"];
     if(ev.isOuter)cellClasses.push("is-outer-ring");
+    if(clearTerrainBlocked)cellClasses.push("is-clear-blocked");
     const activeSelection=getActiveBuildingName();
     if(activeSelection && stateIsPlacementMode(activeSelection, ev)){
       cellClasses.push(ev.valid?"hex-valid-target":"hex-invalid-target");
@@ -61,14 +64,17 @@ function renderHexMap(){
     parts.push('<polygon class="hex-fill" points="'+hexPolygonPoints(0, 0, HEX_SIZE)+'" fill="'+tileFillColor(tile, isOptimal, ev.isOuter, eraStatus)+'"></polygon>');
 
     if(isCenter){
+      const centerIcon=getIsCapital()?"assets/buildings/palace.webp":adjacencyFallbackSvg("City Hall");
       if(!individualBuildings.length){
         const imgSize=36;
         const palaceFallback=safeAttrJsString(adjacencyFallbackSvg("Palace"));
-        parts.push('<image class="hex-bg-img center-icon" href="assets/buildings/palace.webp" onerror="this.onerror=null;this.setAttribute(\'href\','+palaceFallback+')" preserveAspectRatio="xMidYMid meet" x="'+(-imgSize/2).toFixed(1)+'" y="-18" width="'+imgSize+'" height="'+imgSize+'" clip-path="url(#hex-clip)"></image>');
+        const centerFallback=getIsCapital()?' onerror="this.onerror=null;this.setAttribute(\'href\','+palaceFallback+')"':"";
+        parts.push('<image class="hex-bg-img center-icon'+(getIsCapital()?"":" is-city-hall")+'" href="'+escapeHtml(centerIcon)+'"'+centerFallback+' preserveAspectRatio="xMidYMid meet" x="'+(-imgSize/2).toFixed(1)+'" y="-18" width="'+imgSize+'" height="'+imgSize+'" clip-path="url(#hex-clip)"></image>');
       }else{
         const palaceFallback=safeAttrJsString(adjacencyFallbackSvg("Palace"));
         const palaceSize=36;
-        parts.push('<image class="hex-bg-img center-icon" href="assets/buildings/palace.webp" onerror="this.onerror=null;this.setAttribute(\'href\','+palaceFallback+')" preserveAspectRatio="xMidYMid meet" x="-36" y="-18" width="'+palaceSize+'" height="'+palaceSize+'" clip-path="url(#hex-clip)"></image>');
+        const centerFallback=getIsCapital()?' onerror="this.onerror=null;this.setAttribute(\'href\','+palaceFallback+')"':"";
+        parts.push('<image class="hex-bg-img center-icon'+(getIsCapital()?"":" is-city-hall")+'" href="'+escapeHtml(centerIcon)+'"'+centerFallback+' preserveAspectRatio="xMidYMid meet" x="-36" y="-18" width="'+palaceSize+'" height="'+palaceSize+'" clip-path="url(#hex-clip)"></image>');
         const building=individualBuildings[0];
         const record=tile.buildings.find(item=>item.name===building.name);
         const status=buildingAgeStatus(record,age);
@@ -128,6 +134,9 @@ function renderHexMap(){
 
     if(tile.isDesert){
       parts.push('<text x="-26" y="-25" fill="#edc979" stroke="#15110a" stroke-width="2" paint-order="stroke" font-size="7" font-weight="800">DES</text>');
+    }
+    if(clearTerrainBlocked){
+      parts.push('<text class="hex-clear-blocked-tag" x="0" y="22">CLEAR BLOCKED</text>');
     }
     if(tile.resourceType==="fish"){
       parts.push('<text x="16" y="-25" fill="#a0f0e5" stroke="#10232a" stroke-width="2" paint-order="stroke" font-size="7" font-weight="800">FISH</text>');

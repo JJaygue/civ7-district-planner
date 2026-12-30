@@ -2,7 +2,7 @@ import * as MapConstants from "../data/mapConstants.js";
 import * as BuildingCatalog from "../data/buildings.js";
 import * as StrategyCatalog from "../data/strategyCatalog.js";
 import { buildStrategyContext as buildStrategyContextFromCatalog, normalizeStrategyState as normalizeStrategyStateFromCatalog } from "../engine/strategyContext.js";
-import { clearDistrictsForEra, createPlacementEngine, isUniqueQuarterTile as isUniqueQuarterTileFromPlacement } from "../engine/placement.js";
+import { clearBuildingTile, clearDistrictsForEra, clearTerrainTile, createPlacementEngine, isUniqueQuarterTile as isUniqueQuarterTileFromPlacement } from "../engine/placement.js";
 import { createYieldEngine } from "../engine/yields.js";
 import { autoPlaceCurrentEra as runAutoPlaceCurrentEra } from "../engine/autoPlace.js";
 import { createDomRefs } from "./domRefs.js";
@@ -90,6 +90,7 @@ const terrainTagRules=[
 ];
 let cachedStrategyState=null;
 let cachedStrategyContext=null;
+let cachedStrategyCapital=null;
 
 function isUniqueQuarterTile(tile,currentAge=activeEra()){
   return isUniqueQuarterTileFromPlacement(tile,currentAge);
@@ -112,10 +113,10 @@ function isWarehouse(b){return b.types.some(t=>t.includes("Warehouse"))}
 
 // Axial hexagonal coordinate helpers
 function connectedUrbanTileKeys(){
-  return connectedUrbanTileKeysInMap(activeSettlement().tiles);
+  return connectedUrbanTileKeysInMap(activeSettlement().hexData);
 }
 function isConnectedUrbanPlacement(q,r,connected=connectedUrbanTileKeys()){
-  return isConnectedUrbanPlacementInMap(q,r,connected,activeSettlement().tiles);
+  return isConnectedUrbanPlacementInMap(q,r,connected,activeSettlement().hexData);
 }
 // Settlement tile getters and setters
 
@@ -135,9 +136,11 @@ function buildStrategyContext(state){
   return buildStrategyContextFromCatalog(state);
 }
 function currentStrategyContext(){
-  if(cachedStrategyState!==state.strategy){
+  const isCapital=activeSettlement().isCapital;
+  if(cachedStrategyState!==state.strategy||cachedStrategyCapital!==isCapital){
     cachedStrategyState=state.strategy;
-    cachedStrategyContext=buildStrategyContext(state.strategy);
+    cachedStrategyCapital=isCapital;
+    cachedStrategyContext=buildStrategyContext({...state.strategy,isCapital});
   }
   return cachedStrategyContext;
 }
@@ -668,7 +671,7 @@ function buildingPlacementLabel(building){
 
 function findBuildingPosition(buildingName){
   buildingName=canonicalBuildingName(buildingName);
-  for(const key of Object.keys(activeSettlement().tiles)){
+  for(const key of Object.keys(activeSettlement().hexData)){
     const {q,r}=parseHexKey(key);
     const tile=getTileData(q,r);
     if(tile.buildings.some(record=>record.name===buildingName))return {key,q,r,tile};
@@ -932,7 +935,7 @@ function evaluateHexForWonder(q,r,options={}){
 }
 
 function findAllPlacedWonders(){
-  const tiles=activeSettlement().tiles;
+  const tiles=activeSettlement().hexData;
   const list=[];
   Object.keys(tiles).forEach(key=>{
     const t=tiles[key];
@@ -967,7 +970,7 @@ function renderDistrictPicker(){
   picker.innerHTML=html;
   const badge=domRefs.get("clusterQuotaBadge");
   if(badge){
-    const placed=Object.values(activeSettlement().tiles).reduce((sum,tile)=>{
+    const placed=Object.values(activeSettlement().hexData).reduce((sum,tile)=>{
       if(tile&&tile.buildings)sum+=tile.buildings.length;
       return sum;
     },0);
@@ -1033,11 +1036,11 @@ function tileFillColor(tileData, isOptimal, isOuter, eraStatus){
 }
 
 // Renders the 4-ring SVG hexagonal grid with muted Ring 4, exact #hex-clip terrain, unlimited Built Wonders, and era/specialist badges
-const boardRenderer=createBoardRenderer({BUILDING_BY_NAME,activeEra,adjacencyFallbackSvg,buildingAgeStatus,domRefs,escapeHtml,evaluateHexForBuilding,evaluateHexForWonder,fallbackSvg,findAllPlacedWonders,getOptimalHexKeys,getTileBuildings,getTileData,iconUrl,lakeTerrainFallbackSvg,renderDistrictPicker,safeAttrJsString,tileEraStatus,tileFillColor,getActiveBuildingName:()=>state.activeBuildingName,getSelectedHexKey:()=>state.selectedHexKey});
+const boardRenderer=createBoardRenderer({BUILDING_BY_NAME,activeEra,adjacencyFallbackSvg,buildingAgeStatus,domRefs,escapeHtml,evaluateHexForBuilding,evaluateHexForWonder,fallbackSvg,findAllPlacedWonders,getOptimalHexKeys,getTileBuildings,getTileData,iconUrl,lakeTerrainFallbackSvg,renderDistrictPicker,safeAttrJsString,tileEraStatus,tileFillColor,getActiveBuildingName:()=>state.activeBuildingName,getSelectedHexKey:()=>state.selectedHexKey,getIsCapital:()=>activeSettlement().isCapital,getActiveBrush:()=>state.activeBrush,isBuildingsMode:()=>document.querySelector('[data-layout-tab="buildings"].active')!==null});
 function renderHexMap(){boardRenderer.renderHexMap();renderInspector()}
 
 // Updates the right-hand tile inspector, specialist controls, and top candidate / placed-tile list
-const inspectorRenderer=createInspectorRenderer({BUILDING_BY_NAME,activeBuildingRecords,activeEra,activeRecordsFormQuarter,adjacencyFallbackSvg,buildingAdjacencyOnNeighbors,buildingAgeStatus,buildingRoleSet,canPlaceBuildingOnHex,connectedUrbanTileKeys,countNeighborFeatures,displayBuildingName,domRefs,emptyYieldMap,escapeHtml,evaluateHexForBuilding,evaluateHexForWonder,findAllPlacedWonders,findBuildingPosition,getTileData,getUniquePairFor,iconUrl,isUniqueQuarterTile,isUrbanConnectorTile,palaceAdjacencyYieldMap,quarterBonusYieldMap,sumYieldMap,getActiveBuildingName:()=>state.activeBuildingName,getSelectedHexKey:()=>state.selectedHexKey,getPlacementNotice:()=>state.placementNotice,getPlacementNoticeWarning:()=>state.placementNoticeIsWarning});
+const inspectorRenderer=createInspectorRenderer({BUILDING_BY_NAME,activeBuildingRecords,activeEra,activeRecordsFormQuarter,adjacencyFallbackSvg,buildingAdjacencyOnNeighbors,buildingAgeStatus,buildingRoleSet,canPlaceBuildingOnHex,connectedUrbanTileKeys,countNeighborFeatures,displayBuildingName,domRefs,emptyYieldMap,escapeHtml,evaluateHexForBuilding,evaluateHexForWonder,findAllPlacedWonders,findBuildingPosition,getTileData,getUniquePairFor,iconUrl,isUniqueQuarterTile,isUrbanConnectorTile,palaceAdjacencyYieldMap,quarterBonusYieldMap,sumYieldMap,getActiveBuildingName:()=>state.activeBuildingName,getSelectedHexKey:()=>state.selectedHexKey,getPlacementNotice:()=>state.placementNotice,getPlacementNoticeWarning:()=>state.placementNoticeIsWarning,getIsCapital:()=>activeSettlement().isCapital});
 function renderInspector(){inspectorRenderer.renderInspector()}
 // Applies the selected terrain, resource, or urban district / wonder brush to hex (q, r)
 
@@ -1049,13 +1052,13 @@ function calculateSettlementTacticalScore(age){
 }
 function autoPlaceCurrentEra(){
   const result=runAutoPlaceCurrentEra({
-    tiles:activeSettlement().tiles,
+    tiles:activeSettlement().hexData,
     era:activeEra(),
     buildings:availableIndividualBuildings(),
     strategyContext:currentStrategyContext(),
-    isCapital:currentStrategyContext().isCapital
+    isCapital:activeSettlement().isCapital
   });
-  if(result.success)store.replaceActiveTiles(result.tiles);
+  if(result.success)store.replaceActiveHexData(result.tiles);
   if(!result.success){
     state.placementNoticeIsWarning=true;
     if(result.reason==="disconnected"){
@@ -1087,12 +1090,34 @@ function autoPlaceCurrentEra(){
   renderHexMap();
   refreshClustersOnly();
 }
-function syncSettlementSelect(){
-  const sel=domRefs.get("settlementSelect");
-  sel.innerHTML=Object.values(state.settlements).map(s=>'<option value="'+escapeHtml(s.id)+'">'+escapeHtml(s.name)+'</option>').join("");
-  sel.value=state.activeSettlementId;
-  const delBtn=domRefs.get("deleteSettlementBtn");
-  if(delBtn)delBtn.disabled=Object.keys(state.settlements).length<=1;
+function syncSettlementBar(){
+  const bar=domRefs.get("settlementBar");
+  const active=activeSettlement();
+  const canDelete=state.settlements.length>1;
+  bar.innerHTML=state.settlements.map(settlement=>{
+    const icon=settlement.isCapital
+      ?'<img src="assets/buildings/palace.webp" alt="" width="24" height="24">'
+      :'<span class="settlement-role-icon" aria-label="City Hall">CH</span>';
+    return '<div class="settlement-chip'+(settlement.id===active.id?" is-active":"")+(settlement.isCapital?" is-capital":"")+'">'+
+      '<button type="button" class="settlement-select-btn" data-select-settlement="'+escapeHtml(settlement.id)+'" aria-label="'+(settlement.isCapital?"Capital":"City Hall")+' settlement '+escapeHtml(settlement.name)+'" aria-current="'+(settlement.id===active.id?"page":"false")+'">'+
+      icon+'<span>'+escapeHtml(settlement.name)+'</span></button>'+
+      '<button type="button" class="settlement-edit-btn" data-edit-settlement="'+escapeHtml(settlement.id)+'" aria-label="Rename '+escapeHtml(settlement.name)+'" title="Rename settlement">✎</button>'+
+      (canDelete?'<button type="button" class="settlement-delete-btn" data-delete-settlement="'+escapeHtml(settlement.id)+'" aria-label="Delete '+escapeHtml(settlement.name)+'" title="Delete settlement">×</button>':"")+
+      '</div>';
+  }).join("")+
+    '<button type="button" class="settlement-action-btn" id="newSettlementBtn">+ NEW CITY</button>'+
+    '<button type="button" class="settlement-action-btn set-capital-btn" id="setCapitalBtn"'+(active.isCapital?' disabled aria-pressed="true"':' aria-pressed="false"')+'>SET CAPITAL</button>';
+  const capitalButton=domRefs.get("capitalToggleBtn");
+  capitalButton.textContent=active.isCapital?"CAPITAL · PALACE":"SET CAPITAL";
+  capitalButton.setAttribute("aria-pressed",String(active.isCapital));
+}
+function refreshSettlementViews(){
+  cachedStrategyState=null;
+  cachedStrategyCapital=null;
+  syncSettlementBar();
+  renderHexMap();
+  refreshClustersOnly();
+  saveState();
 }
 
 const brushController=createBrushController({
@@ -1100,81 +1125,61 @@ const brushController=createBrushController({
   activeEra,findBuildingPosition,resolveBuildingPlacementOnTile,
   canPlaceBuildingOnHex,canPlaceMountainWonderAt,findAllPlacedWonders,
   displayBuildingName,renderHexMap,refreshClustersOnly,renderInspector,
-  BUILDING_BY_NAME,buildingRecordFromCatalog
+  BUILDING_BY_NAME,buildingRecordFromCatalog,clearBuildingTile,clearTerrainTile,
+  isBuildingsMode:()=>document.querySelector('[data-layout-tab="buildings"].active')!==null
 });
 
 function initHexMapControls(){
-  syncSettlementSelect();
-  domRefs.get("settlementSelect").addEventListener("change",e=>{
-    store.setActiveSettlement(e.target.value);
-    state.selectedHexKey="0,0";
-    state.placementNotice="";
-    saveState();
-    renderHexMap();
-    refreshClustersOnly();
-  });
-
-  domRefs.get("addSettlementBtn").addEventListener("click",()=>{
-    store.createSettlement("SETTLEMENT "+state.settlementCounter+" · OUTPOST");
-    state.selectedHexKey="0,0";
-    state.placementNotice="";
-    syncSettlementSelect();
-    saveState();
-    renderHexMap();
-    refreshClustersOnly();
-  });
-
-  // Settlement rename controls
-  const renameBox=domRefs.get("settlementRenameBox");
-  const renameInput=domRefs.get("settlementRenameInput");
-  const renameBtn=domRefs.get("renameSettlementBtn");
-  function openRenameBox(){
-    renameInput.value=activeSettlement().name;
-    renameBox.hidden=false;
-    renameBtn.hidden=true;
-    renameInput.focus();
-    renameInput.select();
+  syncSettlementBar();
+  const settlementBar=domRefs.get("settlementBar");
+  function renameSettlement(id){
+    const settlement=state.settlements.find(item=>item.id===id);
+    if(!settlement)return;
+    const name=window.prompt("Rename settlement",settlement.name);
+    if(name!==null&&store.renameSettlement(id,name)){
+      state.placementNotice="";
+      refreshSettlementViews();
+    }
   }
-  function closeRenameBox(){
-    renameBox.hidden=true;
-    renameBtn.hidden=false;
-  }
-  function commitRename(){
-    const cleaned=renameInput.value.trim().toUpperCase();
-    if(cleaned){
-      store.renameActiveSettlement(cleaned);
-      syncSettlementSelect();
-      saveState();
-      state.placementNotice="RENAMED SETTLEMENT TO "+cleaned+".";
+  settlementBar.addEventListener("click",event=>{
+    const select=event.target.closest("[data-select-settlement]");
+    const rename=event.target.closest("[data-edit-settlement]");
+    const remove=event.target.closest("[data-delete-settlement]");
+    if(select&&store.selectSettlement(select.dataset.selectSettlement)){
+      state.placementNotice="";
+      refreshSettlementViews();
+    }else if(rename){
+      renameSettlement(rename.dataset.editSettlement);
+    }else if(remove&&store.deleteSettlement(remove.dataset.deleteSettlement)){
+      state.placementNotice="SETTLEMENT DELETED.";
       state.placementNoticeIsWarning=false;
-      renderInspector();
+      refreshSettlementViews();
+    }else if(event.target.closest("#newSettlementBtn")){
+      store.addSettlement();
+      state.placementNotice="";
+      refreshSettlementViews();
+    }else if(event.target.closest("#setCapitalBtn")){
+      store.setCapitalSettlement(activeSettlement().id);
+      state.placementNotice=activeSettlement().name.toUpperCase()+" IS NOW THE CAPITAL.";
+      state.placementNoticeIsWarning=false;
+      refreshSettlementViews();
     }
-    closeRenameBox();
-  }
-  renameBtn.addEventListener("click",openRenameBox);
-  domRefs.get("saveRenameBtn").addEventListener("click",commitRename);
-  domRefs.get("cancelRenameBtn").addEventListener("click",closeRenameBox);
-  renameInput.addEventListener("keydown",e=>{
-    if(e.key==="Enter"){e.preventDefault();commitRename()}
-    else if(e.key==="Escape"){e.preventDefault();closeRenameBox()}
   });
-
-  domRefs.get("deleteSettlementBtn").addEventListener("click",()=>{
-    const ids=Object.keys(state.settlements);
-    if(ids.length<=1){
-      state.placementNotice="AT LEAST ONE SETTLEMENT MUST REMAIN.";
-      state.placementNoticeIsWarning=true;
-      renderInspector();
-      return;
-    }
-    store.deleteActiveSettlement();
-    state.selectedHexKey="0,0";
-    state.placementNotice="SETTLEMENT DELETED.";
+  settlementBar.addEventListener("dblclick",event=>{
+    const select=event.target.closest("[data-select-settlement]");
+    if(select)renameSettlement(select.dataset.selectSettlement);
+  });
+  domRefs.get("capitalToggleBtn").addEventListener("click",()=>{
+    store.setCapitalSettlement(activeSettlement().id);
+    refreshSettlementViews();
+  });
+  domRefs.get("resetMapBtn").addEventListener("click",()=>{
+    const settlement=activeSettlement();
+    if(!window.confirm("Reset the map for "+settlement.name+"? Other cities and strategy will be kept."))return;
+    store.resetActiveSettlement();
+    state.placementNotice="RESET "+settlement.name.toUpperCase()+" MAP.";
     state.placementNoticeIsWarning=false;
-    syncSettlementSelect();
-    saveState();
-    renderHexMap();
-    refreshClustersOnly();
+    refreshSettlementViews();
   });
 
   domRefs.get("autoPlaceBtn").addEventListener("click",autoPlaceCurrentEra);
@@ -1271,8 +1276,8 @@ function initMobilePanels(){
 
 function clearDistrictsForActiveEra(){
   const currentAge=activeEra();
-  const result=clearDistrictsForEra(activeSettlement().tiles,currentAge);
-  store.replaceActiveTiles(result.tiles);
+  const result=clearDistrictsForEra(activeSettlement().hexData,currentAge);
+  store.replaceActiveHexData(result.tiles);
   state.placementNotice="CLEARED "+result.removedBuildings+" "+(result.removedBuildings===1?"BUILDING":"BUILDINGS")+
     " AND "+result.removedWonders+" "+(result.removedWonders===1?"WONDER":"WONDERS")+" FROM "+currentAge+".";
   state.placementNoticeIsWarning=false;

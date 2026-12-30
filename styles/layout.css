@@ -171,7 +171,7 @@ main { display: flex; height: calc(100dvh - 52px); min-height: 0; flex: 1; overf
   font-weight: 850;
   letter-spacing: .08em;
 }
-.controls select, .settlement-select, .settlement-rename-input, .strategy-field select, .strategy-field input {
+.controls select, .strategy-field select, .strategy-field input {
   width: 100%;
   min-width: 0;
   height: 38px;
@@ -237,8 +237,71 @@ main { display: flex; height: calc(100dvh - 52px); min-height: 0; flex: 1; overf
   background: #0a0f15;
   box-shadow: var(--shadow);
 }
-.hex-map-heading, .hex-eval-bar, .cluster-quota-badge, .settlement-bar, .hex-legend, .mobile-only, .planner { display: none; }
+.hex-map-heading, .hex-eval-bar, .cluster-quota-badge, .hex-legend, .mobile-only, .planner { display: none; }
 .hex-workspace { display: flex; min-width: 0; min-height: 0; flex: 1; }
+.settlement-bar {
+  display: flex;
+  min-width: 0;
+  min-height: 46px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  background: #0b1016;
+  scrollbar-width: thin;
+}
+.settlement-chip {
+  display: flex;
+  min-height: 34px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel-soft);
+}
+.settlement-chip.is-active { border-color: var(--science); }
+.settlement-chip.is-capital { border-color: var(--gold-soft); }
+.settlement-chip.is-capital.is-active { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(212,175,55,.2); }
+.settlement-select-btn, .settlement-edit-btn, .settlement-delete-btn, .settlement-action-btn {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  color: var(--text);
+  background: transparent;
+  font-size: .56rem;
+  font-weight: 850;
+  white-space: nowrap;
+}
+.settlement-select-btn { max-width: 180px; }
+.settlement-select-btn span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.settlement-select-btn img { width: 24px; height: 24px; min-width: 24px; min-height: 24px; }
+.settlement-role-icon {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  place-items: center;
+  border: 1px solid #6d91a7;
+  border-radius: 50%;
+  color: #b9d8e8;
+  background: #203341;
+  font-size: .48rem;
+}
+.settlement-chip.is-capital .settlement-select-btn { color: var(--gold); }
+.settlement-edit-btn, .settlement-delete-btn { width: 34px; padding: 0; color: var(--muted); font-size: .88rem; }
+.settlement-edit-btn:hover, .settlement-delete-btn:hover { color: var(--gold); background: rgba(212,175,55,.1); }
+.settlement-action-btn { flex: 0 0 auto; border: 1px solid var(--line); background: var(--panel); }
+.settlement-action-btn:hover, .settlement-action-btn:focus-visible { border-color: var(--gold); color: var(--gold); }
+.settlement-action-btn:disabled { color: var(--gold); border-color: var(--gold-soft); cursor: default; }
 .map-column { display: flex; min-width: 0; min-height: 0; flex: 1; }
 .hex-stage-box {
   position: relative;
@@ -254,6 +317,9 @@ main { display: flex; height: calc(100dvh - 52px); min-height: 0; flex: 1; overf
     linear-gradient(180deg, #0b1017, #080b10);
 }
 .hex-svg { display: block; width: 100%; height: 100%; min-height: 560px; }
+.hex-cell.is-clear-blocked { cursor: not-allowed; }
+.hex-cell.is-clear-blocked .hex-border { stroke: #e0796c; stroke-dasharray: 4 3; }
+.hex-clear-blocked-tag { fill: #ffc2bd; stroke: #1b1112; stroke-width: 2px; paint-order: stroke; font-size: 6px; font-weight: 900; text-anchor: middle; }
 
 .inspector-scroll { min-height: 0; flex: 1; overflow-y: auto; }
 .inspector-card { margin: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel-soft); }
@@ -343,7 +409,7 @@ main { display: flex; height: calc(100dvh - 52px); min-height: 0; flex: 1; overf
   body .era-button span { display: none; }
   body .era-button img { width: 28px; height: 28px; }
   body .hud-button { flex: 0 0 auto; padding: 0 9px; }
-  #capitalToggleBtn, #clearEraBtn, body #resetMapBtn { display: none; }
+  #capitalToggleBtn, body #resetMapBtn { display: none; }
   body main #planner { display: flex; min-height: 0; grid-template-columns: none; padding: 6px; }
   body .control-panel, body .inspector-panel {
     position: fixed;

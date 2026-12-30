@@ -3,14 +3,15 @@ export function createBrushController(dependencies) {
     state, domRefs, BLOCKED_DISTRICT_TYPES, hexDistance, getTileData, setTileData,
     activeEra, findBuildingPosition, resolveBuildingPlacementOnTile,
     canPlaceBuildingOnHex, canPlaceMountainWonderAt, findAllPlacedWonders,
-    displayBuildingName, renderHexMap, refreshClustersOnly, renderInspector
+    displayBuildingName, renderHexMap, refreshClustersOnly, renderInspector,
+    clearBuildingTile,clearTerrainTile,isBuildingsMode
   } = dependencies;
 
   function applyBrushToHex(q, r) {
     state.placementNotice = "";
     state.placementNoticeIsWarning = false;
     if (state.activeBrush === "inspect") return;
-    if (q === 0 && r === 0 && state.activeBrush !== "district") return;
+    if (q === 0 && r === 0 && state.activeBrush !== "district" && state.activeBrush !== "clear") return;
     const cur = getTileData(q, r);
     const emptyDistrict = { isWonder: false, buildings: [], specialists: 0 };
     if (state.activeBrush === "mountain") setTileData(q, r, { type: "mountain", hasResource: false, resourceType: null, ...emptyDistrict });
@@ -19,7 +20,20 @@ export function createBrushController(dependencies) {
       setTileData(q, r, { type: state.activeBrush, hasResource: cur.hasResource, resourceType: cur.resourceType, ...emptyDistrict });
     } else if (state.activeBrush === "resource") paintResource(q, r, cur);
     else if (state.activeBrush === "desert") setTileData(q, r, { ...cur, isDesert: !cur.isDesert });
-    else if (state.activeBrush === "clear") setTileData(q, r, { type: "empty", hasResource: false, resourceType: null, isDesert: false, ...emptyDistrict });
+    else if (state.activeBrush === "clear") {
+      const result=isBuildingsMode()
+        ?clearBuildingTile(q,r,cur)
+        :clearTerrainTile(q,r,cur);
+      if(!result.ok){
+        state.placementNotice=result.reason;
+        state.placementNoticeIsWarning=true;
+        return;
+      }
+      setTileData(q,r,result.tile);
+      state.placementNotice=isBuildingsMode()
+        ?"CLEARED BUILDINGS AND WONDERS FROM ("+q+", "+r+")."
+        :"CLEARED TERRAIN FROM ("+q+", "+r+").";
+    }
     else if (state.activeBrush === "district") placeDistrict(q, r, cur, emptyDistrict);
   }
 
@@ -94,6 +108,7 @@ export function createBrushController(dependencies) {
 
 function initBrushEvents(dependencies, applyBrushToHex) {
   const { state, domRefs, getTileData, renderHexMap, refreshClustersOnly, renderInspector } = dependencies;
+  window.addEventListener("planner:layout-tab-change",renderHexMap);
   domRefs.get("hexToolbar").addEventListener("click", event => {
     const button = event.target.closest(".brush-btn");
     if (!button) return;

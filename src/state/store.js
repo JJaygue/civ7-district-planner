@@ -2,6 +2,7 @@ import { AGE_ORDER, STORAGE_KEY, VALID_TILE_TYPES, WONDER_CLUSTER_ID } from "../
 import { BUILDING_BY_NAME, buildingAgeStatus, buildingRecordFromCatalog, canonicalBuildingName, isAgelessBuildingName, isSingleSlotBuildingName, legacyClusterBuildingNames } from "../data/buildings.js";
 import { CIVILIZATIONS, DEFAULT_STRATEGY_STATE } from "../data/strategyCatalog.js";
 import { normalizeStrategyState } from "../engine/strategyContext.js";
+import { resetSettlementHexData } from "../engine/placement.js";
 import { hexKey } from "../engine/hexGrid.js";
 
 export function createPlannerStore({ storage = globalThis.localStorage } = {}) {
@@ -16,7 +17,6 @@ export function createPlannerStore({ storage = globalThis.localStorage } = {}) {
   let activeAdjacencyFilter=null;
   let currentClusters=[];
   let activeBrush="mountain";
-  let selectedHexKey="0,0";
   let isPointerPainting=false;
   let placementNotice="";
   let placementNoticeIsWarning=false;
@@ -28,23 +28,29 @@ export function createPlannerStore({ storage = globalThis.localStorage } = {}) {
     settlements:[()=>settlements,value=>settlements=value],activeSettlementId:[()=>activeSettlementId,value=>activeSettlementId=value],
     settlementCounter:[()=>settlementCounter,value=>settlementCounter=value],savedEra:[()=>savedEra,value=>savedEra=value],
     savedMainCiv:[()=>savedMainCiv,value=>savedMainCiv=value],savedSynCiv:[()=>savedSynCiv,value=>savedSynCiv=value],
-    strategy:[()=>strategyState,value=>strategyState=value],era:[()=>era,value=>era=value],
+    strategy:[()=>strategyState,value=>strategyState=normalizeStrategyState(value)],era:[()=>era,value=>era=value],
     activeAdjacencyFilter:[()=>activeAdjacencyFilter,value=>activeAdjacencyFilter=value],currentClusters:[()=>currentClusters,value=>currentClusters=value],
-    activeBrush:[()=>activeBrush,value=>activeBrush=value],selectedHexKey:[()=>selectedHexKey,value=>selectedHexKey=value],
+    activeBrush:[()=>activeBrush,value=>activeBrush=value],selectedHexKey:[()=>activeSettlement()?.selectedHexKey||"0,0",value=>{
+      const settlement=activeSettlement();
+      if(settlement)settlement.selectedHexKey=value;
+    }],
     isPointerPainting:[()=>isPointerPainting,value=>isPointerPainting=value],placementNotice:[()=>placementNotice,value=>placementNotice=value],
     placementNoticeIsWarning:[()=>placementNoticeIsWarning,value=>placementNoticeIsWarning=value],
     resourcePaintValue:[()=>resourcePaintValue,value=>resourcePaintValue=value],resourcePaintType:[()=>resourcePaintType,value=>resourcePaintType=value],
     activeBuildingName:[()=>activeBuildingName,value=>activeBuildingName=value]
   }))Object.defineProperty(state,key,{enumerable:true,get:accessors[0],set:accessors[1]});
-  const snapshot=()=>JSON.parse(JSON.stringify(settlements));
-  const restoreSnapshot=value=>{settlements=JSON.parse(JSON.stringify(value))};
   function activeEra(){return era}
+  function emptySettlementHexData(){
+    return resetSettlementHexData();
+  }
 function defaultSettlements(){
-  return {
-    "capital-1": {
+  return [
+    {
       id: "capital-1",
-      name: "SETTLEMENT I · CAPITAL",
-      tiles: {
+      name: "Capital",
+      isCapital: true,
+      selectedHexKey: "0,0",
+      hexData: {
         "0,0": { type: "center", hasResource: false, buildings: [], placedAge: null, isAgeless: false, isWonder: false, specialists: 0 },
         "1,-1": { type: "mountain", hasResource: false },
         "2,-1": { type: "wonder", hasResource: false },
@@ -56,10 +62,12 @@ function defaultSettlements(){
         "1,-4": { type: "mountain", hasResource: false }
       }
     },
-    "frontier-2": {
+    {
       id: "frontier-2",
-      name: "SETTLEMENT II · FRONTIER",
-      tiles: {
+      name: "City 2",
+      isCapital: false,
+      selectedHexKey: "0,0",
+      hexData: {
         "0,0": { type: "center", hasResource: false, buildings: [], placedAge: null, isAgeless: false, isWonder: false, specialists: 0 },
         "-1,-1": { type: "mountain", hasResource: false },
         "0,-2": { type: "mountain", hasResource: false },
@@ -69,17 +77,24 @@ function defaultSettlements(){
         "0,1": { type: "minor_river", hasResource: false }
       }
     }
-  };
+  ];
 }
 
 function normalizeSettlementRecord(s, fallbackId){
   if(!s||typeof s!=="object")return;
   if(!s.id)s.id=fallbackId || ("settlement-"+Date.now());
   if(!s.name||typeof s.name!=="string"||!s.name.trim())s.name=String(s.id).toUpperCase();
-  if(!s.tiles||typeof s.tiles!=="object")s.tiles={"0,0":{type:"center",hasResource:false}};
-  if(!s.tiles["0,0"]||typeof s.tiles["0,0"]!=="object")s.tiles["0,0"]={type:"center",hasResource:false,buildings:[],specialists:0};
-  Object.keys(s.tiles).forEach(key=>{
-    const t=s.tiles[key];
+  s.name=s.name.trim();
+  s.isCapital=Boolean(s.isCapital);
+  s.selectedHexKey=typeof s.selectedHexKey==="string"&&/^-?\d+,-?\d+$/.test(s.selectedHexKey)
+    ?s.selectedHexKey:"0,0";
+  const hexData=s.hexData&&typeof s.hexData==="object"?s.hexData:
+    (s.tiles&&typeof s.tiles==="object"?s.tiles:{"0,0":{type:"center",hasResource:false}});
+  s.hexData=hexData;
+  delete s.tiles;
+  if(!s.hexData["0,0"]||typeof s.hexData["0,0"]!=="object")s.hexData["0,0"]={type:"center",hasResource:false,buildings:[],specialists:0};
+  Object.keys(s.hexData).forEach(key=>{
+    const t=s.hexData[key];
     if(!t||typeof t!=="object")return;
     const isPalaceTile=key==="0,0";
     let legacyNames=(Array.isArray(t.buildingNames)&&t.buildingNames.length)
@@ -124,7 +139,7 @@ function normalizeSettlementRecord(s, fallbackId){
     if(!isPalaceTile&&(t.type==="built_wonder" || t.clusterId===WONDER_CLUSTER_ID || t.isWonder)){
       // Navigable rivers and lakes cannot host buildable wonders
       if(t.type==="river"||t.type==="lake"){
-        s.tiles[key]={
+        s.hexData[key]={
           type: t.type,
           hasResource: false,
           resourceType: null,
@@ -135,7 +150,7 @@ function normalizeSettlementRecord(s, fallbackId){
         };
         return;
       }
-      s.tiles[key]={
+      s.hexData[key]={
         type: t.type==="built_wonder" ? "empty" : (VALID_TILE_TYPES.has(t.type)?t.type:"empty"),
         hasResource: false,
         resourceType: null,
@@ -192,6 +207,7 @@ function normalizeSettlementRecord(s, fallbackId){
       ? Math.max(0,Math.min(4,Number(t.specialists||0)))
       : 0;
   });
+  return s;
 }
 
 function saveState(){
@@ -201,6 +217,7 @@ function saveState(){
       mainCiv:savedMainCiv,synCiv:savedSynCiv,strategy:strategyState
     }));
   } catch (error) {
+    console.warn("Could not save planner state.", error);
     return false;
   }
   return true;
@@ -215,18 +232,34 @@ function loadState(){
     era=savedEra||"Antiquity";
     if(data?.mainCiv)savedMainCiv=data.mainCiv;
     if(data?.synCiv)savedSynCiv=data.synCiv;
-    const legacyCapital=typeof data?.isCapital==="boolean" ? data.isCapital : undefined;
-    if(data?.strategy)strategyState=normalizeStrategyState({
-      ...data.strategy,
-      isCapital:data?.strategy?.isCapital===undefined&&legacyCapital!==undefined
-        ? legacyCapital
-        : data.strategy.isCapital
-    });
-    if(data&&data.settlements&&typeof data.settlements==="object"&&Object.keys(data.settlements).length>0){
-      settlements=data.settlements;
-      Object.entries(settlements).forEach(([id,s])=>normalizeSettlementRecord(s,id));
-      activeSettlementId=settlements[data.activeSettlementId] ? data.activeSettlementId : Object.keys(settlements)[0];
-      settlementCounter=Math.max(Number(data.settlementCounter)||3, Object.keys(settlements).length+1);
+    if(data?.strategy)strategyState=normalizeStrategyState(data.strategy);
+    let records=[];
+    let migrated=!Array.isArray(data?.settlements);
+    if(Array.isArray(data?.settlements)){
+      records=data.settlements;
+    }else if(data?.settlements&&typeof data.settlements==="object"){
+      records=Object.entries(data.settlements).map(([id,record])=>({...record,id:record?.id||id}));
+    }else if(data?.hexData||data?.tiles||Object.keys(data||{}).some(key=>/^-?\d+,-?\d+$/.test(key))){
+      records=[{
+        id:"capital-1",
+        name:"Capital",
+        isCapital:true,
+        hexData:data.hexData||data.tiles||data,
+        selectedHexKey:data.selectedHexKey||"0,0"
+      }];
+    }
+    if(records.length){
+      const needsSettlementMigration=migrated||records.some(record=>record?.tiles||!record?.hexData||typeof record?.isCapital!=="boolean");
+      settlements=records.map((record,index)=>normalizeSettlementRecord(record,`settlement-${index+1}`)).filter(Boolean);
+      if(!settlements.length)settlements=defaultSettlements();
+      const capital=settlements.find(settlement=>settlement.isCapital)||settlements[0];
+      settlements.forEach(settlement=>{settlement.isCapital=settlement===capital});
+      activeSettlementId=settlements.some(settlement=>settlement.id===data.activeSettlementId)
+        ?data.activeSettlementId:settlements[0].id;
+      settlementCounter=Math.max(Number(data.settlementCounter)||3,settlements.length+1);
+      if(needsSettlementMigration){
+        if(!saveState())console.warn("Could not persist migrated planner state.");
+      }
     }
   } catch (err) {
     console.warn("Could not load planner state.", err);
@@ -234,16 +267,20 @@ function loadState(){
 }
 
 function activeSettlement(){
-  if(!settlements[activeSettlementId])activeSettlementId=Object.keys(settlements)[0];
-  return settlements[activeSettlementId];
+  let active=settlements.find(settlement=>settlement.id===activeSettlementId);
+  if(!active){
+    active=settlements[0];
+    activeSettlementId=active?.id;
+  }
+  return active;
 }
 
 function getTileData(q, r){
   const isPalaceTile=q===0&&r===0;
-  const raw=activeSettlement().tiles[hexKey(q, r)];
+  const raw=activeSettlement().hexData[hexKey(q, r)];
   if(!raw)return isPalaceTile
-    ?{type:"center",hasResource:false,resourceType:null,isDesert:false,placedAge:null,isAgeless:false,isWonder:false,buildings:[],specialists:0}
-    :{type:"empty",hasResource:false,resourceType:null,isDesert:false,isWonder:false,buildings:[],specialists:0};
+    ?{type:"center",hasResource:false,resourceType:null,isDesert:false,placedAge:null,isAgeless:false,isWonder:false,buildings:[],specialists:0,improvement:null,improvements:[]}
+    :{type:"empty",hasResource:false,resourceType:null,isDesert:false,isWonder:false,buildings:[],specialists:0,improvement:null,improvements:[]};
   const type=isPalaceTile?"center":(raw.type==="resource" ? "empty" : (raw.type || "empty"));
   const hasResource=isPalaceTile?false:Boolean(raw.hasResource || raw.type==="resource");
   const isWonder=isPalaceTile?false:Boolean(raw.isWonder);
@@ -273,14 +310,17 @@ function getTileData(q, r){
     isAgeless: isPalaceTile?false:Boolean(raw.isAgeless || isWonder),
     isWonder,
     buildings,
-    specialists: isWonder ? 0 : Math.max(0, Math.min(4, Number(raw.specialists || 0)))
+    specialists: isWonder ? 0 : Math.max(0, Math.min(4, Number(raw.specialists || 0))),
+    improvement:raw.improvement||null,
+    improvements:Array.isArray(raw.improvements)?raw.improvements.slice():[],
+    hasImprovement:Boolean(raw.hasImprovement)
   };
 }
 
 function setTileData(q, r, data, skipSave=false){
   const isPalaceTile=q===0&&r===0;
   const s=activeSettlement(), k=hexKey(q, r);
-  const previous=s.tiles[k];
+  const previous=s.hexData[k];
   const isWonder=!isPalaceTile&&Boolean(data.isWonder);
   const buildings=(isWonder?[]:(Array.isArray(data.buildings)?data.buildings:[])).slice(0,isPalaceTile?1:2).map(record=>{
     if(typeof record==="string"){
@@ -311,42 +351,89 @@ function setTileData(q, r, data, skipSave=false){
     isAgeless: isPalaceTile?false:isWonder,
     isWonder,
     ...(isWonder&&data.autoPlaced?{autoPlaced:true}:{}),
-    specialists: !isWonder&&hasActiveBuilding ? Math.max(0,Math.min(4,Number(data.specialists||0))) : 0
+    specialists: !isWonder&&hasActiveBuilding ? Math.max(0,Math.min(4,Number(data.specialists||0))) : 0,
+    ...(data.improvement!==undefined
+      ?(data.improvement?{improvement:data.improvement}:{})
+      :(previous?.improvement?{improvement:previous.improvement}:{})),
+    ...((Array.isArray(data.improvements)?data.improvements:previous?.improvements||[]).length
+      ?{improvements:(Array.isArray(data.improvements)?data.improvements:previous.improvements).slice()}
+      :{}),
+    ...((data.hasImprovement===undefined?previous?.hasImprovement:data.hasImprovement)?{hasImprovement:true}:{})
   };
-  if(!isPalaceTile&&clean.type==="empty"&&!clean.hasResource&&!clean.isWonder&&!clean.buildings.length&&!clean.isDesert)delete s.tiles[k];
-  else s.tiles[k]=clean;
+  const hasImprovement=Boolean(clean.improvement||clean.hasImprovement||clean.improvements?.length);
+  if(!isPalaceTile&&clean.type==="empty"&&!clean.hasResource&&!clean.isWonder&&!clean.buildings.length&&!clean.isDesert&&!hasImprovement)delete s.hexData[k];
+  else s.hexData[k]=clean;
   if(!skipSave)saveState();
 }
-  function createSettlement(name){
+  function selectSettlement(id){
+    if(!settlements.some(settlement=>settlement.id===id))return false;
+    activeSettlementId=id;
+    return true;
+  }
+  function addSettlement(name){
+    const usedNames=new Set(settlements.map(settlement=>settlement.name.toLowerCase()));
+    let nextName=name&&String(name).trim();
+    if(!nextName){
+      let index=2;
+      while(usedNames.has(`city ${index}`))index++;
+      nextName=`City ${index}`;
+    }
     const id="settlement-"+Date.now()+"-"+settlementCounter;
-    settlements[id]={id,name,tiles:{"0,0":{type:"center",hasResource:false,buildings:[],placedAge:null,isAgeless:false,isWonder:false,specialists:0}}};
+    const settlement={
+      id,
+      name:nextName.slice(0,32),
+      isCapital:false,
+      selectedHexKey:"0,0",
+      hexData:emptySettlementHexData()
+    };
+    settlements=[...settlements,settlement];
     settlementCounter++;
     activeSettlementId=id;
     return id;
   }
-  function deleteActiveSettlement(){
-    const ids=Object.keys(settlements);
-    if(ids.length<=1)return false;
-    delete settlements[activeSettlementId];
-    activeSettlementId=Object.keys(settlements)[0];
+  function renameSettlement(id,name){
+    const settlement=settlements.find(item=>item.id===id);
+    const cleaned=String(name||"").trim().slice(0,32);
+    if(!settlement||!cleaned)return false;
+    settlement.name=cleaned;
     return true;
   }
-  function renameActiveSettlement(name){activeSettlement().name=name}
-  function replaceActiveTiles(nextTiles){activeSettlement().tiles=nextTiles}
-  function setActiveSettlement(id){
-    if(!settlements[id])return false;
-    activeSettlementId=id;
+  function deleteSettlement(id){
+    if(settlements.length<=1)return false;
+    const deleted=settlements.find(settlement=>settlement.id===id);
+    if(!deleted)return false;
+    settlements=settlements.filter(settlement=>settlement.id!==id);
+    if(deleted.isCapital)settlements[0].isCapital=true;
+    if(activeSettlementId===id)activeSettlementId=settlements[0].id;
     return true;
   }
-  function reset(){
-    settlements=defaultSettlements();
-    activeSettlementId="capital-1";
-    settlementCounter=3;
-    savedEra=null;
-    savedMainCiv=null;
-    savedSynCiv=null;
-    strategyState={...DEFAULT_STRATEGY_STATE,options:[],builtWonders:[]};
-    era="Antiquity";
+  function setCapitalSettlement(id){
+    if(!settlements.some(settlement=>settlement.id===id))return false;
+    settlements.forEach(settlement=>{settlement.isCapital=settlement.id===id});
+    return true;
   }
-  return {state,defaultSettlements,normalizeSettlementRecord,saveState,loadState,activeSettlement,getTileData,setTileData,snapshot,restoreSnapshot,createSettlement,deleteActiveSettlement,renameActiveSettlement,replaceActiveTiles,setActiveSettlement,reset};
+  function replaceActiveHexData(nextHexData){activeSettlement().hexData=nextHexData}
+  function resetActiveSettlement(){
+    const settlement=activeSettlement();
+    if(!settlement)return false;
+    settlement.hexData=emptySettlementHexData();
+    settlement.selectedHexKey="0,0";
+    return true;
+  }
+  function snapshot(){return JSON.parse(JSON.stringify(settlements))}
+  function restoreSnapshot(value){
+    if(!Array.isArray(value))return false;
+    const restored=value.map((record,index)=>normalizeSettlementRecord(record,`settlement-${index+1}`)).filter(Boolean);
+    if(!restored.length)return false;
+    settlements=restored;
+    if(!settlements.some(settlement=>settlement.id===activeSettlementId))activeSettlementId=settlements[0].id;
+    const capital=settlements.find(settlement=>settlement.isCapital)||settlements[0];
+    settlements.forEach(settlement=>{settlement.isCapital=settlement===capital});
+    return true;
+  }
+  return {
+    state,defaultSettlements,normalizeSettlementRecord,saveState,loadState,activeSettlement,
+    getTileData,setTileData,snapshot,restoreSnapshot,selectSettlement,addSettlement,
+    renameSettlement,deleteSettlement,setCapitalSettlement,replaceActiveHexData,resetActiveSettlement
+  };
 }

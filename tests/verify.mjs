@@ -11,7 +11,14 @@ import {
 } from "../src/data/buildings.js";
 import { allHexCoords, allUrbanConnectorsConnected, connectedUrbanTileKeys } from "../src/engine/hexGrid.js";
 import { buildStrategyContext } from "../src/engine/strategyContext.js";
-import { createPlacementEngine, clearDistrictsForEra, isUniqueQuarterTile } from "../src/engine/placement.js";
+import {
+  clearBuildingTile,
+  clearDistrictsForEra,
+  clearTerrainTile,
+  createPlacementEngine,
+  isUniqueQuarterTile,
+  resetSettlementHexData
+} from "../src/engine/placement.js";
 import { createYieldEngine } from "../src/engine/yields.js";
 import { autoPlaceCurrentEra, computeTilePotentialMap } from "../src/engine/autoPlace.js";
 import { createPlannerStore } from "../src/state/store.js";
@@ -427,7 +434,7 @@ await check("Nemeton migration alias and self-terrain rule are preserved", () =>
   assert.ok(building("Parthenon (Agoge)").selfTerrainRules.some(rule => rule.source === "rough"));
 });
 
-await check("planner store owns snapshots, era, capital, and persistence", () => {
+await check("planner store persists multi-settlement hex data and global strategy", () => {
   const values = new Map();
   const storage = {
     getItem: key => values.get(key) || null,
@@ -435,42 +442,136 @@ await check("planner store owns snapshots, era, capital, and persistence", () =>
   };
   const store = createPlannerStore({ storage });
   store.state.era = "Exploration";
-  store.state.strategy = { ...store.state.strategy, isCapital: false };
-  store.setTileData(1, 0, { type: "empty", hasResource: false, buildings: [{ name: "Library", age: "Exploration" }], specialists: 2 });
+  store.state.strategy = { ...store.state.strategy, focus: "Science", isCapital: false };
+  store.setTileData(1, 0, { type: "empty", hasResource: false, buildings: [{ name: "Madrasa", age: "Exploration" }], specialists: 2 });
   assert.equal(store.saveState(), true);
   const payload = JSON.parse(values.get("civ7_district_planner_v2"));
-  assert.equal(payload.strategy.isCapital, false);
-  assert.equal(Object.hasOwn(payload, "isCapital"), false);
+  assert.ok(Array.isArray(payload.settlements));
+  assert.equal(payload.settlements[0].hexData["1,0"].buildings[0].name, "Madrasa");
+  assert.equal(payload.strategy.focus, "Science");
+  assert.equal(Object.hasOwn(payload.strategy, "isCapital"), false);
+  assert.equal(Object.hasOwn(store.state.strategy, "isCapital"), false);
   const restored = createPlannerStore({ storage });
   restored.loadState();
   assert.equal(restored.state.era, "Exploration");
-  assert.equal(restored.state.strategy.isCapital, false);
+  assert.equal(restored.state.strategy.focus, "Science");
   assert.equal(restored.getTileData(1, 0).specialists, 2);
   const snapshot = restored.snapshot();
-  restored.reset();
+  restored.resetActiveSettlement();
   restored.restoreSnapshot(snapshot);
-  assert.equal(restored.getTileData(1, 0).buildings[0].name, "Library");
+  assert.equal(restored.getTileData(1, 0).buildings[0].name, "Madrasa");
 });
 
-await check("legacy capital migrates once to the strategy source of truth", () => {
+await check("legacy single-map payload migrates into a capital settlement", () => {
   const values = new Map([["civ7_district_planner_v2", JSON.stringify({
-    settlements: {
-      "capital-1": { id: "capital-1", name: "Legacy", tiles: { "0,0": { type: "center", hasResource: false, buildings: [], specialists: 0 } } }
+    tiles: {
+      "0,0": { type: "center", hasResource: false, buildings: [], specialists: 0 },
+      "1,0": { type: "coast", hasResource: false, buildings: [] }
     },
-    activeSettlementId: "capital-1",
-    settlementCounter: 3,
     era: "Antiquity",
-    isCapital: false,
     strategy: {}
   })]]);
   const store = createPlannerStore({ storage: { getItem: key => values.get(key) || null, setItem: (key, value) => values.set(key, value) } });
   store.loadState();
-  assert.equal(store.state.strategy.isCapital, false);
-  assert.equal(Object.hasOwn(store.state, "isCapital"), false);
-  store.saveState();
+  assert.equal(store.state.settlements.length, 1);
+  assert.equal(store.activeSettlement().name, "Capital");
+  assert.equal(store.activeSettlement().isCapital, true);
+  assert.equal(store.activeSettlement().hexData["1,0"].type, "coast");
   const saved = JSON.parse(values.get("civ7_district_planner_v2"));
-  assert.equal(saved.strategy.isCapital, false);
-  assert.equal(Object.hasOwn(saved, "isCapital"), false);
+  assert.ok(Array.isArray(saved.settlements));
+  assert.equal(saved.settlements[0].hexData["1,0"].type, "coast");
+  const objectFormat = new Map([["civ7_district_planner_v2", JSON.stringify({
+    settlements: {
+      "capital-1": { id: "capital-1", name: "Legacy Capital", tiles: { "0,0": { type: "center", buildings: [] } } },
+      "frontier-2": { id: "frontier-2", name: "Legacy City", tiles: { "0,0": { type: "center", buildings: [] } } }
+    },
+    activeSettlementId: "frontier-2",
+    strategy: { isCapital: false }
+  })]]);
+  const objectStore = createPlannerStore({
+    storage: { getItem: key => objectFormat.get(key) || null, setItem: (key, value) => objectFormat.set(key, value) }
+  });
+  objectStore.loadState();
+  assert.ok(Array.isArray(JSON.parse(objectFormat.get("civ7_district_planner_v2")).settlements));
+  assert.equal(objectStore.state.settlements.filter(settlement => settlement.isCapital).length, 1);
+  assert.equal(objectStore.state.settlements.find(settlement => settlement.id === "capital-1").isCapital, true);
+  assert.equal(objectStore.state.activeSettlementId, "frontier-2");
+});
+
+await check("settlement selection isolates maps and capital role stays unique", () => {
+  const store = createPlannerStore({ storage: { getItem: () => null, setItem: () => {} } });
+  const capitalId = store.activeSettlement().id;
+  const cityId = store.addSettlement();
+  const city = store.activeSettlement();
+  assert.equal(city.name, "City 3");
+  assert.equal(city.isCapital, false);
+  assert.equal(city.hexData["0,0"].type, "center");
+  store.setTileData(1, 0, { type: "mountain", hasResource: false, buildings: [] });
+  assert.equal(store.selectSettlement(capitalId), true);
+  store.setTileData(1, 0, { type: "coast", hasResource: false, buildings: [] });
+  store.state.selectedHexKey = "1,0";
+  assert.equal(store.selectSettlement(cityId), true);
+  assert.equal(store.getTileData(1, 0).type, "mountain");
+  assert.equal(store.state.selectedHexKey, "0,0");
+  assert.equal(store.selectSettlement(capitalId), true);
+  assert.equal(store.state.selectedHexKey, "1,0");
+  assert.equal(store.selectSettlement(cityId), true);
+  assert.equal(store.setCapitalSettlement(cityId), true);
+  assert.equal(store.activeSettlement().isCapital, true);
+  assert.equal(store.state.settlements.filter(settlement => settlement.isCapital).length, 1);
+  assert.equal(store.state.settlements.find(settlement => settlement.id === capitalId).isCapital, false);
+  assert.equal(store.deleteSettlement(capitalId), true);
+  assert.equal(store.deleteSettlement(cityId), true);
+  assert.equal(store.deleteSettlement("frontier-2"), false);
+  assert.equal(store.state.settlements.length, 1);
+  assert.equal(store.activeSettlement().isCapital, true);
+});
+
+await check("CLEAR building preserves terrain and CLEAR terrain rejects occupied tiles", () => {
+  const buildingTile = {
+    type: "coast",
+    hasResource: true,
+    resourceType: "fish",
+    isDesert: true,
+    buildings: [{ name: "Harbor", age: "Antiquity" }],
+    specialists: 2
+  };
+  const clearedBuilding = clearBuildingTile(1, 0, buildingTile);
+  assert.equal(clearedBuilding.ok, true);
+  assert.equal(clearedBuilding.tile.type, "coast");
+  assert.equal(clearedBuilding.tile.hasResource, true);
+  assert.equal(clearedBuilding.tile.resourceType, "fish");
+  assert.equal(clearedBuilding.tile.isDesert, true);
+  assert.deepEqual(clearedBuilding.tile.buildings, []);
+  assert.equal(clearTerrainTile(1, 0, buildingTile).ok, false);
+  assert.equal(clearTerrainTile(1, 0, { type: "empty", improvements: ["Farm"] }).ok, false);
+  assert.equal(clearTerrainTile(1, 0, { type: "wonder", buildings: [] }).ok, false);
+  assert.equal(clearTerrainTile(0, 0, { type: "center", buildings: [] }).ok, false);
+  const clearedTerrain = clearTerrainTile(1, 0, { type: "vegetation", hasResource: true, isDesert: true, buildings: [] });
+  assert.equal(clearedTerrain.ok, true);
+  assert.equal(clearedTerrain.tile.type, "empty");
+  assert.equal(clearedTerrain.tile.hasResource, false);
+  assert.equal(clearedTerrain.tile.isDesert, false);
+});
+
+await check("RESET replaces only the active map with its center", () => {
+  const values = new Map();
+  const storage = { getItem: key => values.get(key) || null, setItem: (key, value) => values.set(key, value) };
+  const store = createPlannerStore({ storage });
+  const capitalId = store.activeSettlement().id;
+  store.setTileData(1, 0, { type: "coast", hasResource: true, buildings: [{ name: "Library", age: "Antiquity" }] });
+  const cityId = store.addSettlement();
+  store.setTileData(2, 0, { type: "river", hasResource: false, isWonder: true, placedAge: "Antiquity", specialists: 0 });
+  store.state.strategy = { ...store.state.strategy, leader: "Ada Lovelace" };
+  assert.equal(store.resetActiveSettlement(), true);
+  assert.deepEqual(Object.keys(store.activeSettlement().hexData), ["0,0"]);
+  assert.deepEqual(store.activeSettlement().hexData, resetSettlementHexData());
+  assert.equal(store.activeSettlement().isCapital, false);
+  assert.equal(store.state.strategy.leader, "Ada Lovelace");
+  assert.equal(store.selectSettlement(capitalId), true);
+  assert.equal(store.getTileData(1, 0).type, "coast");
+  assert.equal(store.selectSettlement(cityId), true);
+  assert.equal(store.activeSettlement().hexData["2,0"], undefined);
 });
 
 await check("syncretism civilization persists and restores exactly", () => {

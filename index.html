@@ -63,15 +63,6 @@
     <div id="controlsGrid" hidden>
       <label>MAIN CIVILIZATION<select id="mainCiv" aria-label="Main civilization"></select></label>
       <label id="synLabel">SYNCRETISM<select id="synCiv" aria-label="Syncretism civilization"></select></label>
-      <select id="settlementSelect" class="settlement-select" aria-label="Active settlement"></select>
-      <div id="settlementRenameBox" hidden>
-        <input type="text" id="settlementRenameInput" maxlength="32" aria-label="Settlement name">
-        <button type="button" id="saveRenameBtn">SAVE</button>
-        <button type="button" id="cancelRenameBtn">CANCEL</button>
-      </div>
-      <button type="button" id="renameSettlementBtn">RENAME</button>
-      <button type="button" id="addSettlementBtn">NEW</button>
-      <button type="button" id="deleteSettlementBtn">DELETE</button>
     </div>
     <div class="edit-mode-bar" role="group" aria-label="Editing modes">
       <button type="button" class="edit-mode-btn" data-brush="inspect">
@@ -80,7 +71,7 @@
       </button>
       <button type="button" class="edit-mode-btn" data-brush="clear">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"></path></svg>
-        <span>CLEAR</span>
+        <span>CLEAR TERRAIN</span>
       </button>
     </div>
     <div class="tabs" role="tablist" aria-label="Planner tool tabs">
@@ -130,6 +121,7 @@
 
   <section class="hex-map-panel" aria-labelledby="hexMapHeading">
     <h2 id="hexMapHeading" class="sr-only">SETTLEMENT HEX MAP</h2>
+    <nav class="settlement-bar" id="settlementBar" aria-label="Settlements"></nav>
     <div class="hex-workspace">
       <div class="map-column">
         <div class="hex-stage-box">
@@ -147,7 +139,7 @@
           <p id="inspSummary" class="inspector-notice"></p>
           <p id="palaceAdjacencySummary" class="inspector-notice" hidden></p>
           <div class="inspector-metrics">
-            <div class="metric-box"><small>DISTANCE FROM PALACE</small><strong id="inspDist">0 HEX</strong></div>
+            <div class="metric-box"><small>DISTANCE FROM CITY CENTER</small><strong id="inspDist">0 HEX</strong></div>
             <div class="metric-box"><small>DISTRICT ADJACENCY</small><strong id="inspAdj">+0</strong></div>
             <div class="metric-box"><small>PROXIMITY WEIGHT</small><strong id="inspProx">100%</strong></div>
             <div class="metric-box"><small>TACTICAL SCORE</small><strong id="inspScore">0.0</strong></div>
@@ -261,7 +253,6 @@
             </select>
           </label>
         </div>
-        <label class="strategy-inline-check"><input id="strategyCapital" type="checkbox" checked> CAPITAL WITH PALACE</label>
         <p class="strategy-note">SELECTING A CIVILIZATION ALSO SYNCHRONIZES THE MAIN CIVILIZATION SELECTOR; ITS UNIQUE BUILDING PAIR REMAINS AVAILABLE TO AUTO-PLACE.</p>
         <p id="strategyStatus" class="strategy-note" aria-live="polite"></p>
       </div>

@@ -10,7 +10,7 @@ export function createInspectorRenderer(dependencies) {
     evaluateHexForWonder, findAllPlacedWonders, findBuildingPosition,
     getTileData, getUniquePairFor, iconUrl, isUniqueQuarterTile, isUrbanConnectorTile,
     palaceAdjacencyYieldMap, quarterBonusYieldMap, sumYieldMap,
-    getActiveBuildingName, getSelectedHexKey, getPlacementNotice, getPlacementNoticeWarning
+    getActiveBuildingName, getSelectedHexKey, getPlacementNotice, getPlacementNoticeWarning,getIsCapital
   } = dependencies;
   function renderInspector(){
     const activeBuildingName=getActiveBuildingName();
@@ -21,9 +21,9 @@ export function createInspectorRenderer(dependencies) {
   const tile=getTileData(q,r);
   const age=activeEra();
   let typeLabel="FLAT LAND";
-  if(tile.type==="center")typeLabel=tile.buildings.length
-    ?"PALACE / CITY HALL · BUILDING SLOT USED"
-    :"PALACE / CITY HALL · ONE BUILDING SLOT";
+  if(tile.type==="center")typeLabel=getIsCapital()
+    ?(tile.buildings.length?"PALACE · BUILDING SLOT USED":"PALACE · ONE BUILDING SLOT")
+    :(tile.buildings.length?"CITY HALL · BUILDING SLOT USED":"CITY HALL · ONE BUILDING SLOT");
   else if(tile.isWonder)typeLabel="PLACED · BUILT WONDER (AGELESS URBAN)";
   else if(tile.type==="mountain")typeLabel="MOUNTAIN (BLOCKED)";
   else if(tile.type==="wonder")typeLabel="NATURAL WONDER (BLOCKED)";
@@ -41,7 +41,7 @@ export function createInspectorRenderer(dependencies) {
   const building=tile.buildings.length?BUILDING_BY_NAME.get(tile.buildings[0].name):null;
   const featureIcon=building?iconUrl(building)
     :tile.isWonder?"assets/wonders/wonder.webp"
-      :tile.type==="center"?"assets/buildings/palace.webp"
+      :tile.type==="center"?(getIsCapital()?"assets/buildings/palace.webp":adjacencyFallbackSvg("City Hall"))
         :tile.type==="wonder"?"assets/naturalwonders/natural_wonder.webp"
           :tile.type==="mountain"?"assets/terrain/mountain.webp"
             :tile.type==="coast"?"assets/terrain/coastal.webp"
@@ -57,8 +57,8 @@ export function createInspectorRenderer(dependencies) {
   const palaceSummaryEl=domRefs.get("palaceAdjacencySummary");
   const palaceYield=q===0&&r===0?palaceAdjacencyYieldMap(age):emptyYieldMap();
   const palaceQuarterCount=q===0&&r===0?countNeighborFeatures(0,0,age).quarter:0;
-  palaceSummaryEl.hidden=q!==0||r!==0;
-  if(q===0&&r===0){
+  palaceSummaryEl.hidden=q!==0||r!==0||!getIsCapital();
+  if(q===0&&r===0&&getIsCapital()){
     palaceSummaryEl.innerHTML="PALACE ADJACENCY · +"+palaceYield.Science
       +'<img src="assets/icons/science.webp" alt=""> · +'+palaceYield.Culture
       +'<img src="assets/icons/culture.webp" alt=""> · '+palaceQuarterCount

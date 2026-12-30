@@ -275,7 +275,7 @@ function autoPlaceCandidateScore(unit,q,r,evaluation,pendingUnits,potentialMap,a
 }
 
 function restoreSettlementTiles(snapshot){
-  activeSettlement().tiles=JSON.parse(JSON.stringify(snapshot));
+  activeSettlement().hexData=JSON.parse(JSON.stringify(snapshot));
 }
 
 function isBridgeWarehouse(building,age){
@@ -429,7 +429,7 @@ function preservesUrbanConnectivity(previousConnected,requiredKeys){
     if(isUrbanConnectorTile(getTileData(q,r))&&!connected.has(key))return false;
   }
   return requiredKeys.every(key=>connected.has(key))
-    &&Object.keys(activeSettlement().tiles).every(key=>{
+    &&Object.keys(activeSettlement().hexData).every(key=>{
       const {q,r}=parseHexKey(key);
       return !isUrbanConnectorTile(getTileData(q,r))||connected.has(key);
     });
@@ -440,7 +440,7 @@ function isTerrainRestrictedAutoBuilding(building){
 }
 
 function areUrbanConnectorsConnected(){
-  return allUrbanConnectorsConnectedInMap(activeSettlement().tiles);
+  return allUrbanConnectorsConnectedInMap(activeSettlement().hexData);
 }
 
 function calculateAutoPlaceObjectiveScore(age,potentialMap){
@@ -518,7 +518,7 @@ function refineAutoPlacements(age,potentialMap){
   let accepted=0;
   let totalScoreChecks=0;
   for(let pass=0;pass<4&&accepted<60&&totalScoreChecks<24;pass++){
-    const baseline=JSON.parse(JSON.stringify(activeSettlement().tiles));
+    const baseline=JSON.parse(JSON.stringify(activeSettlement().hexData));
     const connectedBefore=connectedUrbanTileKeys();
     const uniqueBefore=uniqueQuarterSignatures(age);
     const currentScore=calculateAutoPlaceObjectiveScore(age,potentialMap);
@@ -553,7 +553,7 @@ function refineAutoPlacements(age,potentialMap){
         totalScoreChecks++;
         if(score>bestScore+0.001){
           bestScore=score;
-          bestTiles=JSON.parse(JSON.stringify(activeSettlement().tiles));
+          bestTiles=JSON.parse(JSON.stringify(activeSettlement().hexData));
         }
       });
     });
@@ -582,7 +582,7 @@ function refineAutoPlacements(age,potentialMap){
         totalScoreChecks++;
         if(score>bestScore+0.001){
           bestScore=score;
-          bestTiles=JSON.parse(JSON.stringify(activeSettlement().tiles));
+          bestTiles=JSON.parse(JSON.stringify(activeSettlement().hexData));
         }
       }
     }
@@ -700,7 +700,7 @@ function autoPlaceWonders(age,plannedUnits,potentialMap){
       }
     });
     if(!best)break;
-    const snapshot=JSON.parse(JSON.stringify(activeSettlement().tiles));
+    const snapshot=JSON.parse(JSON.stringify(activeSettlement().hexData));
     const tile=getTileData(best.q,best.r);
     setTileData(best.q,best.r,{
       type:tile.type,hasResource:false,resourceType:null,
@@ -740,7 +740,7 @@ function autoPlaceCurrentEra(availableBuildings=availableIndividualBuildings(),a
   if(!areUrbanConnectorsConnected())return {success:false,reason:"disconnected"};
   const ordered=orderAutoPlaceUnits(units,age);
   const viableUnits=ordered.filter(unit=>unit.hasTerrainCandidate);
-  const snapshotBeforeWonders=JSON.parse(JSON.stringify(activeSettlement().tiles));
+  const snapshotBeforeWonders=JSON.parse(JSON.stringify(activeSettlement().hexData));
   const autoWondersPlaced=autoPlaceWonders(age,viableUnits,potentialMap);
   if(!unplaced.length&&!autoWondersPlaced){
     return {success:true,noOp:true,placedNames:[],autoWondersPlaced:0,refinementMoves:0};
@@ -757,7 +757,7 @@ function autoPlaceCurrentEra(availableBuildings=availableIndividualBuildings(),a
       &&!isConnectedUrbanPlacement(disconnectedTarget.q,disconnectedTarget.r)){
       const bridge=findBridgeWarehousePlacement(targetUnit,disconnectedTarget,pending,age,potentialMap);
       if(bridge){
-        const snapshot=JSON.parse(JSON.stringify(activeSettlement().tiles));
+        const snapshot=JSON.parse(JSON.stringify(activeSettlement().hexData));
         if(commitAutoPlaceUnit(bridge.unit,bridge.q,bridge.r,age)&&areUrbanConnectorsConnected()){
           placedUnit=bridge.unit;
           pending=pending.filter(unit=>unit!==bridge.unit);
@@ -767,7 +767,7 @@ function autoPlaceCurrentEra(availableBuildings=availableIndividualBuildings(),a
     }
     if(!placedUnit&&disconnectedTarget
       &&isConnectedUrbanPlacement(disconnectedTarget.q,disconnectedTarget.r)){
-      const snapshot=JSON.parse(JSON.stringify(activeSettlement().tiles));
+      const snapshot=JSON.parse(JSON.stringify(activeSettlement().hexData));
       if(commitAutoPlaceUnit(targetUnit,disconnectedTarget.q,disconnectedTarget.r,age)
         &&areUrbanConnectorsConnected()){
         placedUnit=targetUnit;
@@ -781,7 +781,7 @@ function autoPlaceCurrentEra(availableBuildings=availableIndividualBuildings(),a
     for(const unit of pending){
       const best=findBestAutoPlaceUnitCandidate(unit,pending,age,potentialMap,true,avoidCenter);
       if(!best)continue;
-      const snapshot=JSON.parse(JSON.stringify(activeSettlement().tiles));
+      const snapshot=JSON.parse(JSON.stringify(activeSettlement().hexData));
       if(!commitAutoPlaceUnit(unit,best.q,best.r,age)||!areUrbanConnectorsConnected()){
         restoreSettlementTiles(snapshot);
         continue;
@@ -1007,7 +1007,7 @@ function createRuntimeDependencies(input) {
       reason, dist, isOuter, proximityWeight, neighborCounts: yieldEngine.countNeighborFeatures(q, r, era)
     };
   };
-  const activeSettlement = () => ({ get tiles() { return tiles; }, set tiles(value) { tiles = value; } });
+  const activeSettlement = () => ({ get hexData() { return tiles; }, set hexData(value) { tiles = value; } });
   const connected = () => connectedUrbanTileKeysInMap(tiles);
   const deps = {
     activeBuildingRecords,
