@@ -162,7 +162,7 @@ main { display: flex; height: calc(100dvh - 52px); min-height: 0; flex: 1; overf
   text-align: left;
   isolation: isolate;
 }
-.brush-btn > img, .picker-card-image img {
+.brush-btn > img {
   position: absolute;
   z-index: -2;
   inset: 0;
@@ -228,10 +228,26 @@ main { display: flex; height: calc(100dvh - 52px); min-height: 0; flex: 1; overf
 .district-picker { display: flex; flex-direction: column; gap: 0; padding: 0; }
 .building-status-bar { display: grid; gap: 6px; padding: 8px; border-bottom: 1px solid var(--line); }
 .placing-status { min-height: 34px; display: flex; align-items: center; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); background: var(--panel-soft); font-size: .54rem; font-weight: 800; }
-.district-pick-btn { min-height: 92px; }
-.picker-card-image { position: absolute; z-index: -2; inset: 0; display: block; overflow: hidden; border: 0; border-radius: inherit; background: #111820; }
+.district-pick-btn { display: grid; min-height: 76px; grid-template-columns: 52px minmax(0, 1fr); align-items: center; justify-content: stretch; gap: 7px; padding: 7px; }
+.district-pick-btn::after { content: none; }
+.picker-card-image { display: grid; width: 52px; height: 52px; place-items: center; overflow: hidden; border: 1px solid color-mix(in srgb, var(--picker-yield-color, var(--gold)) 48%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--picker-yield-color, var(--gold)) 14%, #111820); }
+.picker-card-image img { width: 44px; height: 44px; min-width: 0; min-height: 0; object-fit: contain; opacity: 1; transition: transform .2s ease; }
+.district-pick-copy { grid-column: 2; }
+.district-pick-btn:hover .picker-card-image img, .district-pick-btn.active .picker-card-image img { opacity: 1; transform: scale(1.04); }
 .district-pick-state { position: absolute; top: 5px; right: 5px; z-index: 1; padding: 3px 5px; border: 1px solid rgba(85,221,209,.45); border-radius: 999px; color: #a0f0e5; background: rgba(7,13,18,.88); font-size: .4rem; font-weight: 900; letter-spacing: .04em; }
 .district-pick-btn.is-placed { border-color: rgba(85,221,209,.62); }
+.natural-wonder-editor { display: grid; gap: 7px; margin: 8px 0; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: rgba(7,12,17,.55); }
+.natural-wonder-editor-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.natural-wonder-editor-head strong { color: var(--gold); font-size: .52rem; letter-spacing: .07em; }
+.natural-wonder-editor-head .hex-action-btn { min-height: 30px; padding: 0 7px; font-size: .44rem; }
+.natural-wonder-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.natural-wonder-option { display: grid; min-width: 0; min-height: 52px; grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: 5px; padding: 4px; border: 1px solid var(--line); border-radius: 6px; color: var(--text); background: var(--panel-soft); text-align: left; }
+.natural-wonder-option.is-active { border-color: var(--gold); background: rgba(212,175,55,.1); }
+.natural-wonder-option-icon { display: grid; width: 30px; height: 30px; place-items: center; overflow: hidden; border-radius: 6px; background: #0b1016; }
+.natural-wonder-option-icon img { width: 28px; height: 28px; min-width: 0; min-height: 0; object-fit: contain; }
+.natural-wonder-option-copy { display: grid; min-width: 0; gap: 2px; }
+.natural-wonder-option-copy strong { overflow: hidden; font-size: .48rem; text-overflow: ellipsis; white-space: nowrap; }
+.natural-wonder-option-copy small { display: -webkit-box; overflow: hidden; color: var(--muted); font-size: .39rem; line-height: 1.2; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
 .hex-map-panel {
   display: flex;

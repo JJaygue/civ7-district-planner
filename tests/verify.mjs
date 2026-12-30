@@ -10,7 +10,7 @@ import {
   getUniquePairFor
 } from "../src/data/buildings.js";
 import { allHexCoords, allUrbanConnectorsConnected, connectedUrbanTileKeys } from "../src/engine/hexGrid.js";
-import { buildStrategyContext, mergePlacedWondersIntoStrategy } from "../src/engine/strategyContext.js";
+import { buildStrategyContext, mergePlacedNaturalWondersIntoStrategy, mergePlacedWondersIntoStrategy } from "../src/engine/strategyContext.js";
 import {
   clearBuildingTile,
   clearDistrictsForEra,
@@ -25,6 +25,7 @@ import { createPlannerStore } from "../src/state/store.js";
 import { createBrushController } from "../src/ui/brushController.js";
 import { SPECIAL_WONDER_SELECTION_PREFIX } from "../src/ui/plannerTools.js";
 import { getMinorRiverAutoTile, RIVER_BASE_ANGLES } from "../src/ui/riverAutoTile.js";
+import { NATURAL_WONDERS, NATURAL_WONDER_BY_ID } from "../src/data/naturalWonderCatalog.js";
 import { resolveStrategyAsset } from "../src/ui/strategyIcons.js";
 import {
   CIVILIZATIONS,
@@ -79,7 +80,8 @@ await check("catalog and module imports", () => {
   assert.equal(BUILDING_BY_NAME.get("Granary").bridgeEligible, true);
 });
 
-await check("minor river auto-tiles select and orient line, branch, and navigable sprites", () => {
+await check("minor river sprite edge calibration aligns line, branch, and navigable mouths", () => {
+  assert.deepEqual(RIVER_BASE_ANGLES, { line: 0, branch: 0, intoNavigable: 0 });
   setTile(0, 0, { ...getTileData(0, 0), type: "minor_river" });
   assert.deepEqual(getMinorRiverAutoTile(0, 0, getTileData), {
     variant: "line",
@@ -95,7 +97,7 @@ await check("minor river auto-tiles select and orient line, branch, and navigabl
   assert.deepEqual(getMinorRiverAutoTile(0, 0, getTileData), {
     variant: "intoNavigable",
     asset: "assets/terrain/river_into_navigable.webp",
-    angle: 300
+    angle: 0
   });
 
   setTile(1, 0, { ...getTileData(1, 0), type: "empty" });
@@ -107,6 +109,19 @@ await check("minor river auto-tiles select and orient line, branch, and navigabl
     asset: "assets/terrain/river_branch.webp",
     angle: 60
   });
+  for(const [q,r] of [[1,-1],[-1,0],[0,1]])setTile(q,r,{...getTileData(q,r),type:"empty"});
+  for(const [q,r] of [[1,0],[0,-1],[-1,1]])setTile(q,r,{...getTileData(q,r),type:"minor_river"});
+  assert.equal(getMinorRiverAutoTile(0,0,getTileData).angle,0);
+});
+
+await check("Natural Wonder sprites have a catalog entry and strategy effects map to real tiles", async () => {
+  const assetNames = new Set((await readdir(path.join(root, "assets", "naturalwonders")))
+    .filter(name => name.endsWith(".webp")).map(name => name.slice(0, -5)));
+  assert.equal(NATURAL_WONDERS.length, assetNames.size);
+  NATURAL_WONDERS.filter(wonder => wonder.id).forEach(wonder => {
+    assert.ok(assetNames.has(wonder.id), `natural wonder sprite missing: ${wonder.id}`);
+  });
+  assert.equal(NATURAL_WONDER_BY_ID.get("iguazu_falls").strategyWonder, "Iguazu");
 });
 
 await check("lake is not coast adjacency; Fishing Quay and Harbor place on lake", () => {
@@ -597,13 +612,69 @@ await check("CLEAR building preserves terrain and CLEAR terrain rejects occupied
   assert.deepEqual(clearedBuilding.tile.buildings, []);
   assert.equal(clearTerrainTile(1, 0, buildingTile).ok, false);
   assert.equal(clearTerrainTile(1, 0, { type: "empty", improvements: ["Farm"] }).ok, false);
-  assert.equal(clearTerrainTile(1, 0, { type: "wonder", buildings: [] }).ok, false);
+  const clearedNaturalWonder = clearTerrainTile(1, 0, {
+    type: "wonder", naturalWonderId: "uluru", buildings: [], hasResource: false
+  });
+  assert.equal(clearedNaturalWonder.ok, true);
+  assert.deepEqual(clearedNaturalWonder.tile, {
+    type: "empty", hasResource: false, resourceType: null, isDesert: false,
+    buildings: [], isWonder: false, specialists: 0
+  });
   assert.equal(clearTerrainTile(0, 0, { type: "center", buildings: [] }).ok, false);
   const clearedTerrain = clearTerrainTile(1, 0, { type: "vegetation", hasResource: true, isDesert: true, buildings: [] });
   assert.equal(clearedTerrain.ok, true);
   assert.equal(clearedTerrain.tile.type, "empty");
   assert.equal(clearedTerrain.tile.hasResource, false);
   assert.equal(clearedTerrain.tile.isDesert, false);
+});
+
+await check("CLEAR TERRAIN removes a natural wonder and its mapped strategy effect", () => {
+  const values=new Map();
+  const storage = {
+    getItem:key=>values.get(key)||null,
+    setItem:(key,value)=>values.set(key,value)
+  };
+  const store = createPlannerStore({ storage });
+  const state = store.state;
+  const brush = createBrushController({
+    state,
+    BLOCKED_DISTRICT_TYPES: new Set(["center", "mountain", "wonder"]),
+    getTileData: store.getTileData,
+    setTileData: store.setTileData,
+    clearTerrainTile,
+    clearBuildingTile,
+    isBuildingsMode: () => false
+  });
+  state.activeBrush = "wonder";
+  brush.applyBrushToHex(1, 0);
+  store.setTileData(1, 0, { type: "wonder", naturalWonderId: "iguazu_falls" });
+  assert.equal(store.getTileData(1, 0).naturalWonderId, "iguazu_falls");
+  const restored=createPlannerStore({storage});
+  restored.loadState();
+  assert.equal(restored.getTileData(1, 0).naturalWonderId,"iguazu_falls");
+
+  const withWonder = buildStrategyContext(mergePlacedNaturalWondersIntoStrategy(
+    state.strategy, store.activeSettlement().hexData
+  ));
+  assert.ok(withWonder.extraAdj.some(rule =>
+    rule.source === "natural_wonder" && rule.yield === "Production" && rule.value === 2
+  ));
+
+  state.activeBrush = "clear";
+  brush.applyBrushToHex(1, 0);
+  assert.equal(store.getTileData(1, 0).type, "empty");
+  assert.equal(store.getTileData(1, 0).naturalWonderId || null, null);
+  const withoutWonder = buildStrategyContext(mergePlacedNaturalWondersIntoStrategy(
+    state.strategy, store.activeSettlement().hexData
+  ));
+  assert.equal(withoutWonder.extraAdj.some(rule => rule.source === "natural_wonder"), false);
+
+  store.setTileData(1,0,{type:"wonder",naturalWonderId:"iguazu_falls"});
+  store.resetActiveSettlement();
+  const afterReset=buildStrategyContext(mergePlacedNaturalWondersIntoStrategy(
+    state.strategy,store.activeSettlement().hexData
+  ));
+  assert.equal(afterReset.extraAdj.some(rule=>rule.source==="natural_wonder"),false);
 });
 
 await check("RESET replaces only the active map with its center", () => {

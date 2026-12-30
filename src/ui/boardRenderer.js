@@ -2,6 +2,7 @@ import { BUILD_RADIUS, HEX_SIZE } from "../data/mapConstants.js";
 import { allHexCoords, axialToPixel, hexDistance, hexKey, hexPolygonPoints } from "../engine/hexGrid.js";
 import { isWonderSelection, specialWonderAsset } from "./plannerTools.js";
 import { getMinorRiverAutoTile } from "./riverAutoTile.js";
+import { NATURAL_WONDER_BY_ID, naturalWonderAsset } from "../data/naturalWonderCatalog.js";
 
 export function createBoardRenderer(dependencies){
   const {BUILDING_BY_NAME,activeEra,adjacencyFallbackSvg,domRefs,evaluateHexForBuilding,evaluateHexForWonder,fallbackSvg,findAllPlacedWonders,getOptimalHexKeys,getTileBuildings,getTileData,iconUrl,lakeTerrainFallbackSvg,renderDistrictPicker,safeAttrJsString,tileEraStatus,tileFillColor,getActiveBuildingName,getSelectedHexKey,escapeHtml,buildingAgeStatus,getIsCapital,getActiveBrush,isBuildingsMode}=dependencies;
@@ -34,7 +35,8 @@ function renderHexMap(){
     const isOptimal=optimalSet.has(key);
     const isSelected=key===getSelectedHexKey();
     const clearTerrainBlocked=getActiveBrush()==="clear"&&!isBuildingsMode()
-      &&(isCenter||tile.isWonder||tile.type==="wonder"||tile.buildings?.length||tile.improvement||tile.hasImprovement||tile.improvements?.length);
+      &&(isCenter||tile.isWonder||tile.buildings?.length||
+        (tile.type!=="wonder"&&(tile.improvement||tile.hasImprovement||tile.improvements?.length)));
 
     const cellClasses=["hex-cell"];
     if(ev.isOuter)cellClasses.push("is-outer-ring");
@@ -66,6 +68,10 @@ function renderHexMap(){
     const individualBuildings=getTileBuildings(tile);
 
     parts.push('<g class="'+cellClasses.join(" ")+'" data-q="'+q+'" data-r="'+r+'" transform="translate('+x.toFixed(1)+','+y.toFixed(1)+')">');
+    if(tile.type==="wonder"){
+      const naturalWonder=NATURAL_WONDER_BY_ID.get(tile.naturalWonderId);
+      parts.push('<title>'+escapeHtml(naturalWonder?naturalWonder.name:"Generic Natural Wonder")+'</title>');
+    }
     parts.push('<polygon class="hex-fill" points="'+hexPolygonPoints(0, 0, HEX_SIZE)+'" fill="'+tileFillColor(tile, isOptimal, ev.isOuter, eraStatus)+'"></polygon>');
 
     if(isCenter){
@@ -104,8 +110,9 @@ function renderHexMap(){
 
       // Feature / Wonder / Resource / District overlay layer
       if(tile.type==="wonder"){
-        const imgSize=38;
-        parts.push('<image class="hex-bg-img badge-icon" href="assets/naturalwonders/natural_wonder.webp" preserveAspectRatio="xMidYMid meet" x="'+(-imgSize/2).toFixed(1)+'" y="'+(-imgSize/2 + 1).toFixed(1)+'" width="'+imgSize+'" height="'+imgSize+'" clip-path="url(#hex-clip)"></image>');
+        const naturalWonder=NATURAL_WONDER_BY_ID.get(tile.naturalWonderId);
+        const imgSize=naturalWonder?38:18;
+        parts.push('<image class="hex-bg-img badge-icon natural-wonder-icon" href="'+naturalWonderAsset(tile.naturalWonderId)+'" title="'+escapeHtml(naturalWonder?naturalWonder.name:"Generic Natural Wonder")+'" preserveAspectRatio="xMidYMid meet" x="'+(-imgSize/2).toFixed(1)+'" y="'+(-imgSize/2 + 1).toFixed(1)+'" width="'+imgSize+'" height="'+imgSize+'" clip-path="url(#hex-clip)"></image>');
       } else if(tile.isWonder){
         parts.push('<g clip-path="url(#hex-clip)"><polygon points="0,-16 17,12 -17,12" fill="#c9a65b" stroke="#f5dfa0" stroke-width="1.4"/><polygon points="0,-7 8,10 -8,10" fill="#473515"/><image class="hex-bg-img badge-icon" href="'+specialWonderAsset(tile.wonderId)+'" preserveAspectRatio="xMidYMid meet" x="-19" y="-18" width="38" height="38"></image></g>');
       } else if(tile.hasResource){

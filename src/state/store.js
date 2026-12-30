@@ -4,6 +4,7 @@ import { CIVILIZATIONS, DEFAULT_STRATEGY_STATE, STRATEGY_BUILT_WONDERS } from ".
 import { normalizeStrategyState } from "../engine/strategyContext.js";
 import { resetSettlementHexData } from "../engine/placement.js";
 import { hexKey } from "../engine/hexGrid.js";
+import { NATURAL_WONDER_BY_ID } from "../data/naturalWonderCatalog.js";
 
 const SPECIAL_WONDER_IDS = new Set(STRATEGY_BUILT_WONDERS.map(wonder => wonder.id));
 
@@ -173,6 +174,11 @@ function normalizeSettlementRecord(s, fallbackId){
     }else if(!VALID_TILE_TYPES.has(t.type)){
       t.type="empty";
     }
+    if(t.type==="wonder"){
+      t.naturalWonderId=NATURAL_WONDER_BY_ID.has(t.naturalWonderId)?t.naturalWonderId:null;
+    }else{
+      delete t.naturalWonderId;
+    }
     delete t.clusterId;
     delete t.slotId;
     delete t.iconSrc;
@@ -314,6 +320,8 @@ function getTileData(q, r){
     isAgeless: isPalaceTile?false:Boolean(raw.isAgeless || isWonder),
     isWonder,
     wonderId:isWonder&&SPECIAL_WONDER_IDS.has(raw.wonderId)?raw.wonderId:null,
+    naturalWonderId:type==="wonder"&&NATURAL_WONDER_BY_ID.has(raw.naturalWonderId)
+      ?raw.naturalWonderId:null,
     buildings,
     specialists: isWonder ? 0 : Math.max(0, Math.min(4, Number(raw.specialists || 0))),
     improvement:raw.improvement||null,
@@ -357,6 +365,9 @@ function setTileData(q, r, data, skipSave=false){
     isWonder,
     ...(isWonder&&SPECIAL_WONDER_IDS.has(data.wonderId)?{wonderId:data.wonderId}:{}),
     ...(isWonder&&data.autoPlaced?{autoPlaced:true}:{}),
+    ...(data.type==="wonder"&&NATURAL_WONDER_BY_ID.has(data.naturalWonderId)
+      ?{naturalWonderId:data.naturalWonderId}
+      :(data.type==="wonder"?{naturalWonderId:null}:{})),
     specialists: !isWonder&&hasActiveBuilding ? Math.max(0,Math.min(4,Number(data.specialists||0))) : 0,
     ...(data.improvement!==undefined
       ?(data.improvement?{improvement:data.improvement}:{})

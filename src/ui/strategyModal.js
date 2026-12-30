@@ -3,6 +3,7 @@ import {
   STRATEGY_CIVILIZATION_RULES, STRATEGY_LEADERS, STRATEGY_NATURAL_WONDERS, STRATEGY_OPTIONS
 } from "../data/strategyCatalog.js";
 import { effectPills, eraIcon, strategyIcon, yieldIcon } from "./strategyIcons.js";
+import { listPlacedNaturalWonders } from "../engine/strategyContext.js";
 
 const TRADITION_TAGS = {
   "shell-tempered-pottery-i": ["Mississippian", "Antiquity"],
@@ -73,6 +74,9 @@ export function createStrategyModal(dependencies) {
   } = dependencies;
   let selectedWonderFilter = "all";
   let selectedOptionFilter = "all";
+  function getPlacedNaturalWonders(){
+    return listPlacedNaturalWonders(getActiveSettlement()?.hexData);
+  }
 
 function numberText(value){
   return Number.isInteger(value)?String(value):Number(value).toFixed(2).replace(/0+$/,"").replace(/\.$/,"");
@@ -196,15 +200,18 @@ const NATURAL_WONDER_LABELS={
 function renderNaturalWonderOptions(containerId,selectedValue){
   const container=domRefs.get(containerId);
   if(!container)return;
+  const placedWonders=getPlacedNaturalWonders();
   container.innerHTML=Object.keys(STRATEGY_NATURAL_WONDERS).map(name=>{
-    const active=name===selectedValue;
+    const placed=placedWonders.find(wonder=>wonder.id===name);
+    const active=name===selectedValue||Boolean(placed);
     const effect=STRATEGY_NATURAL_WONDERS[name];
     return '<label class="strategy-option wonder-card natural-wonder-card '+(active?"is-active":"")+'" data-wonder-type="natural">'+
-      '<input type="radio" name="strategyNaturalWonderOption" data-strategy-natural-wonder value="'+escapeHtml(name)+'"'+(active?" checked":"")+'>'+
+      '<input type="radio" name="strategyNaturalWonderOption" data-strategy-natural-wonder value="'+escapeHtml(name)+'"'+(name===selectedValue?" checked":"")+'>'+
       '<span class="strategy-card-icon wonder-card-icon">'+strategyIcon("naturalWonder",name)+'</span>'+
-      '<span class="strategy-card-copy"><strong>'+escapeHtml(NATURAL_WONDER_LABELS[name])+'</strong><small>NATURAL WONDER EFFECT</small>'+
+      '<span class="strategy-card-copy"><strong>'+escapeHtml(NATURAL_WONDER_LABELS[name])+'</strong><small>'+
+      (placed?"ON MAP ("+placed.q+", "+placed.r+")":"NATURAL WONDER EFFECT")+'</small>'+
       renderEffectPills(effect)+'</span>'+
-      '<span class="strategy-card-state">ACTIVE</span></label>';
+      '<span class="strategy-card-state">'+(placed?"ON MAP ("+placed.q+", "+placed.r+")":name===selectedValue?"ACTIVE":"")+'</span></label>';
   }).join("");
 }
 function renderBuiltWonderOptions(){
@@ -311,12 +318,23 @@ function renderActiveBonusSummary(){
       name:wonder.name,effect:wonder
     });
   });
+  const naturalSourceNames=new Set();
   if(strategy.value.naturalWonder!=="generic"){
+    naturalSourceNames.add(strategy.value.naturalWonder);
     sources.push({
       type:"NATURAL WONDER",name:NATURAL_WONDER_LABELS[strategy.value.naturalWonder]||strategy.value.naturalWonder,
       effect:STRATEGY_NATURAL_WONDERS[strategy.value.naturalWonder]
     });
   }
+  getPlacedNaturalWonders().forEach(wonder=>{
+    if(naturalSourceNames.has(wonder.id))return;
+    naturalSourceNames.add(wonder.id);
+    sources.push({
+      type:"NATURAL WONDER · ON MAP ("+wonder.q+", "+wonder.r+")",
+      name:wonder.name,
+      effect:STRATEGY_NATURAL_WONDERS[wonder.id]
+    });
+  });
   if(sources.length){
     const sourceRows=sources.map(source=>{
       const details=[...effectDescriptions(source.effect),...(source.extra||[])];
@@ -387,10 +405,14 @@ function renderVisualSelector(containerId,items,selectedValue,kind){
   }
 }
 function getStrategyBonusCount(){
+  const naturalWonders=new Set([
+    ...(strategy.value.naturalWonder!=="generic"?[strategy.value.naturalWonder]:[]),
+    ...getPlacedNaturalWonders().map(wonder=>wonder.id)
+  ]);
   return Number(Boolean(strategy.value.leader))+Number(Boolean(strategy.value.civilization))
     +Number(strategy.value.focus!=="balanced")+strategy.value.options.length
     +new Set([...strategy.value.builtWonders,...getPlacedWonderIds()]).size
-    +Number(strategy.value.naturalWonder!=="generic")
+    +naturalWonders.size
     +Number(strategy.value.specialistLevel>0);
 }
 function updateStrategyCivilizations(){

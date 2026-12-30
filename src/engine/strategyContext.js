@@ -9,6 +9,7 @@ import {
   STRATEGY_NATURAL_WONDERS,
   STRATEGY_OPTIONS
 } from "../data/strategyCatalog.js";
+import { NATURAL_WONDER_BY_ID } from "../data/naturalWonderCatalog.js";
 
 export function mergePlacedWondersIntoStrategy(strategyState, tiles) {
   const validWonders = new Set(STRATEGY_BUILT_WONDERS.map(wonder => wonder.id));
@@ -21,6 +22,32 @@ export function mergePlacedWondersIntoStrategy(strategyState, tiles) {
       ...(Array.isArray(strategyState?.builtWonders) ? strategyState.builtWonders : []),
       ...placedWonders
     ])]
+  };
+}
+
+export function listPlacedNaturalWonders(tiles) {
+  const placed = new Map();
+  Object.entries(tiles && typeof tiles === "object" ? tiles : {}).forEach(([key, tile]) => {
+    if (!tile || tile.type !== "wonder" || !NATURAL_WONDER_BY_ID.has(tile.naturalWonderId)) return;
+    const wonder = NATURAL_WONDER_BY_ID.get(tile.naturalWonderId);
+    const coordinates = key.match(/^(-?\d+),(-?\d+)$/);
+    if (wonder.strategyWonder && coordinates && !placed.has(wonder.strategyWonder)) {
+      placed.set(wonder.strategyWonder, {
+        id: wonder.strategyWonder,
+        naturalWonderId: wonder.id,
+        name: wonder.name,
+        q: Number(coordinates[1]),
+        r: Number(coordinates[2])
+      });
+    }
+  });
+  return [...placed.values()];
+}
+
+export function mergePlacedNaturalWondersIntoStrategy(strategyState, tiles) {
+  return {
+    ...strategyState,
+    placedNaturalWonders: listPlacedNaturalWonders(tiles).map(wonder => wonder.id)
   };
 }
 
@@ -77,7 +104,11 @@ export function buildStrategyContext(strategyState = DEFAULT_STRATEGY_STATE) {
   const selectedWonders = new Set(Array.isArray(strategyState?.builtWonders) ? strategyState.builtWonders : []);
   STRATEGY_BUILT_WONDERS.filter(wonder => selectedWonders.has(wonder.id))
     .forEach(wonder => mergeStrategyEffect(context, wonder));
-  mergeStrategyEffect(context, STRATEGY_NATURAL_WONDERS[strategyState?.naturalWonder] || {});
+  const naturalWonders = new Set([
+    strategyState?.naturalWonder,
+    ...(Array.isArray(strategyState?.placedNaturalWonders) ? strategyState.placedNaturalWonders : [])
+  ]);
+  naturalWonders.forEach(name => mergeStrategyEffect(context, STRATEGY_NATURAL_WONDERS[name] || {}));
   const focus = strategyState?.focus;
   if (YIELD_KEYS.includes(focus)) context.yieldWeights[focus] *= 1.25;
   if (focus === "HappinessInfluence") {

@@ -1,5 +1,6 @@
 import { BUILD_RADIUS } from "../data/mapConstants.js";
-import { STRATEGY_BUILT_WONDERS } from "../data/strategyCatalog.js";
+import { STRATEGY_BUILT_WONDERS, STRATEGY_NATURAL_WONDERS } from "../data/strategyCatalog.js";
+import { NATURAL_WONDERS, NATURAL_WONDER_BY_ID, naturalWonderAsset } from "../data/naturalWonderCatalog.js";
 import { allHexCoords, getHexNeighbors, hexDistance, hexKey, parseHexKey } from "../engine/hexGrid.js";
 import { isWonderSelection, specialWonderAsset, specialWonderById, specialWonderIdFromSelection } from "./plannerTools.js";
 
@@ -23,13 +24,14 @@ export function createInspectorRenderer(dependencies) {
   const tile=getTileData(q,r);
   const age=activeEra();
   const specialWonder=specialWonderById(tile.wonderId);
+  const naturalWonder=NATURAL_WONDER_BY_ID.get(tile.naturalWonderId);
   let typeLabel="FLAT LAND";
   if(tile.type==="center")typeLabel=getIsCapital()
     ?(tile.buildings.length?"PALACE · BUILDING SLOT USED":"PALACE · ONE BUILDING SLOT")
     :(tile.buildings.length?"CITY HALL · BUILDING SLOT USED":"CITY HALL · ONE BUILDING SLOT");
   else if(tile.isWonder)typeLabel="PLACED · "+(specialWonder?specialWonder.name.toUpperCase():"BUILT WONDER")+" (AGELESS URBAN)";
   else if(tile.type==="mountain")typeLabel="MOUNTAIN (BLOCKED)";
-  else if(tile.type==="wonder")typeLabel="NATURAL WONDER (BLOCKED)";
+  else if(tile.type==="wonder")typeLabel="NATURAL WONDER · "+(naturalWonder?naturalWonder.name.toUpperCase():"GENERIC");
   else if(tile.type==="coast")typeLabel=tile.hasResource
     ?(tile.resourceType==="fish"?"COASTAL + FISH (BLOCKED)":"COASTAL + RESOURCE (BLOCKED)"):"COASTAL";
   else if(tile.type==="lake")typeLabel=tile.hasResource
@@ -45,7 +47,7 @@ export function createInspectorRenderer(dependencies) {
   const featureIcon=building?iconUrl(building)
     :tile.isWonder?specialWonderAsset(tile.wonderId)
       :tile.type==="center"?(getIsCapital()?"assets/buildings/palace.webp":adjacencyFallbackSvg("City Hall"))
-        :tile.type==="wonder"?"assets/naturalwonders/natural_wonder.webp"
+        :tile.type==="wonder"?naturalWonderAsset(tile.naturalWonderId)
           :tile.type==="mountain"?"assets/terrain/mountain.webp"
             :tile.type==="coast"?"assets/terrain/coastal.webp"
               :tile.type==="lake"?"assets/terrain/lake.webp"
@@ -57,6 +59,24 @@ export function createInspectorRenderer(dependencies) {
     +"TILE ("+q+", "+r+") · "+escapeHtml(typeLabel);
 
   const summaryEl=domRefs.get("inspSummary");
+  const naturalWonderEditor=domRefs.get("naturalWonderEditor");
+  naturalWonderEditor.hidden=tile.type!=="wonder";
+  if(tile.type==="wonder"){
+    naturalWonderEditor.innerHTML='<div class="natural-wonder-editor-head"><strong>EDIT NATURAL WONDER</strong>'+
+      '<button type="button" class="hex-action-btn danger" data-remove-natural-wonder>REMOVE NATURAL WONDER</button></div>'+
+      '<div class="natural-wonder-options">'+NATURAL_WONDERS.map(wonder=>{
+        const active=tile.naturalWonderId===wonder.id;
+        const effect=wonder.effect||"No special strategic effect";
+        return '<button type="button" class="natural-wonder-option'+(active?" is-active":"")+
+          '" data-natural-wonder-id="'+(wonder.id||"")+'" aria-pressed="'+String(active)+'" title="'+
+          escapeHtml(wonder.name+(wonder.effect?" · "+wonder.effect:""))+'">'+
+          '<span class="natural-wonder-option-icon"><img src="'+naturalWonderAsset(wonder.id)+'" alt="" width="40" height="40"></span>'+
+          '<span class="natural-wonder-option-copy"><strong>'+escapeHtml(wonder.name)+
+          '</strong><small>'+escapeHtml(effect)+'</small></span></button>';
+      }).join("")+'</div>';
+  }else{
+    naturalWonderEditor.innerHTML="";
+  }
   const palaceSummaryEl=domRefs.get("palaceAdjacencySummary");
   const palaceYield=q===0&&r===0?palaceAdjacencyYieldMap(age):emptyYieldMap();
   const palaceQuarterCount=q===0&&r===0?countNeighborFeatures(0,0,age).quarter:0;
@@ -77,6 +97,11 @@ export function createInspectorRenderer(dependencies) {
       ?specialWonder.name.toUpperCase()+" · "+specialWonder.bonusLabel+" · ACTIVE IN THIS SETTLEMENT. "
       :"BUILT WONDER · ")+
       "+"+wEval.adjYield+" ADJACENCY TO "+wEval.boostedDistricts+" ADJACENT DISTRICTS.";
+  }else if(tile.type==="wonder"){
+    summaryEl.textContent=naturalWonder
+      ?naturalWonder.name.toUpperCase()+(naturalWonder.effect?" · "+naturalWonder.effect.toUpperCase():"")+
+        (naturalWonder.strategyWonder?" · STRATEGY EFFECT ACTIVE IN THIS SETTLEMENT.":"")
+      :"GENERIC NATURAL WONDER · SELECT A REAL WONDER BELOW.";
   }else if(isUniqueQuarterTile(tile,age)){
     const pair=getUniquePairFor(tile.buildings[0].name);
     summaryEl.textContent="UNIQUE QUARTER · "+(pair?pair.civ:"")+" · PERMANENT AGELESS QUARTER.";
@@ -147,7 +172,10 @@ export function createInspectorRenderer(dependencies) {
         return building?buildingRoleSet(building):[];
       }))].slice(0,2);
       label=roles.join("/")||"BUILDING";
-    }    else if(nt.type==="wonder")label="Natural Wonder";
+    }    else if(nt.type==="wonder"){
+      const neighborNaturalWonder=NATURAL_WONDER_BY_ID.get(nt.naturalWonderId);
+      label=neighborNaturalWonder?neighborNaturalWonder.name:"Natural Wonder";
+    }
     else if(nt.type==="coast")label="Coastal";
     else if(nt.type==="lake")label="Lake";
     else if(nt.type==="river")label="Navigable River";

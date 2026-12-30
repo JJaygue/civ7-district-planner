@@ -7,12 +7,12 @@ const DIRECTIONS = Object.freeze([
   { q: 0, r: 1, angle: 60 }
 ]);
 const LINE_AXIS_ANGLES = [0, 60, 120];
-const BRANCH_DIRECTIONS = [0, 3, 4];
+const BRANCH_DIRECTIONS = [0, 2, 4];
 
 export const RIVER_BASE_ANGLES = Object.freeze({
   line: 0,
   branch: 0,
-  intoNavigable: 60
+  intoNavigable: 0
 });
 
 function normalizeAngle(angle) {

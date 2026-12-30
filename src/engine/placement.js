@@ -41,8 +41,10 @@ export function clearTerrainTile(q, r, sourceTile) {
   const tile = sourceTile && typeof sourceTile === "object" ? sourceTile : {};
   const hasImprovement = Boolean(tile.improvement || tile.hasImprovement
     || (Array.isArray(tile.improvements) && tile.improvements.length));
-  if ((q === 0 && r === 0) || tile.isWonder || tile.type === "wonder"
-    || (Array.isArray(tile.buildings) && tile.buildings.length) || hasImprovement) {
+  const naturalWonder=tile.type==="wonder"&&!tile.isWonder;
+  if ((q === 0 && r === 0) || tile.isWonder
+    || (Array.isArray(tile.buildings) && tile.buildings.length)
+    || (hasImprovement&&!naturalWonder)) {
     return { ok: false, reason: "CLEAR TERRAIN ONLY WORKS ON UNOCCUPIED TILES." };
   }
   return {

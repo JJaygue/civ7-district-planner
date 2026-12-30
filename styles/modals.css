@@ -30,7 +30,7 @@
 .strategy-card-copy small { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: .48rem; text-transform: uppercase; }
 .strategy-era-icon { width: 18px; height: 18px; object-fit: contain; }
 .wonder-card-icon { width: 52px; height: 52px; }
-.wonder-card-icon .strategy-icon, .wonder-card-icon .strategy-emblem { width: 52px; height: 52px; }
+.wonder-card-icon .strategy-icon, .wonder-card-icon .strategy-emblem { width: 44px; height: 44px; }
 .strategy-card-glyph { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid var(--gold-soft); border-radius: 50%; color: var(--gold); background: #0b1016; font-size: .8rem; }
 .strategy-card-copy { display: grid; min-width: 0; gap: 3px; }
 .strategy-card-copy strong { color: var(--text); font-size: .62rem; }

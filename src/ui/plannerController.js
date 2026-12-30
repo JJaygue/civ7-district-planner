@@ -1,7 +1,7 @@
 import * as MapConstants from "../data/mapConstants.js";
 import * as BuildingCatalog from "../data/buildings.js";
 import * as StrategyCatalog from "../data/strategyCatalog.js";
-import { buildStrategyContext as buildStrategyContextFromCatalog, mergePlacedWondersIntoStrategy, normalizeStrategyState as normalizeStrategyStateFromCatalog } from "../engine/strategyContext.js";
+import { buildStrategyContext as buildStrategyContextFromCatalog, listPlacedNaturalWonders, mergePlacedNaturalWondersIntoStrategy, mergePlacedWondersIntoStrategy, normalizeStrategyState as normalizeStrategyStateFromCatalog } from "../engine/strategyContext.js";
 import { clearBuildingTile, clearDistrictsForEra, clearTerrainTile, createPlacementEngine, isUniqueQuarterTile as isUniqueQuarterTileFromPlacement } from "../engine/placement.js";
 import { createYieldEngine } from "../engine/yields.js";
 import { autoPlaceCurrentEra as runAutoPlaceCurrentEra } from "../engine/autoPlace.js";
@@ -139,16 +139,21 @@ function buildStrategyContext(state){
 }
 function currentStrategyContext(){
   const isCapital=activeSettlement().isCapital;
-  const placedWonders=Object.values(activeSettlement().hexData)
+  const tiles=activeSettlement().hexData;
+  const placedWonders=Object.values(tiles)
     .filter(tile=>tile&&tile.isWonder&&tile.wonderId)
     .map(tile=>tile.wonderId);
-  const wonderSignature=[...new Set(placedWonders)].sort().join("|");
+  const placedNaturalWonders=listPlacedNaturalWonders(tiles);
+  const wonderSignature=[...new Set(placedWonders)].sort().join("|")+"#"+
+    placedNaturalWonders.map(wonder=>wonder.q+","+wonder.r+":"+wonder.naturalWonderId).sort().join("|");
   if(cachedStrategyState!==state.strategy||cachedStrategyCapital!==isCapital||cachedStrategyWonders!==wonderSignature){
     cachedStrategyState=state.strategy;
     cachedStrategyCapital=isCapital;
     cachedStrategyWonders=wonderSignature;
     cachedStrategyContext=buildStrategyContext({
-      ...mergePlacedWondersIntoStrategy(state.strategy,activeSettlement().hexData),
+      ...mergePlacedNaturalWondersIntoStrategy(
+        mergePlacedWondersIntoStrategy(state.strategy,tiles),tiles
+      ),
       isCapital
     });
   }
@@ -1012,8 +1017,9 @@ function renderDistrictPicker(){
     const active=state.activeBuildingName===building.name;
     const fallback=safeAttrJsString(fallbackSvg(building));
     const name=displayBuildingName(building.name);
+    const iconColor=roleColors[buildingRoleSet(building)[0]]||"var(--gold)";
     html+='<button type="button" class="district-pick-btn'+(active?" active":"")+(pos?" is-placed":"")+'" data-building-name="'+escapeHtml(building.name)+'" aria-pressed="'+String(active)+'" title="'+escapeHtml(name)+'">'+
-      '<span class="picker-card-image"><img src="'+escapeHtml(iconUrl(building))+'" alt="" onerror="this.onerror=null;this.src='+fallback+'"></span>'+
+      '<span class="picker-card-image" style="--picker-yield-color:'+iconColor+'"><img src="'+escapeHtml(iconUrl(building))+'" alt="" onerror="this.onerror=null;this.src='+fallback+'"></span>'+
       '<span class="district-pick-copy"><strong>'+escapeHtml(name)+'</strong></span>'+
       '<span class="district-pick-state">'+(pos?"Placed":"")+'</span></button>';
   });

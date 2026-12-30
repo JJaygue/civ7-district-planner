@@ -21,7 +21,7 @@ export function initLayoutController() {
       clearButton.querySelector("span").textContent = label;
       clearButton.title = buildingsMode
         ? "Remove buildings and built wonders, keeping terrain and resources."
-        : "Clear terrain only on tiles without buildings, wonders, or improvements.";
+        : "Clear terrain or Natural Wonders; urban buildings remain protected.";
       clearButton.setAttribute("aria-label", clearButton.title);
     }
     window.dispatchEvent(new CustomEvent("planner:layout-tab-change", { detail: { name } }));

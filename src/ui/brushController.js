@@ -158,6 +158,7 @@ function initBrushEvents(dependencies, applyBrushToHex) {
     renderInspector();
   }));
   const svg = domRefs.get("hexSvg");
+  domRefs.get("hexInspector").addEventListener("click",event=>editNaturalWonderFromEvent(dependencies,event));
   svg.addEventListener("mousedown", event => {
     const group = event.target.closest("g[data-q]");
     if (!group) return;
@@ -167,6 +168,7 @@ function initBrushEvents(dependencies, applyBrushToHex) {
       const tile = getTileData(q, r);
       state.resourcePaintValue = !(tile.hasResource && tile.resourceType === state.resourcePaintType);
     }
+
     state.selectedHexKey = `${q},${r}`;
     applyBrushToHex(q, r);
     renderHexMap();
@@ -183,4 +185,34 @@ function initBrushEvents(dependencies, applyBrushToHex) {
     refreshClustersOnly();
   });
   window.addEventListener("mouseup", () => { state.isPointerPainting = false; });
+}
+
+function editNaturalWonderFromEvent(dependencies,event) {
+  const {state,getTileData,setTileData,clearTerrainTile,renderHexMap}=dependencies;
+  const option=event.target.closest("[data-natural-wonder-id]");
+  const remove=event.target.closest("[data-remove-natural-wonder]");
+  if(!option&&!remove)return;
+  const [q,r]=String(state.selectedHexKey||"0,0").split(",").map(Number);
+  const tile=getTileData(q,r);
+  if(tile.type!=="wonder")return;
+  if(remove){
+    const result=clearTerrainTile(q,r,tile);
+    if(!result.ok){
+      state.placementNotice=result.reason;
+      state.placementNoticeIsWarning=true;
+      renderHexMap();
+      return;
+    }
+    setTileData(q,r,result.tile);
+    state.placementNotice="REMOVED NATURAL WONDER FROM ("+q+", "+r+").";
+  }else{
+    const naturalWonderId=option.dataset.naturalWonderId||null;
+    if(tile.naturalWonderId===naturalWonderId)return;
+    setTileData(q,r,{...tile,naturalWonderId});
+    state.placementNotice="UPDATED NATURAL WONDER TO "+
+      (option.querySelector("strong")?.textContent||"Natural Wonder").toUpperCase()+
+      " AT ("+q+", "+r+").";
+  }
+  state.placementNoticeIsWarning=false;
+  renderHexMap();
 }
