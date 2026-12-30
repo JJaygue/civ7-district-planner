@@ -33,6 +33,7 @@ export function clearBuildingTile(q, r, sourceTile) {
   delete cleared.placedAge;
   delete cleared.isAgeless;
   delete cleared.autoPlaced;
+  delete cleared.wonderId;
   return { ok: true, tile: cleared };
 }
 

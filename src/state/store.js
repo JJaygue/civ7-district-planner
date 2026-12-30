@@ -1,9 +1,11 @@
 import { AGE_ORDER, STORAGE_KEY, VALID_TILE_TYPES, WONDER_CLUSTER_ID } from "../data/mapConstants.js";
 import { BUILDING_BY_NAME, buildingAgeStatus, buildingRecordFromCatalog, canonicalBuildingName, isAgelessBuildingName, isSingleSlotBuildingName, legacyClusterBuildingNames } from "../data/buildings.js";
-import { CIVILIZATIONS, DEFAULT_STRATEGY_STATE } from "../data/strategyCatalog.js";
+import { CIVILIZATIONS, DEFAULT_STRATEGY_STATE, STRATEGY_BUILT_WONDERS } from "../data/strategyCatalog.js";
 import { normalizeStrategyState } from "../engine/strategyContext.js";
 import { resetSettlementHexData } from "../engine/placement.js";
 import { hexKey } from "../engine/hexGrid.js";
+
+const SPECIAL_WONDER_IDS = new Set(STRATEGY_BUILT_WONDERS.map(wonder => wonder.id));
 
 export function createPlannerStore({ storage = globalThis.localStorage } = {}) {
   let settlements=defaultSettlements();
@@ -159,6 +161,7 @@ function normalizeSettlementRecord(s, fallbackId){
         placedAge: t.placedAge || savedEra || "Antiquity",
         isAgeless: true,
         isWonder: true,
+        ...(SPECIAL_WONDER_IDS.has(t.wonderId) ? { wonderId: t.wonderId } : {}),
         ...(t.autoPlaced?{autoPlaced:true}:{}),
         specialists: 0
       };
@@ -177,6 +180,7 @@ function normalizeSettlementRecord(s, fallbackId){
     delete t.placedAge;
     delete t.isAgeless;
     delete t.buildingNames;
+    delete t.wonderId;
     t.isWonder=false;
     t.hasResource=Boolean(t.hasResource);
     t.resourceType=t.hasResource?(t.resourceType==="fish"?"fish":"generic"):null;
@@ -309,6 +313,7 @@ function getTileData(q, r){
     placedAge: isPalaceTile?null:(raw.placedAge || null),
     isAgeless: isPalaceTile?false:Boolean(raw.isAgeless || isWonder),
     isWonder,
+    wonderId:isWonder&&SPECIAL_WONDER_IDS.has(raw.wonderId)?raw.wonderId:null,
     buildings,
     specialists: isWonder ? 0 : Math.max(0, Math.min(4, Number(raw.specialists || 0))),
     improvement:raw.improvement||null,
@@ -350,6 +355,7 @@ function setTileData(q, r, data, skipSave=false){
     placedAge: isPalaceTile?null:(isWonder ? (data.placedAge || activeEra()) : null),
     isAgeless: isPalaceTile?false:isWonder,
     isWonder,
+    ...(isWonder&&SPECIAL_WONDER_IDS.has(data.wonderId)?{wonderId:data.wonderId}:{}),
     ...(isWonder&&data.autoPlaced?{autoPlaced:true}:{}),
     specialists: !isWonder&&hasActiveBuilding ? Math.max(0,Math.min(4,Number(data.specialists||0))) : 0,
     ...(data.improvement!==undefined

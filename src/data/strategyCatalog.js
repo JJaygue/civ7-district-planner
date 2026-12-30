@@ -169,15 +169,15 @@ export const STRATEGY_OPTIONS=[
   strategyOption("civil-engineering","Civil Engineering","specialist",{overbuildIncentive:0.5})
 ];
 export const STRATEGY_BUILT_WONDERS=[
-  strategyOption("colosseum","Colosseum","quarter",{quarterBonus:[strategyQuarter("any",{Happiness:2})]}),
-  strategyOption("pyramid-of-the-sun","Pyramid of the Sun","quarter",{quarterBonus:[strategyQuarter("any",{Culture:2})]}),
-  strategyOption("borobudur","Borobudur","quarter",{quarterBonus:[strategyQuarter("any",{Food:2,Happiness:2})]}),
-  strategyOption("eiffel-tower","Eiffel Tower","quarter",{quarterBonus:[strategyQuarter("any",{Culture:2,Happiness:2})]}),
-  strategyOption("pyramids","Pyramids","terrain",{selfTileBonus:[strategySelf("all","on_river_or_minor_river",{Gold:1,Production:1})]}),
-  strategyOption("petra","Petra","terrain",{selfTileBonus:[strategySelf("all","on_desert",{Gold:1,Production:1})]}),
-  strategyOption("brihadisvara","Temple of Brihadisvara","adjacency",{extraAdj:[strategyExtra("with_adj","river","Happiness",1)]}),
-  strategyOption("angkor-wat-eram","Angkor Wat / Eram Garden","specialist",{specialistConcentration:0.45}),
-  strategyOption("machu-pikchu","Machu Pikchu","adjacency",{extraAdj:[
+  strategyOption("colosseum","Colosseum","quarter",{era:"Antiquity",asset:"colosseum",bonusLabel:"+2 Happiness per Quarter",quarterBonus:[strategyQuarter("any",{Happiness:2})]}),
+  strategyOption("pyramid-of-the-sun","Pyramid of the Sun","quarter",{era:"Antiquity",asset:"pyramid_of_the_sun",bonusLabel:"+2 Culture per Quarter",quarterBonus:[strategyQuarter("any",{Culture:2})]}),
+  strategyOption("borobudur","Borobudur","quarter",{era:"Exploration",asset:"borobudur",bonusLabel:"+2 Food and Happiness per Quarter",quarterBonus:[strategyQuarter("any",{Food:2,Happiness:2})]}),
+  strategyOption("eiffel-tower","Eiffel Tower","quarter",{era:"Modern",asset:"eiffel_tower",bonusLabel:"+2 Culture and Happiness per Quarter",quarterBonus:[strategyQuarter("any",{Culture:2,Happiness:2})]}),
+  strategyOption("pyramids","Pyramids","terrain",{era:"Antiquity",asset:"pyramids",bonusLabel:"+1 Gold and Production on Rivers",selfTileBonus:[strategySelf("all","on_river_or_minor_river",{Gold:1,Production:1})]}),
+  strategyOption("petra","Petra","terrain",{era:"Antiquity",asset:"petra",bonusLabel:"+1 Gold and Production on Desert",selfTileBonus:[strategySelf("all","on_desert",{Gold:1,Production:1})]}),
+  strategyOption("brihadisvara","Temple of Brihadisvara","adjacency",{era:"Exploration",asset:"brihadeeswarar_temple",bonusLabel:"+1 Happiness per Navigable River",extraAdj:[strategyExtra("with_adj","river","Happiness",1)]}),
+  strategyOption("angkor-wat-eram","Angkor Wat / Eram Garden","specialist",{era:"Exploration",asset:"angkor_wat",bonusLabel:"+45% Specialist Concentration",specialistConcentration:0.45}),
+  strategyOption("machu-pikchu","Machu Pikchu","adjacency",{era:"Exploration",asset:"machu_pikchu",bonusLabel:"+1 Culture and Gold per Wonder",extraAdj:[
     strategyExtra("all","built_wonder","Culture",1),strategyExtra("all","built_wonder","Gold",1)
   ],mountainWonder:true})
 ];

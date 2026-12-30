@@ -7,18 +7,23 @@ import { effectPills, strategyIcon } from "./strategyIcons.js";
 export function createStrategyModal(dependencies) {
   const {
     domRefs, escapeHtml, normalizeStrategyState, renderHexMap, saveState,
-    invalidateStrategyContext, strategy, renderDistrictPicker
+    invalidateStrategyContext, strategy, getPlacedWonderIds
   } = dependencies;function renderStrategyOptions(containerId,options,selectedIds,dataAttribute){
   const container=domRefs.get(containerId);
   if(!container)return;
   const selected=new Set(selectedIds);
+  const onMap=new Set(dataAttribute==="strategy-wonder"?getPlacedWonderIds():[]);
   container.innerHTML=options.map(option=>{
-    const summary=optionSummary(option);
-    return '<label class="strategy-option '+(selected.has(option.id)?"is-active ":"")+(dataAttribute==="strategy-wonder"?"wonder-card ":"")+'">'+
+    const effectSummary=optionSummary(option);
+    const summary=effectSummary==="Spatial effect"&&option.bonusLabel?option.bonusLabel:effectSummary;
+    const active=selected.has(option.id)||onMap.has(option.id);
+    return '<label class="strategy-option '+(active?"is-active ":"")+(dataAttribute==="strategy-wonder"?"wonder-card ":"")+'">'+
       '<input type="checkbox" data-'+dataAttribute+'="'+escapeHtml(option.id)+'"'+(selected.has(option.id)?" checked":"")+'>'+
       '<span class="strategy-card-icon">'+(dataAttribute==="strategy-wonder"?strategyIcon("wonder",option.name):'<span class="strategy-card-glyph">◆</span>')+'</span>'+
-      '<span class="strategy-card-copy"><strong>'+escapeHtml(option.name)+'</strong><small>'+escapeHtml(option.category.toUpperCase())+'</small><span class="effect-pills">'+effectPills(summary)+'</span></span>'+
-      '<span class="strategy-card-state">ACTIVE</span></label>';
+      '<span class="strategy-card-copy"><strong>'+escapeHtml(option.name)+'</strong><small>'+
+      escapeHtml(option.era?option.era.toUpperCase()+" · "+option.category.toUpperCase():option.category.toUpperCase())+
+      '</small><span class="effect-pills">'+effectPills(summary)+'</span></span>'+
+      '<span class="strategy-card-state">'+(onMap.has(option.id)?"ON MAP":selected.has(option.id)?"ACTIVE":"")+'</span></label>';
   }).join("");
 }
 function optionSummary(option){
@@ -164,6 +169,7 @@ function initStrategyControls(){
   updateStrategyCivilizations();
   renderStrategyControls();
   domRefs.get("strategyToggleBtn").addEventListener("click",()=>{
+    renderStrategyControls();
     dialog.showModal();
     domRefs.get("strategyToggleBtn").setAttribute("aria-expanded","true");
   });

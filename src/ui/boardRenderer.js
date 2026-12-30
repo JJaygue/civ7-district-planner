@@ -1,5 +1,6 @@
 import { BUILD_RADIUS, HEX_SIZE } from "../data/mapConstants.js";
 import { allHexCoords, axialToPixel, hexDistance, hexKey, hexPolygonPoints } from "../engine/hexGrid.js";
+import { isWonderSelection, specialWonderAsset } from "./plannerTools.js";
 
 export function createBoardRenderer(dependencies){
   const {BUILDING_BY_NAME,activeEra,adjacencyFallbackSvg,domRefs,evaluateHexForBuilding,evaluateHexForWonder,fallbackSvg,findAllPlacedWonders,getOptimalHexKeys,getTileBuildings,getTileData,iconUrl,lakeTerrainFallbackSvg,renderDistrictPicker,safeAttrJsString,tileEraStatus,tileFillColor,getActiveBuildingName,getSelectedHexKey,escapeHtml,buildingAgeStatus,getIsCapital,getActiveBrush,isBuildingsMode}=dependencies;
@@ -19,7 +20,7 @@ function renderHexMap(){
     const tile=getTileData(q, r);
     const eraStatus=tileEraStatus(tile, age);
     let ev;
-    if(getActiveBuildingName()==="__WONDER__"){
+    if(isWonderSelection(getActiveBuildingName())){
       ev=evaluateHexForWonder(q,r);
     }else if(getActiveBuildingName()){
       const building=BUILDING_BY_NAME.get(getActiveBuildingName());
@@ -105,15 +106,16 @@ function renderHexMap(){
         const imgSize=38;
         parts.push('<image class="hex-bg-img badge-icon" href="assets/naturalwonders/natural_wonder.webp" preserveAspectRatio="xMidYMid meet" x="'+(-imgSize/2).toFixed(1)+'" y="'+(-imgSize/2 + 1).toFixed(1)+'" width="'+imgSize+'" height="'+imgSize+'" clip-path="url(#hex-clip)"></image>');
       } else if(tile.isWonder){
-        parts.push('<g clip-path="url(#hex-clip)"><polygon points="0,-16 17,12 -17,12" fill="#c9a65b" stroke="#f5dfa0" stroke-width="1.4"/><polygon points="0,-7 8,10 -8,10" fill="#473515"/><image class="hex-bg-img badge-icon" href="assets/wonders/wonder.webp" preserveAspectRatio="xMidYMid meet" x="-19" y="-18" width="38" height="38"></image></g>');
+        parts.push('<g clip-path="url(#hex-clip)"><polygon points="0,-16 17,12 -17,12" fill="#c9a65b" stroke="#f5dfa0" stroke-width="1.4"/><polygon points="0,-7 8,10 -8,10" fill="#473515"/><image class="hex-bg-img badge-icon" href="'+specialWonderAsset(tile.wonderId)+'" preserveAspectRatio="xMidYMid meet" x="-19" y="-18" width="38" height="38"></image></g>');
       } else if(tile.hasResource){
+        const resourceAsset=tile.resourceType==="fish"?"assets/resources/fish.webp":"assets/resources/resource.webp";
         if(hasFullBleedImg || tile.type==="minor_river" || tile.type==="rough"){
           const resSize=28;
           parts.push('<circle class="hex-res-backdrop" cx="0" cy="2" r="16"></circle>');
-          parts.push('<image class="hex-bg-img badge-icon" href="assets/resources/resource.webp" preserveAspectRatio="xMidYMid meet" x="'+(-resSize/2).toFixed(1)+'" y="'+(-resSize/2 + 2).toFixed(1)+'" width="'+resSize+'" height="'+resSize+'" clip-path="url(#hex-clip)"></image>');
+          parts.push('<image class="hex-bg-img badge-icon" href="'+resourceAsset+'" preserveAspectRatio="xMidYMid meet" x="'+(-resSize/2).toFixed(1)+'" y="'+(-resSize/2 + 2).toFixed(1)+'" width="'+resSize+'" height="'+resSize+'" clip-path="url(#hex-clip)"></image>');
         } else {
           const imgSize=38;
-          parts.push('<image class="hex-bg-img badge-icon" href="assets/resources/resource.webp" preserveAspectRatio="xMidYMid meet" x="'+(-imgSize/2).toFixed(1)+'" y="'+(-imgSize/2 + 1).toFixed(1)+'" width="'+imgSize+'" height="'+imgSize+'" clip-path="url(#hex-clip)"></image>');
+          parts.push('<image class="hex-bg-img badge-icon" href="'+resourceAsset+'" preserveAspectRatio="xMidYMid meet" x="'+(-imgSize/2).toFixed(1)+'" y="'+(-imgSize/2 + 1).toFixed(1)+'" width="'+imgSize+'" height="'+imgSize+'" clip-path="url(#hex-clip)"></image>');
         }
       } else if(individualBuildings.length){
         const imgSize=individualBuildings.length===2 ? 27 : 36;

@@ -10,7 +10,7 @@ import {
   getUniquePairFor
 } from "../src/data/buildings.js";
 import { allHexCoords, allUrbanConnectorsConnected, connectedUrbanTileKeys } from "../src/engine/hexGrid.js";
-import { buildStrategyContext } from "../src/engine/strategyContext.js";
+import { buildStrategyContext, mergePlacedWondersIntoStrategy } from "../src/engine/strategyContext.js";
 import {
   clearBuildingTile,
   clearDistrictsForEra,
@@ -22,6 +22,8 @@ import {
 import { createYieldEngine } from "../src/engine/yields.js";
 import { autoPlaceCurrentEra, computeTilePotentialMap } from "../src/engine/autoPlace.js";
 import { createPlannerStore } from "../src/state/store.js";
+import { createBrushController } from "../src/ui/brushController.js";
+import { SPECIAL_WONDER_SELECTION_PREFIX } from "../src/ui/plannerTools.js";
 import { resolveStrategyAsset } from "../src/ui/strategyIcons.js";
 import {
   CIVILIZATIONS,
@@ -107,12 +109,22 @@ await check("Mosque receives Culture and Happiness from opposite building roles"
 });
 
 await check("Cannery distinguishes Fish from generic resources", () => {
+  assert.deepEqual(BUILDINGS.filter(item => item.adjRules.some(rule => rule.source === "fish"))
+    .map(item => item.name), ["Cannery"]);
   setTile(1, 0, { ...getTileData(1, 0), type: "empty", hasResource: true, resourceType: "fish" });
   let counts = yields.countNeighborFeatures(0, 0, "Modern");
+  assert.equal(counts.resource, 1);
+  assert.equal(counts.fish, 1);
   assert.equal(yields.buildingAdjacencyYieldMap(building("Cannery"), counts).Food, 1);
+  const genericResourceBuilding = BUILDINGS.find(item => item.adjRules.some(rule => rule.source === "resource"));
+  assert.ok(genericResourceBuilding);
+  assert.ok(yields.buildingAdjacencyYieldMap(genericResourceBuilding, counts)
+    [genericResourceBuilding.adjRules.find(rule => rule.source === "resource").yield] > 0);
   setTile(1, 0, { ...getTileData(1, 0), type: "empty", hasResource: true, resourceType: "generic" });
   counts = yields.countNeighborFeatures(0, 0, "Modern");
   assert.equal(yields.buildingAdjacencyYieldMap(building("Cannery"), counts).Food, 0);
+  assert.equal(counts.resource, 1);
+  assert.equal(counts.fish, 0);
 });
 
 await check("Mastaba receives Gold from adjacent Desert", () => {
@@ -347,6 +359,12 @@ await check("strategy icon aliases resolve to exact WebP files or the sole missi
   assert.equal(resolveStrategyAsset("civilization", "Heian Japan"), resolveStrategyAsset("civilization", "Heian"));
   assert.equal(resolveStrategyAsset("civilization", "Babylonian"), "assets/civs/babylon.webp");
   assert.equal(resolveStrategyAsset("leader", "Ashoka (Conquistador)"), "assets/leaders/ashoka_world_conqueror.webp");
+  assert.ok(STRATEGY_BUILT_WONDERS.every(wonder => ["Antiquity", "Exploration", "Modern"].includes(wonder.era)));
+  assert.deepEqual(
+    Object.fromEntries([...new Set(STRATEGY_BUILT_WONDERS.map(wonder => wonder.era))]
+      .map(era => [era, STRATEGY_BUILT_WONDERS.filter(wonder => wonder.era === era).length])),
+    { Antiquity: 4, Exploration: 4, Modern: 1 }
+  );
 });
 
 await check("AUTO-PLACE opportunity-cost map favors cheap bridge terrain over premium adjacent terrain", () => {
@@ -444,10 +462,12 @@ await check("planner store persists multi-settlement hex data and global strateg
   store.state.era = "Exploration";
   store.state.strategy = { ...store.state.strategy, focus: "Science", isCapital: false };
   store.setTileData(1, 0, { type: "empty", hasResource: false, buildings: [{ name: "Madrasa", age: "Exploration" }], specialists: 2 });
+  store.setTileData(2, 0, { type: "empty", hasResource: false, isWonder: true, wonderId: "colosseum", placedAge: "Antiquity" });
   assert.equal(store.saveState(), true);
   const payload = JSON.parse(values.get("civ7_district_planner_v2"));
   assert.ok(Array.isArray(payload.settlements));
   assert.equal(payload.settlements[0].hexData["1,0"].buildings[0].name, "Madrasa");
+  assert.equal(payload.settlements[0].hexData["2,0"].wonderId, "colosseum");
   assert.equal(payload.strategy.focus, "Science");
   assert.equal(Object.hasOwn(payload.strategy, "isCapital"), false);
   assert.equal(Object.hasOwn(store.state.strategy, "isCapital"), false);
@@ -456,6 +476,7 @@ await check("planner store persists multi-settlement hex data and global strateg
   assert.equal(restored.state.era, "Exploration");
   assert.equal(restored.state.strategy.focus, "Science");
   assert.equal(restored.getTileData(1, 0).specialists, 2);
+  assert.equal(restored.getTileData(2, 0).wonderId, "colosseum");
   const snapshot = restored.snapshot();
   restored.resetActiveSettlement();
   restored.restoreSnapshot(snapshot);
@@ -572,6 +593,98 @@ await check("RESET replaces only the active map with its center", () => {
   assert.equal(store.getTileData(1, 0).type, "coast");
   assert.equal(store.selectSettlement(cityId), true);
   assert.equal(store.activeSettlement().hexData["2,0"], undefined);
+});
+
+await check("special wonder placement activates one local effect and CLEAR/RESET remove it", () => {
+  const storage = { getItem: () => null, setItem: () => {} };
+  const store = createPlannerStore({ storage });
+  const state = store.state;
+  state.activeBrush = "district";
+  state.activeBuildingName = SPECIAL_WONDER_SELECTION_PREFIX + "colosseum";
+  store.setTileData(0, 1, {
+    type: "empty",
+    hasResource: false,
+    buildings: [
+      { name: "Library", age: "Antiquity" },
+      { name: "Amphitheater", age: "Antiquity" }
+    ]
+  });
+  const getPlaced = id => Object.entries(store.activeSettlement().hexData)
+    .map(([key, tile]) => {
+      const [q, r] = key.split(",").map(Number);
+      return { key, tile, q, r };
+    })
+    .find(item => item.tile.isWonder && item.tile.wonderId === id) || null;
+  const findAll = () => Object.entries(store.activeSettlement().hexData)
+    .filter(([, tile]) => tile.isWonder)
+    .map(([key, tile]) => {
+      const [q, r] = key.split(",").map(Number);
+      return { key, q, r, tile };
+    });
+  const strategyContext = () => buildStrategyContext(
+    mergePlacedWondersIntoStrategy(state.strategy, store.activeSettlement().hexData)
+  );
+  const localYields = createYieldEngine({
+    getTileData: store.getTileData,
+    currentStrategyContext: strategyContext
+  });
+  const quarter = store.getTileData(0, 1).buildings;
+  const brush = createBrushController({
+    state,
+    domRefs: { get: () => null },
+    BLOCKED_DISTRICT_TYPES: new Set(["center", "mountain", "wonder"]),
+    getTileData: store.getTileData,
+    setTileData: store.setTileData,
+    activeEra: () => state.era,
+    findBuildingPosition: () => null,
+    findSpecialWonderPosition: id => getPlaced(id),
+    resolveBuildingPlacementOnTile: () => ({ ok: false }),
+    canPlaceBuildingOnHex: () => ({ ok: false }),
+    findAllPlacedWonders: findAll,
+    displayBuildingName: name => name,
+    renderHexMap: () => {},
+    refreshClustersOnly: () => {},
+    renderInspector: () => {},
+    clearBuildingTile,
+    clearTerrainTile,
+    isBuildingsMode: () => true,
+    evaluateHexForWonder: (q, r) => {
+      const tile = store.getTileData(q, r);
+      const distance = Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r));
+      const valid = distance > 0 && distance <= 3
+        && !tile.isWonder && !tile.hasResource && tile.buildings.length === 0
+        && !["mountain", "wonder", "coast", "lake", "river"].includes(tile.type);
+      return { valid, reason: valid ? "" : "CANNOT PLACE BUILT WONDER ON THIS TILE." };
+    }
+  });
+  assert.equal(localYields.quarterBonusYieldMap(quarter, 0, 1, "Antiquity").Happiness, 0);
+  brush.applyBrushToHex(1, 0);
+  assert.equal(store.getTileData(1, 0).isWonder, true);
+  assert.equal(store.getTileData(1, 0).wonderId, "colosseum");
+  assert.equal(store.getTileData(1, 0).placedAge, "Antiquity");
+  assert.equal(localYields.quarterBonusYieldMap(quarter, 0, 1, "Antiquity").Happiness, 2);
+  brush.applyBrushToHex(2, 0);
+  assert.equal(store.getTileData(2, 0).isWonder, false);
+  assert.match(state.placementNotice, /ALREADY ON MAP/);
+
+  state.strategy = { ...state.strategy, builtWonders: ["colosseum"] };
+  const merged = mergePlacedWondersIntoStrategy(state.strategy, store.activeSettlement().hexData);
+  assert.deepEqual(merged.builtWonders, ["colosseum"]);
+  assert.equal(localYields.quarterBonusYieldMap(quarter, 0, 1, "Antiquity").Happiness, 2);
+
+  state.strategy = { ...state.strategy, builtWonders: [] };
+  state.activeBrush = "clear";
+  brush.applyBrushToHex(1, 0);
+  assert.equal(store.getTileData(1, 0).isWonder, false);
+  assert.equal(mergePlacedWondersIntoStrategy(state.strategy, store.activeSettlement().hexData).builtWonders.length, 0);
+  assert.equal(localYields.quarterBonusYieldMap(quarter, 0, 1, "Antiquity").Happiness, 0);
+
+  state.activeBrush = "district";
+  brush.applyBrushToHex(1, 0);
+  assert.equal(store.getTileData(1, 0).wonderId, "colosseum");
+  store.resetActiveSettlement();
+  assert.deepEqual(Object.keys(store.activeSettlement().hexData), ["0,0"]);
+  assert.equal(mergePlacedWondersIntoStrategy(state.strategy, store.activeSettlement().hexData).builtWonders.length, 0);
 });
 
 await check("syncretism civilization persists and restores exactly", () => {

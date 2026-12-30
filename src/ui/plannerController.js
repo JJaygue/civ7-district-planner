@@ -1,7 +1,7 @@
 import * as MapConstants from "../data/mapConstants.js";
 import * as BuildingCatalog from "../data/buildings.js";
 import * as StrategyCatalog from "../data/strategyCatalog.js";
-import { buildStrategyContext as buildStrategyContextFromCatalog, normalizeStrategyState as normalizeStrategyStateFromCatalog } from "../engine/strategyContext.js";
+import { buildStrategyContext as buildStrategyContextFromCatalog, mergePlacedWondersIntoStrategy, normalizeStrategyState as normalizeStrategyStateFromCatalog } from "../engine/strategyContext.js";
 import { clearBuildingTile, clearDistrictsForEra, clearTerrainTile, createPlacementEngine, isUniqueQuarterTile as isUniqueQuarterTileFromPlacement } from "../engine/placement.js";
 import { createYieldEngine } from "../engine/yields.js";
 import { autoPlaceCurrentEra as runAutoPlaceCurrentEra } from "../engine/autoPlace.js";
@@ -14,6 +14,7 @@ import { strategyIcon } from "./strategyIcons.js";
 import { createBrushController } from "./brushController.js";
 import { createSelectorsController } from "./selectorsController.js";
 import { initLayoutController } from "./layoutController.js";
+import { isWonderSelection, renderEraWonderPicker, specialWonderIdFromSelection } from "./plannerTools.js";
 import {
   allHexCoords,
   allUrbanConnectorsConnected as allUrbanConnectorsConnectedInMap,
@@ -58,7 +59,7 @@ function getTileData(q,r){return store.getTileData(q,r)}
 function setTileData(q,r,data,skipSave=false){return store.setTileData(q,r,data,skipSave)}
 const { HEX_RADIUS, BUILD_RADIUS, HEX_SIZE, HEX_DIRS, BLOCKED_DISTRICT_TYPES, VALID_TILE_TYPES, LAND_TILES, FLAT_TILES, ALL_WONDER_TILES, WONDER_CLUSTER_ID, AGE_ORDER, STORAGE_KEY, YIELD_KEYS } = MapConstants;
 const { BUILDINGS, BUILDING_BY_NAME, BUILDING_NAME_ALIASES, ICON_ALIASES, buildingRecordFromCatalog, canonicalBuildingName, getUniquePairFor, isAgelessBuildingName, isSingleSlotBuildingName, legacyClusterBuildingNames } = BuildingCatalog;
-const { CIVILIZATIONS, ADJACENCY_SOURCE_FIELDS, ADJACENCY_SOURCE_LABELS, STRATEGY_LEADERS, STRATEGY_ATTRIBUTE_WEIGHTS, STRATEGY_CIVILIZATION_RULES, STRATEGY_OPTIONS, STRATEGY_BUILT_WONDERS, STRATEGY_NATURAL_WONDERS, DEFAULT_STRATEGY_STATE } = StrategyCatalog;
+const { CIVILIZATIONS, ADJACENCY_SOURCE_FIELDS, ADJACENCY_SOURCE_LABELS, STRATEGY_LEADERS, STRATEGY_ATTRIBUTE_WEIGHTS, STRATEGY_CIVILIZATION_RULES, STRATEGY_OPTIONS, STRATEGY_NATURAL_WONDERS, DEFAULT_STRATEGY_STATE } = StrategyCatalog;
 
 const roleColors={Culture:"var(--culture)",Science:"var(--science)",Diplomacy:"var(--diplomacy)",Production:"var(--production)",Happiness:"var(--happiness)",Gold:"var(--yield-gold)",Food:"var(--food)",Military:"var(--military)",Water:"var(--water)",Fortification:"var(--military)",Resource:"var(--production)",Central:"var(--yield-gold)",Bridge:"var(--yield-gold)",Warehouse:"var(--yield-gold)"};
 const YIELD_META={
@@ -91,6 +92,7 @@ const terrainTagRules=[
 let cachedStrategyState=null;
 let cachedStrategyContext=null;
 let cachedStrategyCapital=null;
+let cachedStrategyWonders="";
 
 function isUniqueQuarterTile(tile,currentAge=activeEra()){
   return isUniqueQuarterTileFromPlacement(tile,currentAge);
@@ -137,10 +139,18 @@ function buildStrategyContext(state){
 }
 function currentStrategyContext(){
   const isCapital=activeSettlement().isCapital;
-  if(cachedStrategyState!==state.strategy||cachedStrategyCapital!==isCapital){
+  const placedWonders=Object.values(activeSettlement().hexData)
+    .filter(tile=>tile&&tile.isWonder&&tile.wonderId)
+    .map(tile=>tile.wonderId);
+  const wonderSignature=[...new Set(placedWonders)].sort().join("|");
+  if(cachedStrategyState!==state.strategy||cachedStrategyCapital!==isCapital||cachedStrategyWonders!==wonderSignature){
     cachedStrategyState=state.strategy;
     cachedStrategyCapital=isCapital;
-    cachedStrategyContext=buildStrategyContext({...state.strategy,isCapital});
+    cachedStrategyWonders=wonderSignature;
+    cachedStrategyContext=buildStrategyContext({
+      ...mergePlacedWondersIntoStrategy(state.strategy,activeSettlement().hexData),
+      isCapital
+    });
   }
   return cachedStrategyContext;
 }
@@ -200,7 +210,13 @@ const selectorsController=createSelectorsController({
 });
 
 const strategyStateRef={get value(){return state.strategy},set value(value){state.strategy=value}};
-const strategyModal=createStrategyModal({domRefs,escapeHtml,normalizeStrategyState,renderHexMap,saveState,invalidateStrategyContext:()=>{cachedStrategyState=null},strategy:strategyStateRef});
+const strategyModal=createStrategyModal({
+  domRefs,escapeHtml,normalizeStrategyState,renderHexMap,saveState,
+  invalidateStrategyContext:()=>{cachedStrategyState=null},
+  strategy:strategyStateRef,
+  getPlacedWonderIds:()=>[...new Set(Object.values(activeSettlement().hexData)
+    .filter(tile=>tile&&tile.isWonder&&tile.wonderId).map(tile=>tile.wonderId))]
+});
 function renderStrategyControls(){strategyModal.renderStrategyControls()}
 function getStrategyBonusCount(){return strategyModal.getStrategyBonusCount()}
 function updateStrategyCivilizations(){strategyModal.updateStrategyCivilizations()}
@@ -678,6 +694,14 @@ function findBuildingPosition(buildingName){
   }
   return null;
 }
+function findSpecialWonderPosition(wonderId){
+  for(const key of Object.keys(activeSettlement().hexData)){
+    const {q,r}=parseHexKey(key);
+    const tile=getTileData(q,r);
+    if(tile.isWonder&&tile.wonderId===wonderId)return {key,q,r,tile};
+  }
+  return null;
+}
 
 const yieldEngine=createYieldEngine({getTileData,currentStrategyContext});
 const placementEngine=createPlacementEngine({
@@ -933,6 +957,21 @@ function evaluateHexForWonder(q,r,options={}){
     score, neighborCounts, valid: placement.ok, overbuild: placement.overbuild, reason: placement.reason
   };
 }
+function evaluateHexForActiveWonder(q,r,options={}){
+  const evaluation=evaluateHexForWonder(q,r,options);
+  const wonderId=specialWonderIdFromSelection(state.activeBuildingName);
+  const placed=wonderId?findSpecialWonderPosition(wonderId):null;
+  if(placed&&(placed.q!==q||placed.r!==r)){
+    const wonder=StrategyCatalog.STRATEGY_BUILT_WONDERS.find(item=>item.id===wonderId);
+    return {
+      ...evaluation,
+      valid:false,
+      score:0,
+      reason:(wonder?wonder.name:"SPECIAL WONDER")+" IS ALREADY PLACED AT ("+placed.q+", "+placed.r+")."
+    };
+  }
+  return evaluation;
+}
 
 function findAllPlacedWonders(){
   const tiles=activeSettlement().hexData;
@@ -951,23 +990,26 @@ function renderDistrictPicker(){
   const picker=domRefs.get("districtPicker");
   if(!picker)return;
   const wonderCount=findAllPlacedWonders().length;
-  const yieldClass=building=>buildingYieldClass(building);
-  const wonderState=state.activeBuildingName==="__WONDER__";
-  let html='<button type="button" class="district-pick-btn wonder '+(wonderState?"active ":"")+'" data-building-name="__WONDER__" aria-pressed="'+String(wonderState)+'" title="Built Wonder">'+
-    '<span class="district-pick-icon"><img src="assets/wonders/wonder.webp" alt=""></span>'+
-    '<span class="district-pick-copy"><strong>Built Wonder</strong></span>'+
-    '<span class="district-pick-state">'+wonderCount+" placed"+'</span></button>';
+  let html=renderEraWonderPicker({
+    era:activeEra(),
+    activeSelection:state.activeBuildingName,
+    findPosition:findSpecialWonderPosition,
+    genericCount:wonderCount,
+    escapeHtml
+  })+'<section class="picker-section" aria-labelledby="buildingPickerHeading">'+
+    '<h3 class="picker-section-title" id="buildingPickerHeading">BUILDINGS</h3>'+
+    '<div class="picker-grid building-picker-grid">';
   availableIndividualBuildings().forEach(building=>{
     const pos=findBuildingPosition(building.name);
     const active=state.activeBuildingName===building.name;
     const fallback=safeAttrJsString(fallbackSvg(building));
     const name=displayBuildingName(building.name);
-    html+='<button type="button" class="district-pick-btn '+yieldClass(building)+(active?" active":"")+(pos?" is-placed":"")+'" data-building-name="'+escapeHtml(building.name)+'" aria-pressed="'+String(active)+'" title="'+escapeHtml(name)+'">'+
-      '<span class="district-pick-icon"><img src="'+escapeHtml(iconUrl(building))+'" alt="" onerror="this.onerror=null;this.src='+fallback+'"></span>'+
+    html+='<button type="button" class="district-pick-btn'+(active?" active":"")+(pos?" is-placed":"")+'" data-building-name="'+escapeHtml(building.name)+'" aria-pressed="'+String(active)+'" title="'+escapeHtml(name)+'">'+
+      '<span class="picker-card-image"><img src="'+escapeHtml(iconUrl(building))+'" alt="" onerror="this.onerror=null;this.src='+fallback+'"></span>'+
       '<span class="district-pick-copy"><strong>'+escapeHtml(name)+'</strong></span>'+
       '<span class="district-pick-state">'+(pos?"Placed":"")+'</span></button>';
   });
-  picker.innerHTML=html;
+  picker.innerHTML=html+"</div></section>";
   const badge=domRefs.get("clusterQuotaBadge");
   if(badge){
     const placed=Object.values(activeSettlement().hexData).reduce((sum,tile)=>{
@@ -976,27 +1018,14 @@ function renderDistrictPicker(){
     },0);
     badge.textContent=placed+" BUILDINGS PLACED";
   }
-
-  function buildingYieldClass(building){
-    const types=building.types||[];
-    const effects=String(building.effects||"");
-    if(building.category==="Unique")return "yield-unique";
-    const mappings=[
-      ["Science","Science"],["Culture","Culture"],["Production","Production"],
-      ["Gold","Gold"],["Food","Food"],["Happiness","Happiness"],
-      ["Influence","Influence"],["Military","Military"]
-    ];
-    const match=mappings.find(([role])=>types.some(type=>type.includes(role))||effects.includes(role));
-    return match?("yield-"+match[1].toLowerCase()):"yield-neutral";
-  }
 }
 
 function getOptimalHexKeys(topN=4){
   const scored=[];
   const age=activeEra();
-  if(state.activeBuildingName==="__WONDER__"){
+  if(isWonderSelection(state.activeBuildingName)){
     allHexCoords().forEach(({q,r})=>{
-      const ev=evaluateHexForWonder(q,r);
+      const ev=evaluateHexForActiveWonder(q,r);
       if(ev.valid)scored.push({key:hexKey(q,r),ev});
     });
   }else if(state.activeBuildingName){
@@ -1036,11 +1065,15 @@ function tileFillColor(tileData, isOptimal, isOuter, eraStatus){
 }
 
 // Renders the 4-ring SVG hexagonal grid with muted Ring 4, exact #hex-clip terrain, unlimited Built Wonders, and era/specialist badges
-const boardRenderer=createBoardRenderer({BUILDING_BY_NAME,activeEra,adjacencyFallbackSvg,buildingAgeStatus,domRefs,escapeHtml,evaluateHexForBuilding,evaluateHexForWonder,fallbackSvg,findAllPlacedWonders,getOptimalHexKeys,getTileBuildings,getTileData,iconUrl,lakeTerrainFallbackSvg,renderDistrictPicker,safeAttrJsString,tileEraStatus,tileFillColor,getActiveBuildingName:()=>state.activeBuildingName,getSelectedHexKey:()=>state.selectedHexKey,getIsCapital:()=>activeSettlement().isCapital,getActiveBrush:()=>state.activeBrush,isBuildingsMode:()=>document.querySelector('[data-layout-tab="buildings"].active')!==null});
-function renderHexMap(){boardRenderer.renderHexMap();renderInspector()}
+const boardRenderer=createBoardRenderer({BUILDING_BY_NAME,activeEra,adjacencyFallbackSvg,buildingAgeStatus,domRefs,escapeHtml,evaluateHexForBuilding,evaluateHexForWonder:evaluateHexForActiveWonder,fallbackSvg,findAllPlacedWonders,getOptimalHexKeys,getTileBuildings,getTileData,iconUrl,lakeTerrainFallbackSvg,renderDistrictPicker,safeAttrJsString,tileEraStatus,tileFillColor,getActiveBuildingName:()=>state.activeBuildingName,getSelectedHexKey:()=>state.selectedHexKey,getIsCapital:()=>activeSettlement().isCapital,getActiveBrush:()=>state.activeBrush,isBuildingsMode:()=>document.querySelector('[data-layout-tab="buildings"].active')!==null});
+function renderHexMap(){
+  boardRenderer.renderHexMap();
+  renderInspector();
+  if(domRefs.get("strategyDialog").open)renderStrategyControls();
+}
 
 // Updates the right-hand tile inspector, specialist controls, and top candidate / placed-tile list
-const inspectorRenderer=createInspectorRenderer({BUILDING_BY_NAME,activeBuildingRecords,activeEra,activeRecordsFormQuarter,adjacencyFallbackSvg,buildingAdjacencyOnNeighbors,buildingAgeStatus,buildingRoleSet,canPlaceBuildingOnHex,connectedUrbanTileKeys,countNeighborFeatures,displayBuildingName,domRefs,emptyYieldMap,escapeHtml,evaluateHexForBuilding,evaluateHexForWonder,findAllPlacedWonders,findBuildingPosition,getTileData,getUniquePairFor,iconUrl,isUniqueQuarterTile,isUrbanConnectorTile,palaceAdjacencyYieldMap,quarterBonusYieldMap,sumYieldMap,getActiveBuildingName:()=>state.activeBuildingName,getSelectedHexKey:()=>state.selectedHexKey,getPlacementNotice:()=>state.placementNotice,getPlacementNoticeWarning:()=>state.placementNoticeIsWarning,getIsCapital:()=>activeSettlement().isCapital});
+const inspectorRenderer=createInspectorRenderer({BUILDING_BY_NAME,activeBuildingRecords,activeEra,activeRecordsFormQuarter,adjacencyFallbackSvg,buildingAdjacencyOnNeighbors,buildingAgeStatus,buildingRoleSet,canPlaceBuildingOnHex,connectedUrbanTileKeys,countNeighborFeatures,displayBuildingName,domRefs,emptyYieldMap,escapeHtml,evaluateHexForBuilding,evaluateHexForWonder:evaluateHexForActiveWonder,findAllPlacedWonders,findBuildingPosition,getTileData,getUniquePairFor,iconUrl,isUniqueQuarterTile,isUrbanConnectorTile,palaceAdjacencyYieldMap,quarterBonusYieldMap,sumYieldMap,getActiveBuildingName:()=>state.activeBuildingName,getSelectedHexKey:()=>state.selectedHexKey,getPlacementNotice:()=>state.placementNotice,getPlacementNoticeWarning:()=>state.placementNoticeIsWarning,getIsCapital:()=>activeSettlement().isCapital});
 function renderInspector(){inspectorRenderer.renderInspector()}
 // Applies the selected terrain, resource, or urban district / wonder brush to hex (q, r)
 
@@ -1122,9 +1155,9 @@ function refreshSettlementViews(){
 
 const brushController=createBrushController({
   state,domRefs,BLOCKED_DISTRICT_TYPES,hexDistance,getTileData,setTileData,
-  activeEra,findBuildingPosition,resolveBuildingPlacementOnTile,
+  activeEra,findBuildingPosition,findSpecialWonderPosition,resolveBuildingPlacementOnTile,
   canPlaceBuildingOnHex,canPlaceMountainWonderAt,findAllPlacedWonders,
-  displayBuildingName,renderHexMap,refreshClustersOnly,renderInspector,
+  displayBuildingName,renderHexMap,refreshClustersOnly,renderInspector,evaluateHexForWonder:evaluateHexForActiveWonder,
   BUILDING_BY_NAME,buildingRecordFromCatalog,clearBuildingTile,clearTerrainTile,
   isBuildingsMode:()=>document.querySelector('[data-layout-tab="buildings"].active')!==null
 });

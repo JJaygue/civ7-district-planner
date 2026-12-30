@@ -1,10 +1,13 @@
+import { isWonderSelection, specialWonderIdFromSelection } from "./plannerTools.js";
+
 export function createBrushController(dependencies) {
   const {
-    state, domRefs, BLOCKED_DISTRICT_TYPES, hexDistance, getTileData, setTileData,
+    state, BLOCKED_DISTRICT_TYPES, getTileData, setTileData,
     activeEra, findBuildingPosition, resolveBuildingPlacementOnTile,
-    canPlaceBuildingOnHex, canPlaceMountainWonderAt, findAllPlacedWonders,
-    displayBuildingName, renderHexMap, refreshClustersOnly, renderInspector,
-    clearBuildingTile,clearTerrainTile,isBuildingsMode
+    canPlaceBuildingOnHex, findAllPlacedWonders,
+    displayBuildingName,
+    clearBuildingTile,clearTerrainTile,isBuildingsMode,evaluateHexForWonder,
+    findSpecialWonderPosition
   } = dependencies;
 
   function applyBrushToHex(q, r) {
@@ -49,25 +52,50 @@ export function createBrushController(dependencies) {
 
   function placeDistrict(q, r, cur, emptyDistrict) {
     if (!state.activeBuildingName) return;
-    if (state.activeBuildingName === "__WONDER__") placeWonder(q, r, cur, emptyDistrict);
+    if (isWonderSelection(state.activeBuildingName)) {
+      placeWonder(q, r, cur, emptyDistrict, specialWonderIdFromSelection(state.activeBuildingName));
+    }
     else placeBuilding(q, r, cur, emptyDistrict);
   }
 
-  function placeWonder(q, r, cur, emptyDistrict) {
+  function placeWonder(q, r, cur, emptyDistrict, wonderId = null) {
     if (cur.isWonder) {
+      if (wonderId && cur.wonderId !== wonderId) {
+        state.placementNotice = "THIS TILE IS OCCUPIED BY A DIFFERENT BUILT WONDER.";
+        state.placementNoticeIsWarning = true;
+        return;
+      }
       setTileData(q, r, { type: cur.type, hasResource: false, ...emptyDistrict });
-      state.placementNotice = "REMOVED BUILT WONDER FROM (" + q + ", " + r + ").";
+      state.placementNotice = "REMOVED " + (cur.wonderId ? "SPECIAL " : "") +
+        "BUILT WONDER FROM (" + q + ", " + r + ").";
       return;
     }
-    if (hexDistance(0, 0, q, r) > 3 || cur.type === "river" || cur.type === "lake"
-      || (BLOCKED_DISTRICT_TYPES.has(cur.type) && !canPlaceMountainWonderAt(q, r))
-      || cur.hasResource || cur.buildings?.length) {
-      state.placementNotice = "CANNOT PLACE BUILT WONDER ON THIS TILE.";
+    if (wonderId) {
+      const existing = findSpecialWonderPosition(wonderId);
+      if (existing) {
+        state.placementNotice = "THIS WONDER IS ALREADY ON MAP AT (" + existing.q + ", " + existing.r + ").";
+        state.placementNoticeIsWarning = true;
+        return;
+      }
+    }
+    const placement = evaluateHexForWonder(q, r);
+    if (!placement.valid) {
+      state.placementNotice = placement.reason || "CANNOT PLACE BUILT WONDER ON THIS TILE.";
       state.placementNoticeIsWarning = true;
       return;
     }
-    setTileData(q, r, { type: cur.type, hasResource: false, placedAge: activeEra(), isAgeless: true, isWonder: true, specialists: 0 });
-    state.placementNotice = "PLACED BUILT WONDER AT (" + q + ", " + r + ") · " + findAllPlacedWonders().length + " ON MAP (NO LIMIT).";
+    setTileData(q, r, {
+      type: cur.type,
+      hasResource: false,
+      placedAge: activeEra(),
+      isAgeless: true,
+      isWonder: true,
+      ...(wonderId ? { wonderId } : {}),
+      specialists: 0
+    });
+    state.placementNotice = "PLACED " + (wonderId ? "SPECIAL " : "") +
+      "BUILT WONDER AT (" + q + ", " + r + ")" +
+      (wonderId ? "." : " · " + findAllPlacedWonders().length + " ON MAP (NO LIMIT).");
   }
 
   function placeBuilding(q, r, cur, emptyDistrict) {
@@ -109,24 +137,22 @@ export function createBrushController(dependencies) {
 function initBrushEvents(dependencies, applyBrushToHex) {
   const { state, domRefs, getTileData, renderHexMap, refreshClustersOnly, renderInspector } = dependencies;
   window.addEventListener("planner:layout-tab-change",renderHexMap);
-  domRefs.get("hexToolbar").addEventListener("click", event => {
-    const button = event.target.closest(".brush-btn");
-    if (!button) return;
+  document.querySelectorAll(".brush-btn").forEach(button => button.addEventListener("click", () => {
     state.activeBrush = button.dataset.brush === "fish" ? "resource" : button.dataset.brush;
     if (button.dataset.brush !== "district") state.activeBuildingName = null;
     state.resourcePaintType = button.dataset.brush === "fish" ? "fish" : "generic";
     state.placementNotice = "";
-    document.querySelectorAll("#hexToolbar .brush-btn").forEach(item => item.classList.toggle("active", item === button));
+    document.querySelectorAll(".brush-btn").forEach(item => item.classList.toggle("active", item === button));
     document.querySelectorAll(".edit-mode-btn").forEach(item => item.classList.toggle("active", item === button));
     renderHexMap();
     renderInspector();
-  });
+  }));
   document.querySelectorAll(".edit-mode-btn").forEach(button => button.addEventListener("click", () => {
     state.activeBrush = button.dataset.brush;
     state.activeBuildingName = null;
     state.resourcePaintType = "generic";
     state.placementNotice = "";
-    document.querySelectorAll("#hexToolbar .brush-btn").forEach(item => item.classList.remove("active"));
+    document.querySelectorAll(".brush-btn").forEach(item => item.classList.remove("active"));
     document.querySelectorAll(".edit-mode-btn").forEach(item => item.classList.toggle("active", item === button));
     renderHexMap();
     renderInspector();

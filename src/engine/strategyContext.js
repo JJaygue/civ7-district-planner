@@ -10,6 +10,20 @@ import {
   STRATEGY_OPTIONS
 } from "../data/strategyCatalog.js";
 
+export function mergePlacedWondersIntoStrategy(strategyState, tiles) {
+  const validWonders = new Set(STRATEGY_BUILT_WONDERS.map(wonder => wonder.id));
+  const placedWonders = Object.values(tiles && typeof tiles === "object" ? tiles : {})
+    .filter(tile => tile && tile.isWonder && validWonders.has(tile.wonderId))
+    .map(tile => tile.wonderId);
+  return {
+    ...strategyState,
+    builtWonders: [...new Set([
+      ...(Array.isArray(strategyState?.builtWonders) ? strategyState.builtWonders : []),
+      ...placedWonders
+    ])]
+  };
+}
+
 function mergeStrategyEffect(context, effect) {
   if (!effect) return;
   for (const [yieldName, multiplier] of Object.entries(effect.yieldWeights || {})) {

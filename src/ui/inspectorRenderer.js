@@ -1,5 +1,7 @@
 import { BUILD_RADIUS } from "../data/mapConstants.js";
+import { STRATEGY_BUILT_WONDERS } from "../data/strategyCatalog.js";
 import { allHexCoords, getHexNeighbors, hexDistance, hexKey, parseHexKey } from "../engine/hexGrid.js";
+import { isWonderSelection, specialWonderAsset, specialWonderById, specialWonderIdFromSelection } from "./plannerTools.js";
 
 export function createInspectorRenderer(dependencies) {
   const {
@@ -20,11 +22,12 @@ export function createInspectorRenderer(dependencies) {
   const {q,r}=parseHexKey(selectedHexKey);
   const tile=getTileData(q,r);
   const age=activeEra();
+  const specialWonder=specialWonderById(tile.wonderId);
   let typeLabel="FLAT LAND";
   if(tile.type==="center")typeLabel=getIsCapital()
     ?(tile.buildings.length?"PALACE · BUILDING SLOT USED":"PALACE · ONE BUILDING SLOT")
     :(tile.buildings.length?"CITY HALL · BUILDING SLOT USED":"CITY HALL · ONE BUILDING SLOT");
-  else if(tile.isWonder)typeLabel="PLACED · BUILT WONDER (AGELESS URBAN)";
+  else if(tile.isWonder)typeLabel="PLACED · "+(specialWonder?specialWonder.name.toUpperCase():"BUILT WONDER")+" (AGELESS URBAN)";
   else if(tile.type==="mountain")typeLabel="MOUNTAIN (BLOCKED)";
   else if(tile.type==="wonder")typeLabel="NATURAL WONDER (BLOCKED)";
   else if(tile.type==="coast")typeLabel=tile.hasResource
@@ -40,7 +43,7 @@ export function createInspectorRenderer(dependencies) {
   if(hexDistance(0,0,q,r)>BUILD_RADIUS)typeLabel+=" · RING 4 (ADJ ONLY)";
   const building=tile.buildings.length?BUILDING_BY_NAME.get(tile.buildings[0].name):null;
   const featureIcon=building?iconUrl(building)
-    :tile.isWonder?"assets/wonders/wonder.webp"
+    :tile.isWonder?specialWonderAsset(tile.wonderId)
       :tile.type==="center"?(getIsCapital()?"assets/buildings/palace.webp":adjacencyFallbackSvg("City Hall"))
         :tile.type==="wonder"?"assets/naturalwonders/natural_wonder.webp"
           :tile.type==="mountain"?"assets/terrain/mountain.webp"
@@ -70,7 +73,10 @@ export function createInspectorRenderer(dependencies) {
     summaryEl.textContent=placementNotice;
   }else if(tile.isWonder){
     const wEval=evaluateHexForWonder(q,r,{ignoreOccupancy:true});
-    summaryEl.textContent="BUILT WONDER · +"+wEval.adjYield+" ADJACENCY TO "+wEval.boostedDistricts+" ADJACENT DISTRICTS.";
+    summaryEl.textContent=(specialWonder
+      ?specialWonder.name.toUpperCase()+" · "+specialWonder.bonusLabel+" · ACTIVE IN THIS SETTLEMENT. "
+      :"BUILT WONDER · ")+
+      "+"+wEval.adjYield+" ADJACENCY TO "+wEval.boostedDistricts+" ADJACENT DISTRICTS.";
   }else if(isUniqueQuarterTile(tile,age)){
     const pair=getUniquePairFor(tile.buildings[0].name);
     summaryEl.textContent="UNIQUE QUARTER · "+(pair?pair.civ:"")+" · PERMANENT AGELESS QUARTER.";
@@ -78,12 +84,15 @@ export function createInspectorRenderer(dependencies) {
     summaryEl.textContent=tile.type==="center"
       ?"PALACE / CITY HALL WITH "+displayBuildingName(tile.buildings[0].name)+"."
       :"INDIVIDUAL BUILDINGS ON TILE.";
-  }else if(activeBuildingName && activeBuildingName!=="__WONDER__"){
+  }else if(activeBuildingName && !isWonderSelection(activeBuildingName)){
     const building=BUILDING_BY_NAME.get(activeBuildingName);
     const check=building?canPlaceBuildingOnHex(q,r,building):null;
     summaryEl.textContent=check?(check.ok?"EVALUATING: "+displayBuildingName(building.name):check.reason):"";
   }else{
-    summaryEl.textContent=activeBuildingName==="__WONDER__"?"EVALUATING BUILT WONDER":"NO BUILDING SELECTED";
+    const selectedWonder=specialWonderById(specialWonderIdFromSelection(activeBuildingName));
+    summaryEl.textContent=isWonderSelection(activeBuildingName)
+      ?"EVALUATING "+(selectedWonder?selectedWonder.name.toUpperCase():"BUILT WONDER")
+      :"NO BUILDING SELECTED";
   }
   const isDisconnected=isUrbanConnectorTile(tile)&&!connectedUrbanTileKeys().has(hexKey(q,r));
   summaryEl.classList.toggle("is-disconnected",isDisconnected);
@@ -104,7 +113,7 @@ export function createInspectorRenderer(dependencies) {
   }
   const dist=hexDistance(0,0,q,r);
   let inspectorEv=null;
-  if(activeBuildingName==="__WONDER__"){
+  if(isWonderSelection(activeBuildingName)){
     inspectorEv=evaluateHexForWonder(q,r,{ignoreOccupancy:true});
   }else if(activeBuildingName){
     const activeBuilding=BUILDING_BY_NAME.get(activeBuildingName);
@@ -128,7 +137,10 @@ export function createInspectorRenderer(dependencies) {
     const nt=getTileData(n.q,n.r);
     let label="LAND";
     if(nt.type==="center")label="PALACE";
-    else if(nt.isWonder)label="Built Wonder";
+    else if(nt.isWonder){
+      const neighborWonder=STRATEGY_BUILT_WONDERS.find(wonder=>wonder.id===nt.wonderId);
+      label=neighborWonder?neighborWonder.name:"Built Wonder";
+    }
     else if(nt.buildings.length){
       const roles=[...new Set(activeBuildingRecords(nt.buildings,age).flatMap(record=>{
         const building=BUILDING_BY_NAME.get(record.name);
@@ -154,12 +166,15 @@ export function createInspectorRenderer(dependencies) {
       listRows.push('<div class="optimal-row is-placed" data-building-row="'+escapeHtml(record.name)+'"><strong>'+escapeHtml(displayBuildingName(record.name))+' · '+status.toUpperCase()+' ('+q+', '+r+')</strong><button type="button" class="specialist-btn" data-remove-building="'+escapeHtml(record.name)+'" aria-label="Remove '+escapeHtml(record.name)+'">×</button></div>');
     });
   }
-  if(activeBuildingName==="__WONDER__"){
-    findAllPlacedWonders().forEach(w=>{
+  if(isWonderSelection(activeBuildingName)){
+    const activeWonderId=specialWonderIdFromSelection(activeBuildingName);
+    const placedWonders=findAllPlacedWonders().filter(w=>!activeWonderId||w.tile.wonderId===activeWonderId);
+    placedWonders.forEach(w=>{
       const ev=evaluateHexForWonder(w.q,w.r,{ignoreOccupancy:true});
-      listRows.push('<div class="optimal-row is-placed" data-hex-key="'+escapeHtml(w.key)+'"><strong>PLACED · WONDER ('+w.q+', '+w.r+') · D'+ev.dist+'</strong><span>ADJ +'+ev.adjYield+' · SCORE '+ev.score.toFixed(1)+' · AGELESS</span></div>');
+      const wonder=STRATEGY_BUILT_WONDERS.find(item=>item.id===w.tile.wonderId);
+      listRows.push('<div class="optimal-row is-placed" data-hex-key="'+escapeHtml(w.key)+'"><strong>PLACED · '+escapeHtml(wonder?wonder.name:"WONDER")+' ('+w.q+', '+w.r+') · D'+ev.dist+'</strong><span>ADJ +'+ev.adjYield+' · SCORE '+ev.score.toFixed(1)+' · AGELESS</span></div>');
     });
-    allHexCoords().forEach(({q:cq,r:cr})=>{
+    if(!activeWonderId||placedWonders.length===0)allHexCoords().forEach(({q:cq,r:cr})=>{
       if(findAllPlacedWonders().some(w=>w.q===cq&&w.r===cr))return;
       const ev=evaluateHexForWonder(cq,cr);
       if(ev.valid)listRows.push({key:hexKey(cq,cr),q:cq,r:cr,ev,ranked:true});

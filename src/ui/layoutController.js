@@ -1,5 +1,3 @@
-import { strategyIcon } from "./strategyIcons.js";
-
 export function initLayoutController() {
   const tabs = [...document.querySelectorAll("[data-layout-tab]")];
   const panels = [...document.querySelectorAll("[data-layout-panel]")];
@@ -30,26 +28,16 @@ export function initLayoutController() {
   };
   tabs.forEach(tab => tab.addEventListener("click", () => selectTab(tab.dataset.layoutTab)));
   const status = document.getElementById("placingStatus");
-  const civChip = document.getElementById("strategyCivChip");
   const refreshBuildingStatus = () => {
     const selected = document.querySelector(".district-pick-btn.active");
     status.textContent = selected
       ? "PLACING: " + (selected.title || selected.textContent.trim()).toUpperCase()
       : "Select a building to highlight valid tiles";
-    const mainCiv = document.getElementById("mainCiv")?.value;
-    const civilization = mainCiv || "NO CIVILIZATION";
-    const icon = mainCiv ? strategyIcon("civilization", civilization) : "";
-    civChip.innerHTML = icon + "<span>" + civilization.replace(/[&<>"]/g, char => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"
-    })[char]) + " · Strategy</span>";
   };
   document.getElementById("districtPicker").addEventListener("click", event => {
     if (event.target.closest(".district-pick-btn")) setTimeout(refreshBuildingStatus, 0);
   });
   document.querySelectorAll("[data-brush]").forEach(button => button.addEventListener("click", () => setTimeout(refreshBuildingStatus, 0)));
-  civChip.addEventListener("click", () => document.getElementById("strategyToggleBtn").click());
-  document.getElementById("strategyCiv")?.addEventListener("change", refreshBuildingStatus);
-  document.getElementById("mainCiv")?.addEventListener("change", refreshBuildingStatus);
   refreshBuildingStatus();
   setTimeout(refreshBuildingStatus, 0);
 
