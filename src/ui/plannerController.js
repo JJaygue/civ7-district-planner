@@ -215,7 +215,15 @@ const strategyModal=createStrategyModal({
   invalidateStrategyContext:()=>{cachedStrategyState=null},
   strategy:strategyStateRef,
   getPlacedWonderIds:()=>[...new Set(Object.values(activeSettlement().hexData)
-    .filter(tile=>tile&&tile.isWonder&&tile.wonderId).map(tile=>tile.wonderId))]
+    .filter(tile=>tile&&tile.isWonder&&tile.wonderId).map(tile=>tile.wonderId))],
+  getStrategyContext:currentStrategyContext,
+  getActiveSettlement:activeSettlement,
+  getActiveCivilization:()=>domRefs.get("mainCiv").value,
+  setActiveSettlementAsCapital:()=>{
+    const settlement=activeSettlement();
+    store.setCapitalSettlement(settlement.id);
+    refreshSettlementViews();
+  }
 });
 function renderStrategyControls(){strategyModal.renderStrategyControls()}
 function getStrategyBonusCount(){return strategyModal.getStrategyBonusCount()}

@@ -22,10 +22,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 2 36 11v18L20 38 4 29V11L20 2Z' fill='%23141a20' stroke='%23c9a65b' stroke-width='1.5'/%3E%3Cpath d='m20 7 11 6.3v13.4L20 33 9 26.7V13.3L20 7Z' fill='none' stroke='%237a6130' stroke-width='1'/%3E%3Cpath d='m20 11 7 9-7 9-7-9 7-9Z' fill='%23c9a65b'/%3E%3C/svg%3E">
 <title>CIVILIZATION VII - DISTRICT PLANNER</title>
-  <link rel="stylesheet" href="./styles/tokens.css?v=20261230-2">
-  <link rel="stylesheet" href="./styles/layout.css?v=20261230-2">
-  <link rel="stylesheet" href="./styles/board.css?v=20261230-2">
-  <link rel="stylesheet" href="./styles/modals.css?v=20261230-2">
+  <link rel="stylesheet" href="./styles/tokens.css?v=20261230-3">
+  <link rel="stylesheet" href="./styles/layout.css?v=20261230-3">
+  <link rel="stylesheet" href="./styles/board.css?v=20261230-3">
+  <link rel="stylesheet" href="./styles/modals.css?v=20261230-3">
 
 </head>
 <body>
@@ -226,12 +226,17 @@
     <button type="button" class="hex-action-btn" id="strategyCloseBtn">CLOSE</button>
   </div>
   <div class="strategy-search-row">
-    <input id="strategySearch" type="search" placeholder="Search policies and wonders" aria-label="Search policies and wonders">
+    <input id="strategySearch" type="search" placeholder="Search traditions, policies and wonders" aria-label="Search strategy cards">
   </div>
   <div class="strategy-dialog-content">
     <section class="strategy-section strategy-tab-panel active" data-strategy-panel="focus">
       <h3>FOCUS, LEADER &amp; CIVILIZATION</h3>
       <div class="strategy-section-body">
+        <section class="strategy-settlement-role" id="strategySettlementRole" aria-label="Active settlement role"></section>
+        <section class="strategy-bonus-summary" id="strategyBonusSummary" aria-labelledby="strategyBonusHeading">
+          <h4 id="strategyBonusHeading">ACTIVE SETTLEMENT BONUSES</h4>
+          <div class="strategy-bonus-content"></div>
+        </section>
         <div class="strategy-grid">
           <div id="strategyLeaderPicker" class="visual-select">
             <button type="button" class="visual-select-trigger" aria-haspopup="listbox" aria-expanded="false"></button>
@@ -251,21 +256,29 @@
           </div>
           <div class="strategy-focus-column">
             <div class="strategy-focus-grid" role="radiogroup" aria-label="Priority focus">
-              <button type="button" class="strategy-focus-card" data-focus="balanced"><strong>BALANCED</strong><span>Neutral priority</span></button>
-              <button type="button" class="strategy-focus-card" data-focus="Science"><strong>SCIENCE</strong><span>Science yield</span></button>
-              <button type="button" class="strategy-focus-card" data-focus="Culture"><strong>CULTURE</strong><span>Culture yield</span></button>
-              <button type="button" class="strategy-focus-card" data-focus="Production"><strong>PRODUCTION</strong><span>Production yield</span></button>
-              <button type="button" class="strategy-focus-card" data-focus="Gold"><strong>GOLD</strong><span>Gold yield</span></button>
-              <button type="button" class="strategy-focus-card" data-focus="HappinessInfluence"><strong>HAPPINESS / INFLUENCE</strong><span>Dual priority</span></button>
+              <button type="button" class="strategy-focus-card" data-focus="balanced" aria-pressed="false"><span class="focus-card-icon">◆</span><strong>BALANCED</strong><span class="effect-pill neutral focus-effect-pill">Neutral placement weights</span><span class="strategy-focus-state">ACTIVE</span></button>
+              <button type="button" class="strategy-focus-card" data-focus="Science" aria-pressed="false"><img class="focus-card-icon" src="assets/icons/science.webp" alt=""><strong>SCIENCE</strong><span class="effect-pill effect-science focus-effect-pill"><img class="strategy-yield-icon" src="assets/icons/science.webp" alt="">AUTO-PLACE ×1.25</span><span class="strategy-focus-state">ACTIVE</span></button>
+              <button type="button" class="strategy-focus-card" data-focus="Culture" aria-pressed="false"><img class="focus-card-icon" src="assets/icons/culture.webp" alt=""><strong>CULTURE</strong><span class="effect-pill effect-culture focus-effect-pill"><img class="strategy-yield-icon" src="assets/icons/culture.webp" alt="">AUTO-PLACE ×1.25</span><span class="strategy-focus-state">ACTIVE</span></button>
+              <button type="button" class="strategy-focus-card" data-focus="Production" aria-pressed="false"><img class="focus-card-icon" src="assets/icons/production.webp" alt=""><strong>PRODUCTION</strong><span class="effect-pill effect-production focus-effect-pill"><img class="strategy-yield-icon" src="assets/icons/production.webp" alt="">AUTO-PLACE ×1.25</span><span class="strategy-focus-state">ACTIVE</span></button>
+              <button type="button" class="strategy-focus-card" data-focus="Gold" aria-pressed="false"><img class="focus-card-icon" src="assets/icons/gold.webp" alt=""><strong>GOLD</strong><span class="effect-pill effect-gold focus-effect-pill"><img class="strategy-yield-icon" src="assets/icons/gold.webp" alt="">AUTO-PLACE ×1.25</span><span class="strategy-focus-state">ACTIVE</span></button>
+              <button type="button" class="strategy-focus-card" data-focus="HappinessInfluence" aria-pressed="false"><span class="focus-card-icons"><img src="assets/icons/happiness.webp" alt=""><img src="assets/icons/influence.webp" alt=""></span><strong>HAPPINESS / INFLUENCE</strong><span class="effect-pill neutral focus-effect-pill"><img class="strategy-yield-icon" src="assets/icons/happiness.webp" alt=""><img class="strategy-yield-icon" src="assets/icons/influence.webp" alt="">AUTO-PLACE ×1.25</span><span class="strategy-focus-state">ACTIVE</span></button>
             </div>
             <select id="strategyFocus" hidden><option value="balanced">BALANCED</option><option value="Science">SCIENCE</option><option value="Culture">CULTURE</option><option value="Production">PRODUCTION</option><option value="Gold">GOLD</option><option value="HappinessInfluence">HAPPINESS / INFLUENCE</option></select>
           </div>
-          <label class="strategy-field">SPECIALIST POLICY LEVEL
-            <select id="strategySpecialistLevel">
-              <option value="0">LEVEL 0</option><option value="1">LEVEL +1</option>
-              <option value="2">LEVEL +2</option><option value="3">LEVEL +3</option>
+          <div class="strategy-specialist-control">
+            <strong>SPECIALIST CONCENTRATION</strong>
+            <div id="strategySpecialistSelector" class="strategy-specialist-segments" role="group" aria-label="Specialist concentration level">
+              <button type="button" data-specialist-level="0" aria-pressed="false"><strong>0</strong><span>None</span></button>
+              <button type="button" data-specialist-level="1" aria-pressed="false"><strong>1</strong><span>Light</span></button>
+              <button type="button" data-specialist-level="2" aria-pressed="false"><strong>2</strong><span>Focused</span></button>
+              <button type="button" data-specialist-level="3" aria-pressed="false"><strong>3</strong><span>Tall / Max</span></button>
+            </div>
+            <p id="strategySpecialistDescription" class="strategy-note"></p>
+            <select id="strategySpecialistLevel" hidden>
+              <option value="0">LEVEL 0</option><option value="1">LEVEL 1</option>
+              <option value="2">LEVEL 2</option><option value="3">LEVEL 3</option>
             </select>
-          </label>
+          </div>
         </div>
         <p class="strategy-note">SELECTING A CIVILIZATION ALSO SYNCHRONIZES THE MAIN CIVILIZATION SELECTOR; ITS UNIQUE BUILDING PAIR REMAINS AVAILABLE TO AUTO-PLACE.</p>
         <p id="strategyStatus" class="strategy-note" aria-live="polite"></p>
@@ -274,22 +287,52 @@
     <section class="strategy-section strategy-tab-panel" data-strategy-panel="policies">
       <h3>TRADITIONS &amp; POLICIES</h3>
       <div class="strategy-section-body">
-        <label class="strategy-field strategy-filter">FILTER CATEGORY
-          <select id="strategyCategoryFilter">
-            <option value="all">ALL CATEGORIES</option>
-            <option value="adjacency">ADJACENCIES</option>
-            <option value="terrain">TERRAIN</option>
-            <option value="quarter">QUARTERS / PALACE</option>
-            <option value="specialist">SPECIALISTS / OVERBUILD</option>
-          </select>
-        </label>
-        <div id="strategyOptions" class="strategy-options"></div>
+        <div class="strategy-filter-row" role="group" aria-label="Filter traditions and policies">
+          <div id="strategyTypeFilters" class="strategy-quick-filters">
+            <button type="button" data-strategy-filter="all" aria-pressed="true">ALL</button>
+            <button type="button" data-strategy-filter="active-civ" aria-pressed="false">ACTIVE CIV</button>
+            <button type="button" data-strategy-filter="traditions" aria-pressed="false">TRADITIONS</button>
+            <button type="button" data-strategy-filter="policies" aria-pressed="false">POLICIES</button>
+          </div>
+          <label class="strategy-field strategy-filter">BONUS CATEGORY
+            <select id="strategyCategoryFilter">
+              <option value="all">ALL CATEGORIES</option>
+              <option value="adjacency">ADJACENCIES</option>
+              <option value="terrain">TERRAIN</option>
+              <option value="quarter">QUARTERS / PALACE</option>
+              <option value="specialist">SPECIALISTS / OVERBUILD</option>
+            </select>
+          </label>
+        </div>
+        <div id="strategyOptions">
+          <section class="strategy-option-group" id="activeCivTraditions">
+            <h4>AVAILABLE FOR ACTIVE CIV <span id="strategyActiveCivLabel"></span></h4>
+            <div class="strategy-options"></div>
+          </section>
+          <section class="strategy-option-group" id="otherCivTraditions">
+            <h4>OTHER CIVILIZATIONS <span>(UNLOCKED / CROSS-ERA)</span></h4>
+            <div class="strategy-options"></div>
+          </section>
+          <section class="strategy-option-group" id="strategyPolicies">
+            <h4>POLICIES</h4>
+            <div class="strategy-options"></div>
+          </section>
+        </div>
         <p class="strategy-note">SPECIALIST LEVEL REPRESENTS ACTIVE SCHOLARS, ENLIGHTENMENT, HUMANISM, PANJI OR YANGBAN CARDS, CAPPED AT +3.</p>
       </div>
     </section>
     <section class="strategy-section strategy-tab-panel" data-strategy-panel="wonders">
       <h3>SPATIAL WONDERS</h3>
       <div class="strategy-section-body">
+        <div class="strategy-filter-row" role="group" aria-label="Filter wonders">
+          <div id="strategyWonderFilters" class="strategy-quick-filters">
+            <button type="button" data-wonder-filter="all" aria-pressed="true">ALL</button>
+            <button type="button" data-wonder-filter="Antiquity" aria-pressed="false">ANTIQUITY</button>
+            <button type="button" data-wonder-filter="Exploration" aria-pressed="false">EXPLORATION</button>
+            <button type="button" data-wonder-filter="Modern" aria-pressed="false">MODERN</button>
+            <button type="button" data-wonder-filter="natural" aria-pressed="false">NATURAL</button>
+          </div>
+        </div>
         <p class="strategy-note">NATURAL WONDER EFFECT · APPLIES TO ALL NATURAL WONDER TILES</p>
         <div id="strategyNaturalWonderOptions" class="strategy-wonder-options natural-wonder-options" role="radiogroup" aria-label="Natural wonder effect"></div>
         <div id="strategyWonderOptions" class="strategy-wonder-options"></div>

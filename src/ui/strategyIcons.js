@@ -89,17 +89,34 @@ export function strategyIcon(kind, name, attributes = []) {
   return emblem(name, color);
 }
 
+const YIELD_NAMES = ["Science", "Culture", "Production", "Gold", "Food", "Happiness", "Influence"];
+
+export function yieldIcon(yieldName, className = "strategy-yield-icon") {
+  if (!YIELD_NAMES.includes(yieldName)) return "";
+  return '<img class="' + className + '" src="assets/icons/' + yieldName.toLowerCase() +
+    '.webp" width="24" height="24" alt="">';
+}
+
+export function eraIcon(era, className = "strategy-era-icon") {
+  const asset = { Antiquity: "antiquity", Exploration: "exploration", Modern: "modern_age" }[era];
+  return asset
+    ? '<img class="' + className + '" src="assets/icons/' + asset + '.webp" width="24" height="24" alt="">'
+    : "";
+}
+
+function escapeHtml(value) {
+  return String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
 export function effectPills(effect) {
-  const text = String(effect || "").replace(/^\+/, "+");
-  if (!text) return '<span class="effect-pill neutral">Spatial effect</span>';
-  const parts = text.match(/[+-]?\d+(?:\.\d+)?\s+[A-Za-z]+/g) || [text];
-  return parts.slice(0, 3).map(part => {
-    const yieldName = ["Science", "Culture", "Production", "Gold", "Food", "Happiness", "Influence"].find(name =>
-      part.toLowerCase().includes(name.toLowerCase()));
+  const parts = (Array.isArray(effect) ? effect : String(effect || "").split(" · "))
+    .map(part => String(part || "").trim()).filter(Boolean);
+  if (!parts.length) return '<span class="effect-pill neutral">No additional bonus</span>';
+  return parts.map(part => {
+    const yieldName = YIELD_NAMES.find(name => new RegExp("\\b" + name + "\\b", "i").test(part));
     const cls = yieldName ? "effect-" + yieldName.toLowerCase() : "neutral";
-    const icon = yieldName
-      ? '<img src="assets/icons/' + yieldName.toLowerCase() + '.webp" alt="" width="24" height="24">'
-      : "";
-    return '<span class="effect-pill ' + cls + '">' + icon + part + '</span>';
+    return '<span class="effect-pill ' + cls + '">' +
+      (yieldName ? yieldIcon(yieldName) : "") + escapeHtml(part) + '</span>';
   }).join("");
 }
