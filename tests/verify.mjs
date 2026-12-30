@@ -24,6 +24,7 @@ import { autoPlaceCurrentEra, computeTilePotentialMap } from "../src/engine/auto
 import { createPlannerStore } from "../src/state/store.js";
 import { createBrushController } from "../src/ui/brushController.js";
 import { SPECIAL_WONDER_SELECTION_PREFIX } from "../src/ui/plannerTools.js";
+import { getMinorRiverAutoTile, RIVER_BASE_ANGLES } from "../src/ui/riverAutoTile.js";
 import { resolveStrategyAsset } from "../src/ui/strategyIcons.js";
 import {
   CIVILIZATIONS,
@@ -76,6 +77,36 @@ await check("catalog and module imports", () => {
   assert.equal(canonicalBuildingName("Parthenon (Coligny Quinquennium)"), "Nemeton");
   assert.equal(BUILDING_BY_NAME.get("Harbor").bridgeEligible, false);
   assert.equal(BUILDING_BY_NAME.get("Granary").bridgeEligible, true);
+});
+
+await check("minor river auto-tiles select and orient line, branch, and navigable sprites", () => {
+  setTile(0, 0, { ...getTileData(0, 0), type: "minor_river" });
+  assert.deepEqual(getMinorRiverAutoTile(0, 0, getTileData), {
+    variant: "line",
+    asset: "assets/terrain/river_line.webp",
+    angle: RIVER_BASE_ANGLES.line
+  });
+
+  setTile(0, 1, { ...getTileData(0, 1), type: "minor_river" });
+  assert.equal(getMinorRiverAutoTile(0, 0, getTileData).angle, 60);
+
+  setTile(0, 1, { ...getTileData(0, 1), type: "empty" });
+  setTile(1, 0, { ...getTileData(1, 0), type: "river" });
+  assert.deepEqual(getMinorRiverAutoTile(0, 0, getTileData), {
+    variant: "intoNavigable",
+    asset: "assets/terrain/river_into_navigable.webp",
+    angle: 300
+  });
+
+  setTile(1, 0, { ...getTileData(1, 0), type: "empty" });
+  for (const [q, r] of [[1, -1], [-1, 0], [0, 1]]) {
+    setTile(q, r, { ...getTileData(q, r), type: "minor_river" });
+  }
+  assert.deepEqual(getMinorRiverAutoTile(0, 0, getTileData), {
+    variant: "branch",
+    asset: "assets/terrain/river_branch.webp",
+    angle: 60
+  });
 });
 
 await check("lake is not coast adjacency; Fishing Quay and Harbor place on lake", () => {

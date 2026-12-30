@@ -1,6 +1,7 @@
 import { BUILD_RADIUS, HEX_SIZE } from "../data/mapConstants.js";
 import { allHexCoords, axialToPixel, hexDistance, hexKey, hexPolygonPoints } from "../engine/hexGrid.js";
 import { isWonderSelection, specialWonderAsset } from "./plannerTools.js";
+import { getMinorRiverAutoTile } from "./riverAutoTile.js";
 
 export function createBoardRenderer(dependencies){
   const {BUILDING_BY_NAME,activeEra,adjacencyFallbackSvg,domRefs,evaluateHexForBuilding,evaluateHexForWonder,fallbackSvg,findAllPlacedWonders,getOptimalHexKeys,getTileBuildings,getTileData,iconUrl,lakeTerrainFallbackSvg,renderDistrictPicker,safeAttrJsString,tileEraStatus,tileFillColor,getActiveBuildingName,getSelectedHexKey,escapeHtml,buildingAgeStatus,getIsCapital,getActiveBrush,isBuildingsMode}=dependencies;
@@ -18,6 +19,7 @@ function renderHexMap(){
     const key=hexKey(q, r);
     const {x, y}=axialToPixel(q, r);
     const tile=getTileData(q, r);
+    const riverAutoTile=tile.type==="minor_river"?getMinorRiverAutoTile(q,r,getTileData):null;
     const eraStatus=tileEraStatus(tile, age);
     let ev;
     if(isWonderSelection(getActiveBuildingName())){
@@ -51,12 +53,14 @@ function renderHexMap(){
     if(isOptimal)borderClasses.push("is-optimal");
     if(isSelected)borderClasses.push("is-selected");
 
-    const hasFullBleedImg=!isCenter && (tile.type==="mountain" || tile.type==="coast" || tile.type==="lake" || tile.type==="river" || tile.type==="vegetation");
+    const hasFullBleedImg=!isCenter && (tile.type==="mountain" || tile.type==="coast" || tile.type==="lake" || tile.type==="river" || tile.type==="minor_river" || tile.type==="rough" || tile.type==="vegetation");
     let terrainAsset="";
     if(tile.type==="mountain")terrainAsset="assets/terrain/mountain.webp";
     else if(tile.type==="coast")terrainAsset="assets/terrain/coastal.webp";
     else if(tile.type==="lake")terrainAsset="assets/terrain/lake.webp";
     else if(tile.type==="river")terrainAsset="assets/terrain/navigable_river.webp";
+    else if(tile.type==="minor_river")terrainAsset=riverAutoTile.asset;
+    else if(tile.type==="rough")terrainAsset="assets/terrain/rough.webp";
     else if(tile.type==="vegetation")terrainAsset="assets/terrain/redwood_forest.webp";
 
     const individualBuildings=getTileBuildings(tile);
@@ -94,11 +98,8 @@ function renderHexMap(){
         const fullH=HEX_SIZE*2.06;
         const bleedClass=(individualBuildings.length || tile.type==="vegetation") ? "hex-bg-img full-bleed-dim" : "hex-bg-img full-bleed";
         const terrainFallback=tile.type==="lake"?' onerror="this.onerror=null;this.setAttribute(\'href\','+safeAttrJsString(lakeTerrainFallbackSvg())+')"':"";
-        parts.push('<image class="'+bleedClass+'" href="'+escapeHtml(terrainAsset)+'"'+terrainFallback+' preserveAspectRatio="xMidYMid slice" x="'+(-fullW/2).toFixed(1)+'" y="'+(-fullH/2).toFixed(1)+'" width="'+fullW.toFixed(1)+'" height="'+fullH.toFixed(1)+'" clip-path="url(#hex-clip)"></image>');
-      } else if(tile.type==="minor_river"){
-        parts.push('<g clip-path="url(#hex-clip)" opacity="'+(individualBuildings.length?"0.55":"0.88")+'"><path d="M-36 28 C-16 8, -4 12, 8 -2 C18 -14, 24 -12, 38 -30" fill="none" stroke="#3aa8c8" stroke-width="10" stroke-linecap="round"/><path d="M-36 28 C-16 8, -4 12, 8 -2 C18 -14, 24 -12, 38 -30" fill="none" stroke="#8ce2f8" stroke-width="4" stroke-linecap="round"/></g>');
-      } else if(tile.type==="rough"){
-        parts.push('<g clip-path="url(#hex-clip)" opacity="'+(individualBuildings.length?"0.45":"0.78")+'"><path d="M-38 22 L-16 -2 L-2 12 L14 -6 L38 22 Z" fill="#6b563d"/><path d="M-28 28 L-6 4 L10 18 L24 6 L40 28 Z" fill="#4a3b2a"/></g>');
+        const rotation=riverAutoTile?' transform="rotate('+riverAutoTile.angle+' 0 0)"':"";
+        parts.push('<image class="'+bleedClass+'" href="'+escapeHtml(terrainAsset)+'"'+terrainFallback+rotation+' preserveAspectRatio="xMidYMid slice" x="'+(-fullW/2).toFixed(1)+'" y="'+(-fullH/2).toFixed(1)+'" width="'+fullW.toFixed(1)+'" height="'+fullH.toFixed(1)+'" clip-path="url(#hex-clip)"></image>');
       }
 
       // Feature / Wonder / Resource / District overlay layer
