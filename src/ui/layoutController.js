@@ -1,3 +1,5 @@
+import { strategyIcon } from "./strategyIcons.js";
+
 export function initLayoutController() {
   const tabs = [...document.querySelectorAll("[data-layout-tab]")];
   const panels = [...document.querySelectorAll("[data-layout-panel]")];
@@ -23,9 +25,12 @@ export function initLayoutController() {
     status.textContent = selected
       ? "PLACING: " + (selected.title || selected.textContent.trim()).toUpperCase()
       : "Select a building to highlight valid tiles";
-    const strategyCiv = document.getElementById("strategyCiv")?.value;
     const mainCiv = document.getElementById("mainCiv")?.value;
-    civChip.textContent = (strategyCiv || mainCiv || "NO CIVILIZATION") + " · Strategy";
+    const civilization = mainCiv || "NO CIVILIZATION";
+    const icon = mainCiv ? strategyIcon("civilization", civilization) : "";
+    civChip.innerHTML = icon + "<span>" + civilization.replace(/[&<>"]/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"
+    })[char]) + " · Strategy</span>";
   };
   document.getElementById("districtPicker").addEventListener("click", event => {
     if (event.target.closest(".district-pick-btn")) setTimeout(refreshBuildingStatus, 0);

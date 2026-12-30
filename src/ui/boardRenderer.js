@@ -49,11 +49,11 @@ function renderHexMap(){
 
     const hasFullBleedImg=!isCenter && (tile.type==="mountain" || tile.type==="coast" || tile.type==="lake" || tile.type==="river" || tile.type==="vegetation");
     let terrainAsset="";
-    if(tile.type==="mountain")terrainAsset="assets/mountain.webp";
-    else if(tile.type==="coast")terrainAsset="assets/coastal.webp";
-    else if(tile.type==="lake")terrainAsset="assets/lake.webp";
-    else if(tile.type==="river")terrainAsset="assets/navigable_river.webp";
-    else if(tile.type==="vegetation")terrainAsset="assets/redwood_forest.webp";
+    if(tile.type==="mountain")terrainAsset="assets/terrain/mountain.webp";
+    else if(tile.type==="coast")terrainAsset="assets/terrain/coastal.webp";
+    else if(tile.type==="lake")terrainAsset="assets/terrain/lake.webp";
+    else if(tile.type==="river")terrainAsset="assets/terrain/navigable_river.webp";
+    else if(tile.type==="vegetation")terrainAsset="assets/terrain/redwood_forest.webp";
 
     const individualBuildings=getTileBuildings(tile);
 
@@ -64,11 +64,11 @@ function renderHexMap(){
       if(!individualBuildings.length){
         const imgSize=36;
         const palaceFallback=safeAttrJsString(adjacencyFallbackSvg("Palace"));
-        parts.push('<image class="hex-bg-img center-icon" href="assets/palace.webp" onerror="this.onerror=null;this.setAttribute(\'href\','+palaceFallback+')" preserveAspectRatio="xMidYMid meet" x="'+(-imgSize/2).toFixed(1)+'" y="-18" width="'+imgSize+'" height="'+imgSize+'" clip-path="url(#hex-clip)"></image>');
+        parts.push('<image class="hex-bg-img center-icon" href="assets/buildings/palace.webp" onerror="this.onerror=null;this.setAttribute(\'href\','+palaceFallback+')" preserveAspectRatio="xMidYMid meet" x="'+(-imgSize/2).toFixed(1)+'" y="-18" width="'+imgSize+'" height="'+imgSize+'" clip-path="url(#hex-clip)"></image>');
       }else{
         const palaceFallback=safeAttrJsString(adjacencyFallbackSvg("Palace"));
         const palaceSize=36;
-        parts.push('<image class="hex-bg-img center-icon" href="assets/palace.webp" onerror="this.onerror=null;this.setAttribute(\'href\','+palaceFallback+')" preserveAspectRatio="xMidYMid meet" x="-36" y="-18" width="'+palaceSize+'" height="'+palaceSize+'" clip-path="url(#hex-clip)"></image>');
+        parts.push('<image class="hex-bg-img center-icon" href="assets/buildings/palace.webp" onerror="this.onerror=null;this.setAttribute(\'href\','+palaceFallback+')" preserveAspectRatio="xMidYMid meet" x="-36" y="-18" width="'+palaceSize+'" height="'+palaceSize+'" clip-path="url(#hex-clip)"></image>');
         const building=individualBuildings[0];
         const record=tile.buildings.find(item=>item.name===building.name);
         const status=buildingAgeStatus(record,age);
@@ -97,17 +97,17 @@ function renderHexMap(){
       // Feature / Wonder / Resource / District overlay layer
       if(tile.type==="wonder"){
         const imgSize=38;
-        parts.push('<image class="hex-bg-img badge-icon" href="assets/natural_wonder.webp" preserveAspectRatio="xMidYMid meet" x="'+(-imgSize/2).toFixed(1)+'" y="'+(-imgSize/2 + 1).toFixed(1)+'" width="'+imgSize+'" height="'+imgSize+'" clip-path="url(#hex-clip)"></image>');
+        parts.push('<image class="hex-bg-img badge-icon" href="assets/naturalwonders/natural_wonder.webp" preserveAspectRatio="xMidYMid meet" x="'+(-imgSize/2).toFixed(1)+'" y="'+(-imgSize/2 + 1).toFixed(1)+'" width="'+imgSize+'" height="'+imgSize+'" clip-path="url(#hex-clip)"></image>');
       } else if(tile.isWonder){
-        parts.push('<g clip-path="url(#hex-clip)"><polygon points="0,-16 17,12 -17,12" fill="#c9a65b" stroke="#f5dfa0" stroke-width="1.4"/><polygon points="0,-7 8,10 -8,10" fill="#473515"/><image class="hex-bg-img badge-icon" href="assets/wonder.webp" preserveAspectRatio="xMidYMid meet" x="-19" y="-18" width="38" height="38"></image></g>');
+        parts.push('<g clip-path="url(#hex-clip)"><polygon points="0,-16 17,12 -17,12" fill="#c9a65b" stroke="#f5dfa0" stroke-width="1.4"/><polygon points="0,-7 8,10 -8,10" fill="#473515"/><image class="hex-bg-img badge-icon" href="assets/wonders/wonder.webp" preserveAspectRatio="xMidYMid meet" x="-19" y="-18" width="38" height="38"></image></g>');
       } else if(tile.hasResource){
         if(hasFullBleedImg || tile.type==="minor_river" || tile.type==="rough"){
           const resSize=28;
           parts.push('<circle class="hex-res-backdrop" cx="0" cy="2" r="16"></circle>');
-          parts.push('<image class="hex-bg-img badge-icon" href="assets/resource.webp" preserveAspectRatio="xMidYMid meet" x="'+(-resSize/2).toFixed(1)+'" y="'+(-resSize/2 + 2).toFixed(1)+'" width="'+resSize+'" height="'+resSize+'" clip-path="url(#hex-clip)"></image>');
+          parts.push('<image class="hex-bg-img badge-icon" href="assets/resources/resource.webp" preserveAspectRatio="xMidYMid meet" x="'+(-resSize/2).toFixed(1)+'" y="'+(-resSize/2 + 2).toFixed(1)+'" width="'+resSize+'" height="'+resSize+'" clip-path="url(#hex-clip)"></image>');
         } else {
           const imgSize=38;
-          parts.push('<image class="hex-bg-img badge-icon" href="assets/resource.webp" preserveAspectRatio="xMidYMid meet" x="'+(-imgSize/2).toFixed(1)+'" y="'+(-imgSize/2 + 1).toFixed(1)+'" width="'+imgSize+'" height="'+imgSize+'" clip-path="url(#hex-clip)"></image>');
+          parts.push('<image class="hex-bg-img badge-icon" href="assets/resources/resource.webp" preserveAspectRatio="xMidYMid meet" x="'+(-imgSize/2).toFixed(1)+'" y="'+(-imgSize/2 + 1).toFixed(1)+'" width="'+imgSize+'" height="'+imgSize+'" clip-path="url(#hex-clip)"></image>');
         }
       } else if(individualBuildings.length){
         const imgSize=individualBuildings.length===2 ? 27 : 36;

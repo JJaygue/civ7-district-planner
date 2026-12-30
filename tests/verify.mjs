@@ -15,6 +15,13 @@ import { createPlacementEngine, clearDistrictsForEra, isUniqueQuarterTile } from
 import { createYieldEngine } from "../src/engine/yields.js";
 import { autoPlaceCurrentEra, computeTilePotentialMap } from "../src/engine/autoPlace.js";
 import { createPlannerStore } from "../src/state/store.js";
+import { resolveStrategyAsset } from "../src/ui/strategyIcons.js";
+import {
+  CIVILIZATIONS,
+  STRATEGY_BUILT_WONDERS,
+  STRATEGY_LEADERS,
+  STRATEGY_NATURAL_WONDERS
+} from "../src/data/strategyCatalog.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const tiles = {};
@@ -281,19 +288,58 @@ await check("AUTO-PLACE ignores future Wonder potential on incompatible neighbor
   assert.equal(Object.values(result.tiles).filter(tile => tile.isWonder).length, 0);
 });
 
-await check("catalog entries without sprites declare a clean null icon contract", async () => {
-  const assetNames = new Set(await readdir(path.join(root, "assets")));
+await check("null-icon catalog entries use confirmed sprites or retain their SVG fallback", async () => {
+  const assetNames = new Set(await readdir(path.join(root, "assets", "buildings")));
   for (const name of ["Ancient Bridge", "Ancient Walls", "City Hall", "Medieval Bridge", "Medieval Walls", "Modern Bridge"]) {
     assert.equal(BUILDING_BY_NAME.get(name).icon, null);
   }
+  assert.deepEqual(
+    Object.fromEntries(["Ancient Bridge", "Ancient Walls", "Medieval Bridge", "Medieval Walls", "Modern Bridge"]
+      .map(name => [name, ICON_ALIASES[name]])),
+    {
+      "Ancient Bridge": "ancient_bridge",
+      "Ancient Walls": "ancient_walls",
+      "Medieval Bridge": "medieval_bridge",
+      "Medieval Walls": "medieval_walls",
+      "Modern Bridge": "modern_bridge"
+    }
+  );
+  assert.equal(ICON_ALIASES.Nemeton, null);
+  assert.deepEqual(BUILDINGS.filter(entry => entry.icon === null && !ICON_ALIASES[entry.name])
+    .map(entry => entry.name), ["City Hall"]);
   for (const entry of BUILDINGS) {
-    if (entry.icon === null) continue;
+    if (ICON_ALIASES[entry.name] === null || (entry.icon === null && !ICON_ALIASES[entry.name])) continue;
     const slug = ICON_ALIASES[entry.name] || entry.name.toLowerCase().normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .replace(/[^a-z0-9]+/g, "_")
       .replace(/^_|_$/g, "");
     assert.ok(assetNames.has(`${slug}.webp`), `${entry.name} references missing sprite ${slug}.webp`);
   }
+});
+
+await check("strategy icon aliases resolve to exact WebP files or the sole missing-civ fallback", async () => {
+  const groups = [
+    ["leader", STRATEGY_LEADERS.map(item => item.name)],
+    ["civilization", Object.values(CIVILIZATIONS).flat()],
+    ["wonder", STRATEGY_BUILT_WONDERS.map(item => item.name)],
+    ["naturalWonder", Object.keys(STRATEGY_NATURAL_WONDERS)]
+  ];
+  for (const [kind, names] of groups) {
+    for (const name of names) {
+      const asset = resolveStrategyAsset(kind, name);
+      if (!asset) {
+        assert.equal(kind, "civilization");
+        assert.equal(name, "Norman");
+        continue;
+      }
+      const [assetRoot, directory, filename] = asset.split("/");
+      const files = new Set(await readdir(path.join(root, assetRoot, directory)));
+      assert.ok(files.has(filename), `${name} references missing or mis-cased sprite ${asset}`);
+    }
+  }
+  assert.equal(resolveStrategyAsset("civilization", "Heian Japan"), resolveStrategyAsset("civilization", "Heian"));
+  assert.equal(resolveStrategyAsset("civilization", "Babylonian"), "assets/civs/babylon.webp");
+  assert.equal(resolveStrategyAsset("leader", "Ashoka (Conquistador)"), "assets/leaders/ashoka_world_conqueror.webp");
 });
 
 await check("AUTO-PLACE opportunity-cost map favors cheap bridge terrain over premium adjacent terrain", () => {

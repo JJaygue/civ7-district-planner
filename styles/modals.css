@@ -39,7 +39,7 @@
 .strategy-option.wonder-card:focus-within .strategy-emblem { opacity: 1; filter: drop-shadow(0 0 7px rgba(212,175,55,.55)); }
 .strategy-option.wonder-card.is-active { border-color: var(--gold); background: rgba(212,175,55,.12); box-shadow: inset 0 0 0 1px rgba(212,175,55,.16); }
 .effect-pills { display: flex; flex-wrap: wrap; gap: 3px; }
-.effect-pill { padding: 2px 5px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); background: #0b1016; font-size: .46rem; font-weight: 800; }
+.effect-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 5px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); background: #0b1016; font-size: .46rem; font-weight: 800; }
 .effect-science { border-color: rgba(85,185,232,.45); color: #86d7ff; }
 .effect-culture { border-color: rgba(183,157,232,.45); color: #d5c5f4; }
 .effect-production { border-color: rgba(230,141,76,.45); color: #ffc28f; }
@@ -79,7 +79,6 @@
   padding: 8px 12px;
   border-bottom: 1px solid var(--line);
   background: var(--panel-soft);
-  flex-wrap: wrap;
 }
 .strategy-dialog-head h2 { margin: 0; color: var(--gold); font: 700 .86rem var(--serif); letter-spacing: .1em; }
 .strategy-dialog-content { min-height: 0; flex: 1; overflow-y: auto; }
@@ -95,7 +94,7 @@
 .strategy-focus-card { min-height: 74px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-soft); }
 .strategy-focus-card strong { display: block; color: var(--text); font-size: .68rem; }
 .strategy-focus-card span { color: var(--muted); font-size: .52rem; }
-.strategy-option { position: relative; min-height: 42px; align-items: center; gap: 8px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel-soft); color: var(--muted); font-size: .56rem; }
+.strategy-option { display: grid; position: relative; min-height: 42px; grid-template-columns: 18px 40px minmax(0,1fr) auto; align-items: center; gap: 8px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel-soft); color: var(--muted); font-size: .56rem; cursor: pointer; }
 .strategy-option.is-active { border-color: var(--gold); color: var(--gold); background: rgba(212, 175, 55, .08); }
 .strategy-option input { width: 18px; height: 18px; accent-color: var(--gold); }
 .strategy-note, #strategyStatus { margin: 0; color: var(--muted); font-size: .52rem; line-height: 1.35; }
@@ -104,6 +103,7 @@
 @media (max-width: 767px) {
   body .strategy-dialog {
     position: fixed;
+    z-index: 120;
     top: 0;
     right: 0;
     bottom: 0;

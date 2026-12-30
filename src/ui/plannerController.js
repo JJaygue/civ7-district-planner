@@ -10,6 +10,7 @@ import { createPlannerStore } from "../state/store.js";
 import { createBoardRenderer, createClusterRenderer } from "./boardRenderer.js";
 import { createInspectorRenderer } from "./inspectorRenderer.js";
 import { createStrategyModal } from "./strategyModal.js";
+import { strategyIcon } from "./strategyIcons.js";
 import { createBrushController } from "./brushController.js";
 import { createSelectorsController } from "./selectorsController.js";
 import { initLayoutController } from "./layoutController.js";
@@ -68,6 +69,16 @@ const YIELD_META={
   Happiness:{asset:"happiness",color:"var(--happiness)"},
   Production:{asset:"production",color:"var(--production)"},
   Influence:{asset:"influence",color:"var(--diplomacy)"}
+};
+const ASSET_DIRECTORY_BY_ICON={
+  antiquity:"icons",exploration:"icons",modern_age:"icons",
+  science:"icons",culture:"icons",production:"icons",gold:"icons",food:"icons",happiness:"icons",influence:"icons",quarter:"icons",
+  coastal:"terrain",lake:"terrain",mountain:"terrain",navigable_river:"terrain",desert:"terrain",redwood_forest:"terrain",
+  natural_wonder:"naturalwonders",wonder:"wonders",
+  fish:"resources",resource:"resources",quinine:"resources",camels:"resources",citrus:"resources",clay:"resources",coal:"resources",
+  warehouse:"improvements",camp:"improvements",farm:"improvements",pasture:"improvements",plantation:"improvements",
+  fishing_boat:"improvements",woodcutter:"improvements",mine:"improvements",quarry:"improvements",clay_pit:"improvements",
+  defensive_fortifications:"buildings",barracks:"buildings"
 };
 const terrainTagRules=[
   [/\brough terrain\b/i,"ROUGH"],
@@ -139,9 +150,9 @@ function displayBuildingName(name){
   return {"Casa Consistorial":"Town Hall","Casa de Contratación":"House of Trade","Jardin à la Française":"French Garden","Portal de Mercaderes":"Merchants' Portal"}[canonicalBuildingName(name)]||canonicalBuildingName(name);
 }
 function iconUrl(b){
-  if(b.icon===null)return "";
+  if(ICON_ALIASES[b.name]===null||(b.icon===null&&!ICON_ALIASES[b.name]))return fallbackSvg(b);
   const slug=ICON_ALIASES[b.name]||b.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
-  return "assets/"+slug+".webp";
+  return "assets/buildings/"+slug+".webp";
 }
 function fallbackSvg(b){
   const roles=roleKeys(b.types),palette={Culture:"#9b7bd1",Science:"#3ddcce",Diplomacy:"#4d79b8",Production:"#ed8a38",Happiness:"#e1b84c",Gold:"#dfc64a",Food:"#67b84d",Military:"#d95a54",Water:"#70b7dc"};
@@ -159,7 +170,8 @@ function adjacencyFallbackSvg(label){
   return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#18202a"/><rect x="3" y="3" width="58" height="58" rx="8" fill="none" stroke="#c9a65b" stroke-width="2.5"/><text x="32" y="39" text-anchor="middle" fill="#e6cb86" font-family="Arial,sans-serif" font-size="22" font-weight="700">'+initials+'</text></svg>');
 }
 function iconHtml(b,extra){
-  return '<img class="building-icon '+escapeHtml(extra||"")+'" src="'+escapeHtml(iconUrl(b))+'" alt="" onerror="this.onerror=null;this.src='+safeAttrJsString(fallbackSvg(b))+'">';
+  const fallback=b.icon===null&&!ICON_ALIASES[b.name];
+  return '<img class="building-icon '+escapeHtml(extra||"")+'" src="'+escapeHtml(iconUrl(b))+'" alt=""'+(fallback?"":' onerror="this.onerror=null;this.src='+safeAttrJsString(fallbackSvg(b))+'"')+'>';
 }
 function adjacencyImgHtml(asset,label,className,customTitle){
   const fallback=safeAttrJsString(adjacencyFallbackSvg(label));
@@ -167,7 +179,9 @@ function adjacencyImgHtml(asset,label,className,customTitle){
   const alt=className?escapeHtml(label):"";
   const tip=customTitle||label;
   const title=className?' title="'+escapeHtml(tip.toUpperCase())+'"':"";
-  return '<img'+cls+' src="assets/'+escapeHtml(asset)+'.webp" alt="'+alt+'"'+title+' onerror="this.onerror=null;this.src='+fallback+'">';
+  const directory=ASSET_DIRECTORY_BY_ICON[asset];
+  if(!directory)throw new Error("No asset directory registered for icon: "+asset);
+  return '<img'+cls+' src="assets/'+directory+'/'+escapeHtml(asset)+'.webp" alt="'+alt+'"'+title+' onerror="this.onerror=null;this.src='+fallback+'">';
 }
 
 function availableBuildings(){
@@ -277,7 +291,7 @@ function terrainEffectHtml(building){
   const effects=terrainEffectDetails(building);
   if(!effects.length)return "";
   return '<div class="district-effects"><span class="district-effects-label">EFFECTS</span>'+effects.map(effect=>
-    '<span class="district-effect"><b>+'+escapeHtml(effect.amount)+'</b><img src="assets/'+escapeHtml(assets[effect.stat])+'.webp" alt="'+escapeHtml(effect.stat.toUpperCase())+'"><span>'+escapeHtml(effect.terrainTags.join(" / "))+"</span></span>"
+    '<span class="district-effect"><b>+'+escapeHtml(effect.amount)+'</b><img src="assets/icons/'+escapeHtml(assets[effect.stat])+'.webp" alt="'+escapeHtml(effect.stat.toUpperCase())+'"><span>'+escapeHtml(effect.terrainTags.join(" / "))+"</span></span>"
   ).join("")+"</div>";
 }
 function uniqueQuarterTags(buildings){
@@ -937,7 +951,7 @@ function renderDistrictPicker(){
   const yieldClass=building=>buildingYieldClass(building);
   const wonderState=state.activeBuildingName==="__WONDER__";
   let html='<button type="button" class="district-pick-btn wonder '+(wonderState?"active ":"")+'" data-building-name="__WONDER__" aria-pressed="'+String(wonderState)+'" title="Built Wonder">'+
-    '<span class="district-pick-icon"><img src="assets/wonder.webp" alt=""></span>'+
+    '<span class="district-pick-icon"><img src="assets/wonders/wonder.webp" alt=""></span>'+
     '<span class="district-pick-copy"><strong>Built Wonder</strong></span>'+
     '<span class="district-pick-state">'+wonderCount+" placed"+'</span></button>';
   availableIndividualBuildings().forEach(building=>{
@@ -1023,7 +1037,7 @@ const boardRenderer=createBoardRenderer({BUILDING_BY_NAME,activeEra,adjacencyFal
 function renderHexMap(){boardRenderer.renderHexMap();renderInspector()}
 
 // Updates the right-hand tile inspector, specialist controls, and top candidate / placed-tile list
-const inspectorRenderer=createInspectorRenderer({BUILDING_BY_NAME,activeBuildingRecords,activeEra,activeRecordsFormQuarter,adjacencyFallbackSvg,buildingAdjacencyOnNeighbors,buildingAgeStatus,buildingRoleSet,canPlaceBuildingOnHex,connectedUrbanTileKeys,countNeighborFeatures,displayBuildingName,domRefs,emptyYieldMap,escapeHtml,evaluateHexForBuilding,evaluateHexForWonder,findAllPlacedWonders,findBuildingPosition,getTileData,getUniquePairFor,isUniqueQuarterTile,isUrbanConnectorTile,palaceAdjacencyYieldMap,quarterBonusYieldMap,sumYieldMap,getActiveBuildingName:()=>state.activeBuildingName,getSelectedHexKey:()=>state.selectedHexKey,getPlacementNotice:()=>state.placementNotice,getPlacementNoticeWarning:()=>state.placementNoticeIsWarning});
+const inspectorRenderer=createInspectorRenderer({BUILDING_BY_NAME,activeBuildingRecords,activeEra,activeRecordsFormQuarter,adjacencyFallbackSvg,buildingAdjacencyOnNeighbors,buildingAgeStatus,buildingRoleSet,canPlaceBuildingOnHex,connectedUrbanTileKeys,countNeighborFeatures,displayBuildingName,domRefs,emptyYieldMap,escapeHtml,evaluateHexForBuilding,evaluateHexForWonder,findAllPlacedWonders,findBuildingPosition,getTileData,getUniquePairFor,iconUrl,isUniqueQuarterTile,isUrbanConnectorTile,palaceAdjacencyYieldMap,quarterBonusYieldMap,sumYieldMap,getActiveBuildingName:()=>state.activeBuildingName,getSelectedHexKey:()=>state.selectedHexKey,getPlacementNotice:()=>state.placementNotice,getPlacementNoticeWarning:()=>state.placementNoticeIsWarning});
 function renderInspector(){inspectorRenderer.renderInspector()}
 // Applies the selected terrain, resource, or urban district / wonder brush to hex (q, r)
 
@@ -1291,7 +1305,12 @@ function updateHudContext(){
   const syn=domRefs.get("synCiv");
   const synVisible=domRefs.get("synLabel").style.display!=="none"&&syn.value;
   const context=[era,main,synVisible?"SYNCRETISM "+syn.value:""].filter(Boolean).join(" · ").toUpperCase();
-  domRefs.get("hudContextText").textContent=context;
+  const eraIcon={Antiquity:"antiquity",Exploration:"exploration",Modern:"modern_age"}[era];
+  const eraLabel=escapeHtml(era.toUpperCase());
+  const civItems=[main,...(synVisible?[syn.value]:[])].filter(Boolean);
+  domRefs.get("hudContextText").innerHTML=
+    '<span class="hud-context-item"><img src="assets/icons/'+eraIcon+'.webp" alt=""><span>'+eraLabel+'</span></span>'+
+    civItems.map(civ=>'<span class="hud-context-item">'+strategyIcon("civilization",civ)+'<span>'+escapeHtml(civ.toUpperCase())+'</span></span>').join("");
   domRefs.get("hudContext").setAttribute("aria-label","ACTIVE SELECTION: "+context);
 }
 

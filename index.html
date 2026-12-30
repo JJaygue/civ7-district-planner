@@ -11,21 +11,21 @@
 <meta property="og:url" content="https://jjaygue.github.io/civ7-district-planner/">
 <meta property="og:title" content="CIVILIZATION VII - DISTRICT PLANNER">
 <meta property="og:description" content="Plan optimized Quarters and districts across Antiquity, Exploration, and Modern Ages with base yields, passive bonuses, and adjacency demand filters.">
-<meta property="og:image" content="https://jjaygue.github.io/civ7-district-planner/assets/antiquity.png">
+<meta property="og:image" content="assets/icons/antiquity.webp">
 <meta property="og:image:alt" content="CIVILIZATION VII - DISTRICT PLANNER">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="CIVILIZATION VII - DISTRICT PLANNER">
 <meta name="twitter:description" content="Plan optimized Quarters and districts across Antiquity, Exploration, and Modern Ages with base yields, passive bonuses, and adjacency demand filters.">
-<meta name="twitter:image" content="https://jjaygue.github.io/civ7-district-planner/assets/antiquity.png">
+<meta name="twitter:image" content="assets/icons/antiquity.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 2 36 11v18L20 38 4 29V11L20 2Z' fill='%23141a20' stroke='%23c9a65b' stroke-width='1.5'/%3E%3Cpath d='m20 7 11 6.3v13.4L20 33 9 26.7V13.3L20 7Z' fill='none' stroke='%237a6130' stroke-width='1'/%3E%3Cpath d='m20 11 7 9-7 9-7-9 7-9Z' fill='%23c9a65b'/%3E%3C/svg%3E">
 <title>CIVILIZATION VII - DISTRICT PLANNER</title>
-  <link rel="stylesheet" href="./styles/tokens.css?v=20261229-2">
-  <link rel="stylesheet" href="./styles/layout.css?v=20261229-2">
-  <link rel="stylesheet" href="./styles/board.css?v=20261229-2">
-  <link rel="stylesheet" href="./styles/modals.css?v=20261229-2">
+  <link rel="stylesheet" href="./styles/tokens.css?v=20261230-1">
+  <link rel="stylesheet" href="./styles/layout.css?v=20261230-1">
+  <link rel="stylesheet" href="./styles/board.css?v=20261230-1">
+  <link rel="stylesheet" href="./styles/modals.css?v=20261230-1">
 
 </head>
 <body>
@@ -43,9 +43,9 @@
   </div>
   <div class="hud-actions">
     <div class="era-selector" role="group" aria-label="Era">
-      <button type="button" class="era-button active" data-era="Antiquity" aria-pressed="true"><img src="assets/antiquity.png" alt=""><span>ANTIQUITY</span></button>
-      <button type="button" class="era-button" data-era="Exploration" aria-pressed="false"><img src="assets/exploration.webp" alt=""><span>EXPLORATION</span></button>
-      <button type="button" class="era-button" data-era="Modern" aria-pressed="false"><img src="assets/modern_age.webp" alt=""><span>MODERN</span></button>
+      <button type="button" class="era-button active" data-era="Antiquity" aria-pressed="true"><img src="assets/icons/antiquity.webp" alt=""><span>ANTIQUITY</span></button>
+      <button type="button" class="era-button" data-era="Exploration" aria-pressed="false"><img src="assets/icons/exploration.webp" alt=""><span>EXPLORATION</span></button>
+      <button type="button" class="era-button" data-era="Modern" aria-pressed="false"><img src="assets/icons/modern_age.webp" alt=""><span>MODERN</span></button>
       <select id="eraSelect" hidden aria-hidden="true" tabindex="-1"><option value="Antiquity">ANTIQUITY</option><option value="Exploration">EXPLORATION</option><option value="Modern">Modern</option></select>
     </div>
     <button type="button" class="hud-button" id="capitalToggleBtn" aria-pressed="true">CAPITAL</button>
@@ -90,19 +90,19 @@
     <div class="panel-body">
       <section class="tab-panel active" data-layout-panel="terrain">
         <div class="hex-toolbar" id="hexToolbar" role="group" aria-label="Hex map brush tools">
-          <button type="button" class="brush-btn active" data-brush="mountain"><img src="assets/mountain.webp" alt=""><span>MOUNTAIN</span></button>
-          <button type="button" class="brush-btn" data-brush="wonder"><img src="assets/natural_wonder.webp" alt=""><span>NAT. WONDER</span></button>
-          <button type="button" class="brush-btn" data-brush="resource"><img src="assets/resource.webp" alt=""><span>RESOURCE</span></button>
+          <button type="button" class="brush-btn active" data-brush="mountain"><img src="assets/terrain/mountain.webp" alt=""><span>MOUNTAIN</span></button>
+          <button type="button" class="brush-btn" data-brush="wonder"><img src="assets/naturalwonders/natural_wonder.webp" alt=""><span>NAT. WONDER</span></button>
+          <button type="button" class="brush-btn" data-brush="resource"><img src="assets/resources/resource.webp" alt=""><span>RESOURCE</span></button>
           <button type="button" class="brush-btn" data-brush="fish" title="TOGGLE FISH RESOURCE ON COAST OR LAKE">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c4-6 10-6 14 0-4 6-10 6-14 0Z"></path><circle cx="15" cy="12" r="1"></circle><path d="M17 12h4l-2-3 2 3-2 3Z"></path></svg>
             <span>FISH</span>
           </button>
-          <button type="button" class="brush-btn" data-brush="coast"><img src="assets/coastal.webp" alt=""><span>COASTAL</span></button>
+          <button type="button" class="brush-btn" data-brush="coast"><img src="assets/terrain/coastal.webp" alt=""><span>COASTAL</span></button>
           <button type="button" class="brush-btn" data-brush="lake" title="LAKE (VALID FOR FISHING QUAY & HARBOR)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" fill="#145e6c" stroke="#70d4f088"/><path d="M4 9c2-2 4 2 6 0s4-2 6 0 3 1 4 0M4 15c2-2 4 2 6 0s4-2 6 0 3 1 4 0" fill="none" stroke="#a0f0e5" stroke-width="1.8" stroke-linecap="round"/></svg>
             <span>LAKE</span>
           </button>
-          <button type="button" class="brush-btn" data-brush="river"><img src="assets/navigable_river.webp" alt=""><span>NAV. RIVER</span></button>
+          <button type="button" class="brush-btn" data-brush="river"><img src="assets/terrain/navigable_river.webp" alt=""><span>NAV. RIVER</span></button>
           <button type="button" class="brush-btn" data-brush="minor_river" title="MINOR RIVER (VALID FOR BATH, GRISTMILL & SAWMILL)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" fill="#173036" stroke="#70b7dc88"/><path d="M5 19C8 14 10 14 12 11s3-3 7-6" fill="none" stroke="#70d4f0" stroke-width="3" stroke-linecap="round"/></svg>
             <span>MINOR RIVER</span>
@@ -111,7 +111,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" fill="#2b251f" stroke="#a77a4388"/><path d="M4 17 9 9l4 5 3-4 4 7H4Z" fill="#a77a43"/></svg>
             <span>ROUGH</span>
           </button>
-          <button type="button" class="brush-btn" data-brush="vegetation" title="VEGETATION (BONUS FOR K'UH NAH & CITY PARK)"><img src="assets/redwood_forest.webp" alt=""><span>VEGETATION</span></button>
+          <button type="button" class="brush-btn" data-brush="vegetation" title="VEGETATION (BONUS FOR K'UH NAH & CITY PARK)"><img src="assets/terrain/redwood_forest.webp" alt=""><span>VEGETATION</span></button>
           <button type="button" class="brush-btn" data-brush="desert" title="TOGGLE DESERT FEATURE WITHOUT CHANGING TERRAIN">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"></path></svg>
             <span>DESERT</span>
@@ -143,7 +143,7 @@
     <div class="panel-header"><h2>TACTICAL INSPECTOR</h2><button type="button" class="panel-close" id="inspectorCloseBtn" aria-label="Close inspector">×</button></div>
     <div class="inspector-scroll">
         <div class="inspector-card">
-          <h3 id="inspTitle">TILE (0, 0) · PALACE</h3>
+          <h3 class="inspector-title" id="inspTitle">TILE (0, 0) · PALACE</h3>
           <p id="inspSummary" class="inspector-notice"></p>
           <p id="palaceAdjacencySummary" class="inspector-notice" hidden></p>
           <div class="inspector-metrics">
@@ -285,16 +285,8 @@
     <section class="strategy-section strategy-tab-panel" data-strategy-panel="wonders">
       <h3>SPATIAL WONDERS</h3>
       <div class="strategy-section-body">
-        <label class="strategy-field">NATURAL WONDER EFFECT · APPLIES TO ALL NATURAL WONDER TILES
-          <select id="strategyNaturalWonder">
-            <option value="generic">GENERIC</option>
-            <option value="Hoerikwaggo">HOERIKWAGGO</option>
-            <option value="Iguazu">CATARACTS OF IGUAZU</option>
-            <option value="Redwood">REDWOOD FOREST</option>
-            <option value="Bermuda">BERMUDA TRIANGLE</option>
-            <option value="Mapua">MAPU'A 'A VAEA GEYSERS</option>
-          </select>
-        </label>
+        <p class="strategy-note">NATURAL WONDER EFFECT · APPLIES TO ALL NATURAL WONDER TILES</p>
+        <div id="strategyNaturalWonderOptions" class="strategy-wonder-options natural-wonder-options" role="radiogroup" aria-label="Natural wonder effect"></div>
         <div id="strategyWonderOptions" class="strategy-wonder-options"></div>
         <p class="strategy-note">MACHU PIKCHU ENABLES ONE BUILT WONDER ON A MOUNTAIN AND ITS CULTURE / GOLD AURA.</p>
       </div>

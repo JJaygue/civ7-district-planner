@@ -8,7 +8,7 @@ export function createInspectorRenderer(dependencies) {
     buildingRoleSet, canPlaceBuildingOnHex, connectedUrbanTileKeys, countNeighborFeatures,
     displayBuildingName, domRefs, emptyYieldMap, escapeHtml, evaluateHexForBuilding,
     evaluateHexForWonder, findAllPlacedWonders, findBuildingPosition,
-    getTileData, getUniquePairFor, isUniqueQuarterTile, isUrbanConnectorTile,
+    getTileData, getUniquePairFor, iconUrl, isUniqueQuarterTile, isUrbanConnectorTile,
     palaceAdjacencyYieldMap, quarterBonusYieldMap, sumYieldMap,
     getActiveBuildingName, getSelectedHexKey, getPlacementNotice, getPlacementNoticeWarning
   } = dependencies;
@@ -38,7 +38,20 @@ export function createInspectorRenderer(dependencies) {
   else if(tile.hasResource)typeLabel=tile.resourceType==="fish"?"FISH RESOURCE (BLOCKED)":"RESOURCE (BLOCKED)";
   if(tile.isDesert)typeLabel+=" · DESERT";
   if(hexDistance(0,0,q,r)>BUILD_RADIUS)typeLabel+=" · RING 4 (ADJ ONLY)";
-  domRefs.get("inspTitle").textContent="TILE ("+q+", "+r+") · "+typeLabel;
+  const building=tile.buildings.length?BUILDING_BY_NAME.get(tile.buildings[0].name):null;
+  const featureIcon=building?iconUrl(building)
+    :tile.isWonder?"assets/wonders/wonder.webp"
+      :tile.type==="center"?"assets/buildings/palace.webp"
+        :tile.type==="wonder"?"assets/naturalwonders/natural_wonder.webp"
+          :tile.type==="mountain"?"assets/terrain/mountain.webp"
+            :tile.type==="coast"?"assets/terrain/coastal.webp"
+              :tile.type==="lake"?"assets/terrain/lake.webp"
+                :tile.type==="river"?"assets/terrain/navigable_river.webp"
+                  :tile.type==="vegetation"?"assets/terrain/redwood_forest.webp"
+                    :tile.isDesert?"assets/terrain/desert.webp"
+                      :tile.hasResource?(tile.resourceType==="fish"?"assets/resources/fish.webp":"assets/resources/resource.webp"):"";
+  domRefs.get("inspTitle").innerHTML=(featureIcon?'<img src="'+escapeHtml(featureIcon)+'" alt="">':"")
+    +"TILE ("+q+", "+r+") · "+escapeHtml(typeLabel);
 
   const summaryEl=domRefs.get("inspSummary");
   const palaceSummaryEl=domRefs.get("palaceAdjacencySummary");
@@ -46,8 +59,10 @@ export function createInspectorRenderer(dependencies) {
   const palaceQuarterCount=q===0&&r===0?countNeighborFeatures(0,0,age).quarter:0;
   palaceSummaryEl.hidden=q!==0||r!==0;
   if(q===0&&r===0){
-    palaceSummaryEl.textContent="PALACE ADJACENCY  ·  +"+palaceYield.Science+" SCIENCE  ·  +"+palaceYield.Culture
-      +" CULTURE · "+palaceQuarterCount+" ACTIVE QUARTER"+(palaceQuarterCount===1?"":"S")+" IN D1.";
+    palaceSummaryEl.innerHTML="PALACE ADJACENCY · +"+palaceYield.Science
+      +'<img src="assets/icons/science.webp" alt=""> · +'+palaceYield.Culture
+      +'<img src="assets/icons/culture.webp" alt=""> · '+palaceQuarterCount
+      +" ACTIVE QUARTER"+(palaceQuarterCount===1?"":"S")+" IN D1.";
   }
   summaryEl.classList.toggle("is-warning",placementNoticeIsWarning);
   summaryEl.classList.remove("is-disconnected");

@@ -1,6 +1,6 @@
 import {
   CIVILIZATIONS, DEFAULT_STRATEGY_STATE, STRATEGY_BUILT_WONDERS,
-  STRATEGY_LEADERS, STRATEGY_OPTIONS
+  STRATEGY_LEADERS, STRATEGY_NATURAL_WONDERS, STRATEGY_OPTIONS
 } from "../data/strategyCatalog.js";
 import { effectPills, strategyIcon } from "./strategyIcons.js";
 
@@ -31,6 +31,26 @@ function optionSummary(option){
   });
   return values.join(" · ")||"Spatial effect";
 }
+const NATURAL_WONDER_LABELS={
+  generic:"Generic Natural Wonder",
+  Hoerikwaggo:"Hoerikwaggo",
+  Iguazu:"Cataracts of Iguazu",
+  Redwood:"Redwood Forest",
+  Bermuda:"Bermuda Triangle",
+  Mapua:"Mapu'a 'A Vaea Geysers"
+};
+function renderNaturalWonderOptions(containerId,selectedValue){
+  const container=domRefs.get(containerId);
+  if(!container)return;
+  container.innerHTML=Object.keys(STRATEGY_NATURAL_WONDERS).map(name=>{
+    const active=name===selectedValue;
+    return '<label class="strategy-option wonder-card natural-wonder-card '+(active?"is-active":"")+'">'+
+      '<input type="radio" name="strategyNaturalWonderOption" data-strategy-natural-wonder value="'+escapeHtml(name)+'"'+(active?" checked":"")+'>'+
+      '<span class="strategy-card-icon">'+strategyIcon("naturalWonder",name)+'</span>'+
+      '<span class="strategy-card-copy"><strong>'+escapeHtml(NATURAL_WONDER_LABELS[name])+'</strong><small>NATURAL WONDER EFFECT</small></span>'+
+      '<span class="strategy-card-state">ACTIVE</span></label>';
+  }).join("");
+}
 function renderStrategyControls(){
   const category=domRefs.get("strategyCategoryFilter")?.value||"all";
   renderStrategyOptions("strategyOptions",
@@ -38,6 +58,7 @@ function renderStrategyControls(){
     strategy.value.options,"strategy-option");
   renderStrategyOptions("strategyWonderOptions",STRATEGY_BUILT_WONDERS,
     strategy.value.builtWonders,"strategy-wonder");
+  renderNaturalWonderOptions("strategyNaturalWonderOptions",strategy.value.naturalWonder);
   const button=domRefs.get("strategyToggleBtn");
   if(button)button.textContent="STRATEGY ("+getStrategyBonusCount()+")";
   const leader=domRefs.get("strategyLeader");
@@ -51,8 +72,6 @@ function renderStrategyControls(){
   if(specialist)specialist.value=String(strategy.value.specialistLevel);
   const capital=domRefs.get("strategyCapital");
   if(capital)capital.checked=strategy.value.isCapital;
-  const natural=domRefs.get("strategyNaturalWonder");
-  if(natural)natural.value=strategy.value.naturalWonder;
   renderVisualSelector("strategyLeaderPicker",STRATEGY_LEADERS,strategy.value.leader,"leader");
   renderVisualSelector("strategyCivPicker",
     (CIVILIZATIONS[domRefs.get("eraSelect").value]||[]).map(name=>({name,era:domRefs.get("eraSelect").value})),
@@ -123,7 +142,7 @@ function applyStrategyControlState(syncMainCiv=false){
     focus:domRefs.get("strategyFocus").value,
     specialistLevel:domRefs.get("strategySpecialistLevel").value,
     isCapital:domRefs.get("strategyCapital").checked,
-    naturalWonder:domRefs.get("strategyNaturalWonder").value,
+    naturalWonder:document.querySelector("[data-strategy-natural-wonder]:checked")?.value||"generic",
     options:[...document.querySelectorAll("[data-strategy-option]:checked")].map(input=>input.dataset.strategyOption),
     builtWonders:[...document.querySelectorAll("[data-strategy-wonder]:checked")].map(input=>input.dataset.strategyWonder)
   });
@@ -176,7 +195,8 @@ function initStrategyControls(){
   }));
   domRefs.get("strategyOptions").addEventListener("change",()=>applyStrategyControlState());
   domRefs.get("strategyWonderOptions").addEventListener("change",()=>applyStrategyControlState());
-  ["strategyFocus","strategySpecialistLevel","strategyCapital","strategyNaturalWonder"]
+  domRefs.get("strategyNaturalWonderOptions").addEventListener("change",()=>applyStrategyControlState());
+  ["strategyFocus","strategySpecialistLevel","strategyCapital"]
     .forEach(id=>domRefs.get(id).addEventListener("change",()=>applyStrategyControlState()));
   domRefs.get("eraSelect").addEventListener("change",updateStrategyCivilizations);
 }
@@ -230,7 +250,7 @@ function setupVisualSelect(containerId,kind){
 
 function filterStrategyCards(){
   const query=(domRefs.get("strategySearch").value||"").trim().toLowerCase();
-  document.querySelectorAll("#strategyOptions .strategy-option,#strategyWonderOptions .strategy-option").forEach(card=>{
+  document.querySelectorAll("#strategyOptions .strategy-option,#strategyWonderOptions .strategy-option,#strategyNaturalWonderOptions .strategy-option").forEach(card=>{
     card.hidden=!card.textContent.toLowerCase().includes(query);
   });
 }

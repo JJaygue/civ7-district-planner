@@ -8,6 +8,15 @@
   clip-path: inset(50%);
 }
 
+img { min-width: 24px; min-height: 24px; object-fit: contain; }
+.hud-context-text { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.hud-context-item { display: inline-flex; min-width: 0; align-items: center; gap: 4px; }
+.hud-context-item img, .hud-context-item .strategy-icon, .hud-context-item .strategy-emblem { width: 24px; height: 24px; }
+.strategy-civ-chip .strategy-icon, .strategy-civ-chip .strategy-emblem { width: 28px; height: 28px; }
+.inspector-title { display: flex; align-items: center; gap: 8px; }
+.inspector-title img { width: 28px; height: 28px; flex: 0 0 28px; }
+#palaceAdjacencySummary img { width: 24px; height: 24px; vertical-align: middle; }
+
 .app-shell {
   display: flex;
   width: 100%;
@@ -175,7 +184,7 @@ main { display: flex; height: calc(100dvh - 52px); min-height: 0; flex: 1; overf
 .district-picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 8px; }
 .building-status-bar { display: grid; gap: 6px; padding: 8px; border-bottom: 1px solid var(--line); }
 .placing-status { min-height: 34px; display: flex; align-items: center; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); background: var(--panel-soft); font-size: .54rem; font-weight: 800; }
-.strategy-civ-chip { min-height: 34px; justify-self: start; padding: 0 9px; border: 1px solid var(--gold-soft); border-radius: 999px; color: var(--gold); background: rgba(212,175,55,.08); font-size: .54rem; font-weight: 850; letter-spacing: .05em; }
+.strategy-civ-chip { display: inline-flex; min-height: 34px; align-items: center; justify-self: start; gap: 6px; padding: 0 9px; border: 1px solid var(--gold-soft); border-radius: 999px; color: var(--gold); background: rgba(212,175,55,.08); font-size: .54rem; font-weight: 850; letter-spacing: .05em; }
 .district-pick-btn {
   display: grid;
   position: relative;
@@ -372,6 +381,5 @@ main { display: flex; height: calc(100dvh - 52px); min-height: 0; flex: 1; overf
     background: rgba(0, 0, 0, .62);
   }
   body .mobile-backdrop.is-open { display: block; }
-  body .strategy-dialog { z-index: 120; }
   #districtPickerToggleBtn, #inspectorToggleBtn { display: none; }
 }

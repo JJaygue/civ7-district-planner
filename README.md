@@ -37,16 +37,34 @@ An interactive web planner to organize **Sid Meier's Civilization VII** district
 
 ```text
 civ7-district-planner/
-├── index.html   # Self-contained app (markup, styles, game data, and grouping engine)
-├── assets/      # Era, building, yield, terrain, and adjacency PNG icons
-└── README.md    # Project documentation
+├── index.html
+├── assets/
+│   ├── buildings/
+│   ├── civs/
+│   ├── icons/
+│   ├── improvements/
+│   ├── leaders/
+│   ├── naturalwonders/
+│   ├── resources/
+│   ├── terrain/
+│   └── wonders/
+├── src/
+│   ├── data/
+│   ├── engine/
+│   ├── state/
+│   └── ui/
+├── styles/
+├── tests/
+└── asset_manifest.json
 ```
+
+Sprites use lowercase `snake_case.webp` paths under their category. Strategy catalog entries without a matching sprite use an inline SVG fallback.
 
 ---
 
 ## Running Locally
 
-No build tools or package installation required. Clone the repository and serve the folder with any static server (or open `index.html` directly in your browser):
+No build tools or package installation required. Clone the repository and serve the folder with a static HTTP server (required for the JavaScript modules):
 
 ```bash
 # Option 1: Python (serves at http://localhost:8000)

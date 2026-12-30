@@ -1,0 +1,3089 @@
+{
+  "buildings.academy": {
+    "webp": "assets/buildings/academy.webp",
+    "png": [],
+    "sources": [
+      "assets/academy.png",
+      "assets/academy.webp"
+    ]
+  },
+  "buildings.aerodrome": {
+    "webp": "assets/buildings/aerodrome.webp",
+    "png": [],
+    "sources": [
+      "assets/aerodrome.png",
+      "assets/aerodrome.webp"
+    ]
+  },
+  "buildings.altar": {
+    "webp": "assets/buildings/altar.webp",
+    "png": [],
+    "sources": [
+      "assets/altar.png",
+      "assets/altar.webp"
+    ]
+  },
+  "buildings.amphitheater": {
+    "webp": "assets/buildings/amphitheater.webp",
+    "png": [],
+    "sources": [
+      "assets/amphitheater.png",
+      "assets/amphitheater.webp"
+    ]
+  },
+  "buildings.ancient_bridge": {
+    "webp": "assets/buildings/ancient_bridge.webp",
+    "png": [],
+    "sources": [
+      "assets/ancient_bridge.png"
+    ]
+  },
+  "buildings.ancient_walls": {
+    "webp": "assets/buildings/ancient_walls.webp",
+    "png": [],
+    "sources": [
+      "assets/ancient_walls.png"
+    ]
+  },
+  "buildings.anjuvannam": {
+    "webp": "assets/buildings/anjuvannam.webp",
+    "png": [],
+    "sources": [
+      "assets/anjuvannam.png",
+      "assets/anjuvannam.webp"
+    ]
+  },
+  "buildings.arena": {
+    "webp": "assets/buildings/arena.webp",
+    "png": [],
+    "sources": [
+      "assets/arena.png",
+      "assets/arena.webp"
+    ]
+  },
+  "buildings.armorer": {
+    "webp": "assets/buildings/armorer.webp",
+    "png": [],
+    "sources": [
+      "assets/armorer.png",
+      "assets/armorer.webp"
+    ]
+  },
+  "buildings.bailey": {
+    "webp": "assets/buildings/bailey.webp",
+    "png": [],
+    "sources": [
+      "assets/bailey.png",
+      "assets/bailey.webp"
+    ]
+  },
+  "buildings.bank": {
+    "webp": "assets/buildings/bank.webp",
+    "png": [],
+    "sources": [
+      "assets/bank.png",
+      "assets/bank.webp"
+    ]
+  },
+  "buildings.barracks": {
+    "webp": "assets/buildings/barracks.webp",
+    "png": [],
+    "sources": [
+      "assets/barracks.png",
+      "assets/barracks.webp"
+    ]
+  },
+  "buildings.basilica": {
+    "webp": "assets/buildings/basilica.webp",
+    "png": [],
+    "sources": [
+      "assets/basilica.png",
+      "assets/basilica.webp"
+    ]
+  },
+  "buildings.bath": {
+    "webp": "assets/buildings/bath.webp",
+    "png": [],
+    "sources": [
+      "assets/bath.png",
+      "assets/bath.webp"
+    ]
+  },
+  "buildings.bazaar": {
+    "webp": "assets/buildings/bazaar.webp",
+    "png": [],
+    "sources": [
+      "assets/bazaar.png",
+      "assets/bazaar.webp"
+    ]
+  },
+  "buildings.blacksmith": {
+    "webp": "assets/buildings/blacksmith.webp",
+    "png": [],
+    "sources": [
+      "assets/blacksmith.png",
+      "assets/blacksmith.webp"
+    ]
+  },
+  "buildings.brickyard": {
+    "webp": "assets/buildings/brickyard.webp",
+    "png": [],
+    "sources": [
+      "assets/brickyard.png",
+      "assets/brickyard.webp"
+    ]
+  },
+  "buildings.cami": {
+    "webp": "assets/buildings/cami.webp",
+    "png": [],
+    "sources": [
+      "assets/cami.png",
+      "assets/cami.webp"
+    ]
+  },
+  "buildings.candi_bentar": {
+    "webp": "assets/buildings/candi_bentar.webp",
+    "png": [],
+    "sources": [
+      "assets/candi_bentar.png",
+      "assets/candi_bentar.webp"
+    ]
+  },
+  "buildings.cannery": {
+    "webp": "assets/buildings/cannery.webp",
+    "png": [],
+    "sources": [
+      "assets/cannery.png",
+      "assets/cannery.webp"
+    ]
+  },
+  "buildings.casa_consistorial": {
+    "webp": "assets/buildings/casa_consistorial.webp",
+    "png": [],
+    "sources": [
+      "assets/casa_consistorial.png",
+      "assets/casa_consistorial.webp"
+    ]
+  },
+  "buildings.casa_de_contratacion": {
+    "webp": "assets/buildings/casa_de_contratacion.webp",
+    "png": [],
+    "sources": [
+      "assets/casa_de_contratacion.png",
+      "assets/casa_de_contratacion.webp"
+    ]
+  },
+  "buildings.catedral": {
+    "webp": "assets/buildings/catedral.webp",
+    "png": [],
+    "sources": [
+      "assets/catedral.png",
+      "assets/catedral.webp"
+    ]
+  },
+  "buildings.chapel": {
+    "webp": "assets/buildings/chapel.webp",
+    "png": [],
+    "sources": [
+      "assets/chapel.webp"
+    ]
+  },
+  "buildings.chapter_house": {
+    "webp": "assets/buildings/chapter_house.webp",
+    "png": [],
+    "sources": [
+      "assets/chapter_house.webp"
+    ]
+  },
+  "buildings.citadel": {
+    "webp": "assets/buildings/citadel.webp",
+    "png": [],
+    "sources": [
+      "assets/citadel.png",
+      "assets/citadel.webp"
+    ]
+  },
+  "buildings.city_park": {
+    "webp": "assets/buildings/city_park.webp",
+    "png": [],
+    "sources": [
+      "assets/city_park.png",
+      "assets/city_park.webp"
+    ]
+  },
+  "buildings.confucian_academy": {
+    "webp": "assets/buildings/confucian_academy.webp",
+    "png": [],
+    "sources": [
+      "assets/confucian_academy.png",
+      "assets/confucian_academy.webp"
+    ]
+  },
+  "buildings.cothon": {
+    "webp": "assets/buildings/cothon.webp",
+    "png": [],
+    "sources": [
+      "assets/cothon.png",
+      "assets/cothon.webp"
+    ]
+  },
+  "buildings.defensive_fortifications": {
+    "webp": "assets/buildings/defensive_fortifications.webp",
+    "png": [],
+    "sources": [
+      "assets/defensive_fortifications.png",
+      "assets/defensive_fortifications.webp"
+    ]
+  },
+  "buildings.department_store": {
+    "webp": "assets/buildings/department_store.webp",
+    "png": [],
+    "sources": [
+      "assets/department_store.png",
+      "assets/department_store.webp"
+    ]
+  },
+  "buildings.dharamshala": {
+    "webp": "assets/buildings/dharamshala.webp",
+    "png": [],
+    "sources": [
+      "assets/dharamshala.png",
+      "assets/dharamshala.webp"
+    ]
+  },
+  "buildings.dockyard": {
+    "webp": "assets/buildings/dockyard.webp",
+    "png": [],
+    "sources": [
+      "assets/dockyard.png",
+      "assets/dockyard.webp"
+    ]
+  },
+  "buildings.dungeon": {
+    "webp": "assets/buildings/dungeon.webp",
+    "png": [],
+    "sources": [
+      "assets/dungeon.png",
+      "assets/dungeon.webp"
+    ]
+  },
+  "buildings.factory": {
+    "webp": "assets/buildings/factory.webp",
+    "png": [],
+    "sources": [
+      "assets/factory.png",
+      "assets/factory.webp"
+    ]
+  },
+  "buildings.fishing_quay": {
+    "webp": "assets/buildings/fishing_quay.webp",
+    "png": [],
+    "sources": [
+      "assets/fishing_quay.png",
+      "assets/fishing_quay.webp"
+    ]
+  },
+  "buildings.garden": {
+    "webp": "assets/buildings/garden.webp",
+    "png": [],
+    "sources": [
+      "assets/garden.png",
+      "assets/garden.webp"
+    ]
+  },
+  "buildings.ghahve_khane": {
+    "webp": "assets/buildings/ghahve_khane.webp",
+    "png": [],
+    "sources": [
+      "assets/ghahve_khane.png",
+      "assets/ghahve_khane.webp"
+    ]
+  },
+  "buildings.ginko": {
+    "webp": "assets/buildings/ginko.webp",
+    "png": [],
+    "sources": [
+      "assets/ginko.png",
+      "assets/ginko.webp"
+    ]
+  },
+  "buildings.goben": {
+    "webp": "assets/buildings/goben.webp",
+    "png": [],
+    "sources": [
+      "assets/goben.webp"
+    ]
+  },
+  "buildings.granary": {
+    "webp": "assets/buildings/granary.webp",
+    "png": [],
+    "sources": [
+      "assets/granary.png",
+      "assets/granary.webp"
+    ]
+  },
+  "buildings.gristmill": {
+    "webp": "assets/buildings/gristmill.webp",
+    "png": [],
+    "sources": [
+      "assets/gristmill.png",
+      "assets/gristmill.webp"
+    ]
+  },
+  "buildings.grocer": {
+    "webp": "assets/buildings/grocer.webp",
+    "png": [],
+    "sources": [
+      "assets/grocer.png",
+      "assets/grocer.webp"
+    ]
+  },
+  "buildings.guildhall": {
+    "webp": "assets/buildings/guildhall.webp",
+    "png": [],
+    "sources": [
+      "assets/guildhall.png",
+      "assets/guildhall.webp"
+    ]
+  },
+  "buildings.hammam": {
+    "webp": "assets/buildings/hammam.webp",
+    "png": [],
+    "sources": [
+      "assets/hammam.png",
+      "assets/hammam.webp"
+    ]
+  },
+  "buildings.harbor": {
+    "webp": "assets/buildings/harbor.webp",
+    "png": [],
+    "sources": [
+      "assets/harbor.png",
+      "assets/harbor.webp"
+    ]
+  },
+  "buildings.hospital": {
+    "webp": "assets/buildings/hospital.webp",
+    "png": [],
+    "sources": [
+      "assets/hospital.png",
+      "assets/hospital.webp"
+    ]
+  },
+  "buildings.inn": {
+    "webp": "assets/buildings/inn.webp",
+    "png": [],
+    "sources": [
+      "assets/inn.png",
+      "assets/inn.webp"
+    ]
+  },
+  "buildings.ironworks": {
+    "webp": "assets/buildings/ironworks.webp",
+    "png": [],
+    "sources": [
+      "assets/ironworks.png",
+      "assets/ironworks.webp"
+    ]
+  },
+  "buildings.jalaw": {
+    "webp": "assets/buildings/jalaw.webp",
+    "png": [],
+    "sources": [
+      "assets/jalaw.png",
+      "assets/jalaw.webp"
+    ]
+  },
+  "buildings.jardin_a_la_francaise": {
+    "webp": "assets/buildings/jardin_a_la_francaise.webp",
+    "png": [],
+    "sources": [
+      "assets/jardin_faise.png",
+      "assets/jardin_faise.webp"
+    ]
+  },
+  "buildings.jukogyo": {
+    "webp": "assets/buildings/jukogyo.webp",
+    "png": [],
+    "sources": [
+      "assets/jukogyo.png",
+      "assets/jukogyo.webp"
+    ]
+  },
+  "buildings.kiln": {
+    "webp": "assets/buildings/kiln.webp",
+    "png": [],
+    "sources": [
+      "assets/kiln.png",
+      "assets/kiln.webp"
+    ]
+  },
+  "buildings.kuh_nah": {
+    "webp": "assets/buildings/kuh_nah.webp",
+    "png": [],
+    "sources": [
+      "assets/kuh_nah.png",
+      "assets/kuh_nah.webp"
+    ]
+  },
+  "buildings.laboratory": {
+    "webp": "assets/buildings/laboratory.webp",
+    "png": [],
+    "sources": [
+      "assets/laboratory.png",
+      "assets/laboratory.webp"
+    ]
+  },
+  "buildings.langi": {
+    "webp": "assets/buildings/langi.webp",
+    "png": [],
+    "sources": [
+      "assets/langi.png",
+      "assets/langi.webp"
+    ]
+  },
+  "buildings.launch_pad": {
+    "webp": "assets/buildings/launch_pad.webp",
+    "png": [],
+    "sources": [
+      "assets/launch_pad.png",
+      "assets/launch_pad.webp"
+    ]
+  },
+  "buildings.lecture_hall": {
+    "webp": "assets/buildings/lecture_hall.webp",
+    "png": [],
+    "sources": [
+      "assets/lecture_hall.png",
+      "assets/lecture_hall.webp"
+    ]
+  },
+  "buildings.library": {
+    "webp": "assets/buildings/library.webp",
+    "png": [],
+    "sources": [
+      "assets/library.png",
+      "assets/library.webp"
+    ]
+  },
+  "buildings.lighthouse": {
+    "webp": "assets/buildings/lighthouse.webp",
+    "png": [],
+    "sources": [
+      "assets/lighthouse.png",
+      "assets/lighthouse.webp"
+    ]
+  },
+  "buildings.madrasa": {
+    "webp": "assets/buildings/madrasa.webp",
+    "png": [],
+    "sources": [
+      "assets/madrasa.png",
+      "assets/madrasa.webp"
+    ]
+  },
+  "buildings.manigramam": {
+    "webp": "assets/buildings/manigramam.webp",
+    "png": [],
+    "sources": [
+      "assets/manigramam.png",
+      "assets/manigramam.webp"
+    ]
+  },
+  "buildings.manufactory": {
+    "webp": "assets/buildings/manufactory.webp",
+    "png": [],
+    "sources": [
+      "assets/manufactory.png",
+      "assets/manufactory.webp"
+    ]
+  },
+  "buildings.market": {
+    "webp": "assets/buildings/market.webp",
+    "png": [],
+    "sources": [
+      "assets/market.png",
+      "assets/market.webp"
+    ]
+  },
+  "buildings.mastaba": {
+    "webp": "assets/buildings/mastaba.webp",
+    "png": [],
+    "sources": [
+      "assets/mastaba.png",
+      "assets/mastaba.webp"
+    ]
+  },
+  "buildings.medieval_bridge": {
+    "webp": "assets/buildings/medieval_bridge.webp",
+    "png": [],
+    "sources": [
+      "assets/medieval_bridge.png"
+    ]
+  },
+  "buildings.medieval_walls": {
+    "webp": "assets/buildings/medieval_walls.webp",
+    "png": [],
+    "sources": [
+      "assets/medieval_walls.png"
+    ]
+  },
+  "buildings.menagerie": {
+    "webp": "assets/buildings/menagerie.webp",
+    "png": [],
+    "sources": [
+      "assets/menagerie.png",
+      "assets/menagerie.webp"
+    ]
+  },
+  "buildings.meru": {
+    "webp": "assets/buildings/meru.webp",
+    "png": [],
+    "sources": [
+      "assets/meru.png",
+      "assets/meru.webp"
+    ]
+  },
+  "buildings.military_academy": {
+    "webp": "assets/buildings/military_academy.webp",
+    "png": [],
+    "sources": [
+      "assets/military_academy.png",
+      "assets/military_academy.webp"
+    ]
+  },
+  "buildings.modern_bridge": {
+    "webp": "assets/buildings/modern_bridge.webp",
+    "png": [],
+    "sources": [
+      "assets/modern_bridge.png"
+    ]
+  },
+  "buildings.monument": {
+    "webp": "assets/buildings/monument.webp",
+    "png": [],
+    "sources": [
+      "assets/monument.png",
+      "assets/monument.webp"
+    ]
+  },
+  "buildings.mortuary_temple": {
+    "webp": "assets/buildings/mortuary_temple.webp",
+    "png": [],
+    "sources": [
+      "assets/mortuary_temple.png",
+      "assets/mortuary_temple.webp"
+    ]
+  },
+  "buildings.mosque": {
+    "webp": "assets/buildings/mosque.webp",
+    "png": [],
+    "sources": [
+      "assets/mosque.png",
+      "assets/mosque.webp"
+    ]
+  },
+  "buildings.motte": {
+    "webp": "assets/buildings/motte.webp",
+    "png": [],
+    "sources": [
+      "assets/motte.png",
+      "assets/motte.webp"
+    ]
+  },
+  "buildings.museum": {
+    "webp": "assets/buildings/museum.webp",
+    "png": [],
+    "sources": [
+      "assets/museum.png",
+      "assets/museum.webp"
+    ]
+  },
+  "buildings.naval_arsenal": {
+    "webp": "assets/buildings/naval_arsenal.webp",
+    "png": [],
+    "sources": [
+      "assets/naval_arsenal.png",
+      "assets/naval_arsenal.webp"
+    ]
+  },
+  "buildings.naval_station": {
+    "webp": "assets/buildings/naval_station.webp",
+    "png": [],
+    "sources": [
+      "assets/naval_station.png",
+      "assets/naval_station.webp"
+    ]
+  },
+  "buildings.observatory": {
+    "webp": "assets/buildings/observatory.webp",
+    "png": [],
+    "sources": [
+      "assets/observatory.png",
+      "assets/observatory.webp"
+    ]
+  },
+  "buildings.odeon": {
+    "webp": "assets/buildings/odeon.webp",
+    "png": [],
+    "sources": [
+      "assets/odeon.png",
+      "assets/odeon.webp"
+    ]
+  },
+  "buildings.opera_house": {
+    "webp": "assets/buildings/opera_house.webp",
+    "png": [],
+    "sources": [
+      "assets/opera_house.png",
+      "assets/opera_house.webp"
+    ]
+  },
+  "buildings.pagoda": {
+    "webp": "assets/buildings/pagoda.webp",
+    "png": [],
+    "sources": [
+      "assets/pagoda.png",
+      "assets/pagoda.webp"
+    ]
+  },
+  "buildings.palace": {
+    "webp": "assets/buildings/palace.webp",
+    "png": [],
+    "sources": [
+      "assets/palace.png",
+      "assets/palace.webp"
+    ]
+  },
+  "buildings.parthenon": {
+    "webp": "assets/buildings/parthenon.webp",
+    "png": [],
+    "sources": [
+      "assets/parthenon.png",
+      "assets/parthenon.webp"
+    ]
+  },
+  "buildings.pavilion": {
+    "webp": "assets/buildings/pavilion.webp",
+    "png": [],
+    "sources": [
+      "assets/pavilion.png",
+      "assets/pavilion.webp"
+    ]
+  },
+  "buildings.port": {
+    "webp": "assets/buildings/port.webp",
+    "png": [],
+    "sources": [
+      "assets/port.png",
+      "assets/port.webp"
+    ]
+  },
+  "buildings.portal_de_mercaderes": {
+    "webp": "assets/buildings/portal_de_mercaderes.webp",
+    "png": [],
+    "sources": [
+      "assets/portal_de_mercaderes.png",
+      "assets/portal_de_mercaderes.webp"
+    ]
+  },
+  "buildings.printing_house": {
+    "webp": "assets/buildings/printing_house.webp",
+    "png": [],
+    "sources": [
+      "assets/printing_house.png",
+      "assets/printing_house.webp"
+    ]
+  },
+  "buildings.qianzhuang": {
+    "webp": "assets/buildings/qianzhuang.webp",
+    "png": [],
+    "sources": [
+      "assets/qianzhuang.png",
+      "assets/qianzhuang.webp"
+    ]
+  },
+  "buildings.radio_station": {
+    "webp": "assets/buildings/radio_station.webp",
+    "png": [],
+    "sources": [
+      "assets/radio_station.png",
+      "assets/radio_station.webp"
+    ]
+  },
+  "buildings.rail_station": {
+    "webp": "assets/buildings/rail_station.webp",
+    "png": [],
+    "sources": [
+      "assets/rail_station.png",
+      "assets/rail_station.webp"
+    ]
+  },
+  "buildings.railyard": {
+    "webp": "assets/buildings/railyard.webp",
+    "png": [],
+    "sources": [
+      "assets/railyard.png",
+      "assets/railyard.webp"
+    ]
+  },
+  "buildings.royal_exchange": {
+    "webp": "assets/buildings/royal_exchange.webp",
+    "png": [],
+    "sources": [
+      "assets/royal_exchange.png",
+      "assets/royal_exchange.webp"
+    ]
+  },
+  "buildings.royal_library": {
+    "webp": "assets/buildings/royal_library.webp",
+    "png": [],
+    "sources": [
+      "assets/royal_library.png",
+      "assets/royal_library.webp"
+    ]
+  },
+  "buildings.salon": {
+    "webp": "assets/buildings/salon.webp",
+    "png": [],
+    "sources": [
+      "assets/salon.png",
+      "assets/salon.webp"
+    ]
+  },
+  "buildings.saw_pit": {
+    "webp": "assets/buildings/saw_pit.webp",
+    "png": [],
+    "sources": [
+      "assets/saw_pit.png",
+      "assets/saw_pit.webp"
+    ]
+  },
+  "buildings.sawmill": {
+    "webp": "assets/buildings/sawmill.webp",
+    "png": [],
+    "sources": [
+      "assets/sawmill.png",
+      "assets/sawmill.webp"
+    ]
+  },
+  "buildings.schoolhouse": {
+    "webp": "assets/buildings/schoolhouse.webp",
+    "png": [],
+    "sources": [
+      "assets/schoolhouse.png",
+      "assets/schoolhouse.webp"
+    ]
+  },
+  "buildings.shiguan": {
+    "webp": "assets/buildings/shiguan.webp",
+    "png": [],
+    "sources": [
+      "assets/shiguan.png",
+      "assets/shiguan.webp"
+    ]
+  },
+  "buildings.shipyard": {
+    "webp": "assets/buildings/shipyard.webp",
+    "png": [],
+    "sources": [
+      "assets/shipyard.png",
+      "assets/shipyard.webp"
+    ]
+  },
+  "buildings.steel_mill": {
+    "webp": "assets/buildings/steel_mill.webp",
+    "png": [],
+    "sources": [
+      "assets/steel_mill.png",
+      "assets/steel_mill.webp"
+    ]
+  },
+  "buildings.stock_exchange": {
+    "webp": "assets/buildings/stock_exchange.webp",
+    "png": [],
+    "sources": [
+      "assets/stock_exchange.png",
+      "assets/stock_exchange.webp"
+    ]
+  },
+  "buildings.stonecutter": {
+    "webp": "assets/buildings/stonecutter.webp",
+    "png": [],
+    "sources": [
+      "assets/stonecutter.png",
+      "assets/stonecutter.webp"
+    ]
+  },
+  "buildings.takyeh": {
+    "webp": "assets/buildings/takyeh.webp",
+    "png": [],
+    "sources": [
+      "assets/takyeh.png",
+      "assets/takyeh.webp"
+    ]
+  },
+  "buildings.temple": {
+    "webp": "assets/buildings/temple.webp",
+    "png": [],
+    "sources": [
+      "assets/temple.png",
+      "assets/temple.webp"
+    ]
+  },
+  "buildings.temple_of_jupiter": {
+    "webp": "assets/buildings/temple_of_jupiter.webp",
+    "png": [],
+    "sources": [
+      "assets/temple_of_jupiter.png",
+      "assets/temple_of_jupiter.webp"
+    ]
+  },
+  "buildings.tenement": {
+    "webp": "assets/buildings/tenement.webp",
+    "png": [],
+    "sources": [
+      "assets/tenement.png",
+      "assets/tenement.webp"
+    ]
+  },
+  "buildings.university": {
+    "webp": "assets/buildings/university.webp",
+    "png": [],
+    "sources": [
+      "assets/university.png",
+      "assets/university.webp"
+    ]
+  },
+  "buildings.vaikaukau": {
+    "webp": "assets/buildings/vaikaukau.webp",
+    "png": [],
+    "sources": [
+      "assets/vaikaukau.png",
+      "assets/vaikaukau.webp"
+    ]
+  },
+  "buildings.vihara": {
+    "webp": "assets/buildings/vihara.webp",
+    "png": [],
+    "sources": [
+      "assets/vihara.png",
+      "assets/vihara.webp"
+    ]
+  },
+  "buildings.villa": {
+    "webp": "assets/buildings/villa.webp",
+    "png": [],
+    "sources": [
+      "assets/villa.png",
+      "assets/villa.webp"
+    ]
+  },
+  "buildings.wharf": {
+    "webp": "assets/buildings/wharf.webp",
+    "png": [],
+    "sources": [
+      "assets/wharf.png",
+      "assets/wharf.webp"
+    ]
+  },
+  "civs.abbasid": {
+    "webp": "assets/civs/abbasid.webp",
+    "png": [],
+    "sources": [
+      "assets/abbasid.png"
+    ]
+  },
+  "civs.achaemenid_persian": {
+    "webp": "assets/civs/achaemenid_persian.webp",
+    "png": [],
+    "sources": [
+      "assets/achaemenid_persian.png"
+    ]
+  },
+  "civs.aksumite": {
+    "webp": "assets/civs/aksumite.webp",
+    "png": [],
+    "sources": [
+      "assets/aksumite.png"
+    ]
+  },
+  "civs.american": {
+    "webp": "assets/civs/american.webp",
+    "png": [],
+    "sources": [
+      "assets/american.png"
+    ]
+  },
+  "civs.assyrian": {
+    "webp": "assets/civs/assyrian.webp",
+    "png": [],
+    "sources": [
+      "assets/assyrian.png"
+    ]
+  },
+  "civs.babylon": {
+    "webp": "assets/civs/babylon.webp",
+    "png": [],
+    "sources": [
+      "assets/babylon.png"
+    ]
+  },
+  "civs.british": {
+    "webp": "assets/civs/british.webp",
+    "png": [],
+    "sources": [
+      "assets/british.png"
+    ]
+  },
+  "civs.bugandan": {
+    "webp": "assets/civs/bugandan.webp",
+    "png": [],
+    "sources": [
+      "assets/bugandan.png"
+    ]
+  },
+  "civs.bulgarian": {
+    "webp": "assets/civs/bulgarian.webp",
+    "png": [],
+    "sources": [
+      "assets/bulgarian.png"
+    ]
+  },
+  "civs.carthaginian": {
+    "webp": "assets/civs/carthaginian.webp",
+    "png": [],
+    "sources": [
+      "assets/carthaginian.png"
+    ]
+  },
+  "civs.chola": {
+    "webp": "assets/civs/chola.webp",
+    "png": [],
+    "sources": [
+      "assets/chola.png"
+    ]
+  },
+  "civs.egyptian": {
+    "webp": "assets/civs/egyptian.webp",
+    "png": [],
+    "sources": [
+      "assets/egyptian.png"
+    ]
+  },
+  "civs.england": {
+    "webp": "assets/civs/england.webp",
+    "png": [],
+    "sources": [
+      "assets/england.png"
+    ]
+  },
+  "civs.french_imperial": {
+    "webp": "assets/civs/french_imperial.webp",
+    "png": [],
+    "sources": [
+      "assets/french_imperial.png"
+    ]
+  },
+  "civs.gallic": {
+    "webp": "assets/civs/gallic.webp",
+    "png": [],
+    "sources": [
+      "assets/gauls.png"
+    ]
+  },
+  "civs.goryeo": {
+    "webp": "assets/civs/goryeo.webp",
+    "png": [],
+    "sources": [
+      "assets/goryeo.png"
+    ]
+  },
+  "civs.greek": {
+    "webp": "assets/civs/greek.webp",
+    "png": [],
+    "sources": [
+      "assets/greek.png"
+    ]
+  },
+  "civs.han": {
+    "webp": "assets/civs/han.webp",
+    "png": [],
+    "sources": [
+      "assets/han.png"
+    ]
+  },
+  "civs.hawaiian": {
+    "webp": "assets/civs/hawaiian.webp",
+    "png": [],
+    "sources": [
+      "assets/hawaiian.png"
+    ]
+  },
+  "civs.heian": {
+    "webp": "assets/civs/heian.webp",
+    "png": [],
+    "sources": [
+      "assets/heian.png"
+    ]
+  },
+  "civs.heian_japan": {
+    "webp": "assets/civs/heian_japan.webp",
+    "png": [],
+    "sources": [
+      "assets/heian_japan.png"
+    ]
+  },
+  "civs.icelandic": {
+    "webp": "assets/civs/icelandic.webp",
+    "png": [],
+    "sources": [
+      "assets/icelandic.png"
+    ]
+  },
+  "civs.incan": {
+    "webp": "assets/civs/incan.webp",
+    "png": [],
+    "sources": [
+      "assets/incan.png"
+    ]
+  },
+  "civs.joseon": {
+    "webp": "assets/civs/joseon.webp",
+    "png": [],
+    "sources": [
+      "assets/joseon.png"
+    ]
+  },
+  "civs.khmer": {
+    "webp": "assets/civs/khmer.webp",
+    "png": [],
+    "sources": [
+      "assets/khmer.png"
+    ]
+  },
+  "civs.majapahit": {
+    "webp": "assets/civs/majapahit.webp",
+    "png": [],
+    "sources": [
+      "assets/majapahit.png"
+    ]
+  },
+  "civs.mauryan": {
+    "webp": "assets/civs/mauryan.webp",
+    "png": [],
+    "sources": [
+      "assets/mauryan.png"
+    ]
+  },
+  "civs.maya": {
+    "webp": "assets/civs/maya.webp",
+    "png": [],
+    "sources": [
+      "assets/maya.png"
+    ]
+  },
+  "civs.meiji_japanese": {
+    "webp": "assets/civs/meiji_japanese.webp",
+    "png": [],
+    "sources": [
+      "assets/meiji_japanese.png"
+    ]
+  },
+  "civs.mexican": {
+    "webp": "assets/civs/mexican.webp",
+    "png": [],
+    "sources": [
+      "assets/mexican.png"
+    ]
+  },
+  "civs.ming": {
+    "webp": "assets/civs/ming.webp",
+    "png": [],
+    "sources": [
+      "assets/ming.png"
+    ]
+  },
+  "civs.mississippian": {
+    "webp": "assets/civs/mississippian.webp",
+    "png": [],
+    "sources": [
+      "assets/mississippian.png"
+    ]
+  },
+  "civs.mongolian": {
+    "webp": "assets/civs/mongolian.webp",
+    "png": [],
+    "sources": [
+      "assets/mongolian.png"
+    ]
+  },
+  "civs.mughal": {
+    "webp": "assets/civs/mughal.webp",
+    "png": [],
+    "sources": [
+      "assets/mughal.png"
+    ]
+  },
+  "civs.nepalese": {
+    "webp": "assets/civs/nepalese.webp",
+    "png": [],
+    "sources": [
+      "assets/nepalese.png"
+    ]
+  },
+  "civs.ottoman": {
+    "webp": "assets/civs/ottoman.webp",
+    "png": [],
+    "sources": [
+      "assets/ottoman.png"
+    ]
+  },
+  "civs.pirate": {
+    "webp": "assets/civs/pirate.webp",
+    "png": [],
+    "sources": [
+      "assets/pirate.png"
+    ]
+  },
+  "civs.prussian": {
+    "webp": "assets/civs/prussian.webp",
+    "png": [],
+    "sources": [
+      "assets/prussian.png"
+    ]
+  },
+  "civs.qajar": {
+    "webp": "assets/civs/qajar.webp",
+    "png": [],
+    "sources": [
+      "assets/qajar.png"
+    ]
+  },
+  "civs.qing": {
+    "webp": "assets/civs/qing.webp",
+    "png": [],
+    "sources": [
+      "assets/qing.png"
+    ]
+  },
+  "civs.roman": {
+    "webp": "assets/civs/roman.webp",
+    "png": [],
+    "sources": [
+      "assets/roman.png"
+    ]
+  },
+  "civs.russian": {
+    "webp": "assets/civs/russian.webp",
+    "png": [],
+    "sources": [
+      "assets/russian.png"
+    ]
+  },
+  "civs.sengoku": {
+    "webp": "assets/civs/sengoku.webp",
+    "png": [],
+    "sources": [
+      "assets/sengoku.png"
+    ]
+  },
+  "civs.sengoku_japan": {
+    "webp": "assets/civs/sengoku_japan.webp",
+    "png": [],
+    "sources": [
+      "assets/sengoku_japan.png"
+    ]
+  },
+  "civs.shawnee": {
+    "webp": "assets/civs/shawnee.webp",
+    "png": [],
+    "sources": [
+      "assets/shawnee.png"
+    ]
+  },
+  "civs.siamese": {
+    "webp": "assets/civs/siamese.webp",
+    "png": [],
+    "sources": [
+      "assets/siamese.png"
+    ]
+  },
+  "civs.silla": {
+    "webp": "assets/civs/silla.webp",
+    "png": [],
+    "sources": [
+      "assets/silla.png"
+    ]
+  },
+  "civs.songhai": {
+    "webp": "assets/civs/songhai.webp",
+    "png": [],
+    "sources": [
+      "assets/songhai.png"
+    ]
+  },
+  "civs.spanish": {
+    "webp": "assets/civs/spanish.webp",
+    "png": [],
+    "sources": [
+      "assets/spanish.png"
+    ]
+  },
+  "civs.tongan": {
+    "webp": "assets/civs/tongan.webp",
+    "png": [],
+    "sources": [
+      "assets/tongan.png"
+    ]
+  },
+  "civs.vietnamese": {
+    "webp": "assets/civs/vietnamese.webp",
+    "png": [],
+    "sources": [
+      "assets/vietnamese.png"
+    ]
+  },
+  "icons.antiquity": {
+    "webp": "assets/icons/antiquity.webp",
+    "png": [],
+    "sources": [
+      "assets/antiquity.png"
+    ]
+  },
+  "icons.civics": {
+    "webp": "assets/icons/civics.webp",
+    "png": [],
+    "sources": [
+      "assets/civics.png"
+    ]
+  },
+  "icons.culture": {
+    "webp": "assets/icons/culture.webp",
+    "png": [],
+    "sources": [
+      "assets/culture.png",
+      "assets/culture.webp"
+    ]
+  },
+  "icons.exploration": {
+    "webp": "assets/icons/exploration.webp",
+    "png": [],
+    "sources": [
+      "assets/exploration.png",
+      "assets/exploration.webp"
+    ]
+  },
+  "icons.food": {
+    "webp": "assets/icons/food.webp",
+    "png": [],
+    "sources": [
+      "assets/food.png",
+      "assets/food.webp"
+    ]
+  },
+  "icons.gold": {
+    "webp": "assets/icons/gold.webp",
+    "png": [],
+    "sources": [
+      "assets/gold.png",
+      "assets/gold.webp"
+    ]
+  },
+  "icons.happiness": {
+    "webp": "assets/icons/happiness.webp",
+    "png": [],
+    "sources": [
+      "assets/happiness.png",
+      "assets/happiness.webp"
+    ]
+  },
+  "icons.influence": {
+    "webp": "assets/icons/influence.webp",
+    "png": [],
+    "sources": [
+      "assets/influence.png",
+      "assets/influence.webp"
+    ]
+  },
+  "icons.modern_age": {
+    "webp": "assets/icons/modern_age.webp",
+    "png": [],
+    "sources": [
+      "assets/modern_age.png",
+      "assets/modern_age.webp"
+    ]
+  },
+  "icons.policies": {
+    "webp": "assets/icons/policies.webp",
+    "png": [],
+    "sources": [
+      "assets/policies.png"
+    ]
+  },
+  "icons.production": {
+    "webp": "assets/icons/production.webp",
+    "png": [],
+    "sources": [
+      "assets/production.png",
+      "assets/production.webp"
+    ]
+  },
+  "icons.quarter": {
+    "webp": "assets/icons/quarter.webp",
+    "png": [],
+    "sources": [
+      "assets/quarter.webp"
+    ]
+  },
+  "icons.science": {
+    "webp": "assets/icons/science.webp",
+    "png": [],
+    "sources": [
+      "assets/science.png",
+      "assets/science.webp"
+    ]
+  },
+  "icons.technologies": {
+    "webp": "assets/icons/technologies.webp",
+    "png": [],
+    "sources": [
+      "assets/techonologies.png"
+    ]
+  },
+  "icons.town": {
+    "webp": "assets/icons/town.webp",
+    "png": [],
+    "sources": [
+      "assets/town.png"
+    ]
+  },
+  "icons.warning": {
+    "webp": "assets/icons/warning.webp",
+    "png": [],
+    "sources": [
+      "assets/warning.png"
+    ]
+  },
+  "improvements.abattoir": {
+    "webp": "assets/improvements/abattoir.webp",
+    "png": [],
+    "sources": [
+      "assets/abattoir.png"
+    ]
+  },
+  "improvements.bang": {
+    "webp": "assets/improvements/bang.webp",
+    "png": [],
+    "sources": [
+      "assets/bang.png"
+    ]
+  },
+  "improvements.baray": {
+    "webp": "assets/improvements/baray.webp",
+    "png": [],
+    "sources": [
+      "assets/baray.png"
+    ]
+  },
+  "improvements.camp": {
+    "webp": "assets/improvements/camp.webp",
+    "png": [],
+    "sources": [
+      "assets/camp.png",
+      "assets/camp.webp"
+    ]
+  },
+  "improvements.caravanserai": {
+    "webp": "assets/improvements/caravanserai.webp",
+    "png": [],
+    "sources": [
+      "assets/caravanserai.png"
+    ]
+  },
+  "improvements.circus_fair": {
+    "webp": "assets/improvements/circus_fair.webp",
+    "png": [],
+    "sources": [
+      "assets/circus_fair.png"
+    ]
+  },
+  "improvements.clay_pit": {
+    "webp": "assets/improvements/clay_pit.webp",
+    "png": [],
+    "sources": [
+      "assets/clay_pit.png",
+      "assets/clay_pit.webp"
+    ]
+  },
+  "improvements.company_post": {
+    "webp": "assets/improvements/company_post.webp",
+    "png": [],
+    "sources": [
+      "assets/company_post.png"
+    ]
+  },
+  "improvements.emporium": {
+    "webp": "assets/improvements/emporium.webp",
+    "png": [],
+    "sources": [
+      "assets/emporium.png"
+    ]
+  },
+  "improvements.entrepot": {
+    "webp": "assets/improvements/entrepot.webp",
+    "png": [],
+    "sources": [
+      "assets/entrepot.png"
+    ]
+  },
+  "improvements.expedition_base": {
+    "webp": "assets/improvements/expedition_base.webp",
+    "png": [],
+    "sources": [
+      "assets/expedition_base.png"
+    ]
+  },
+  "improvements.farm": {
+    "webp": "assets/improvements/farm.webp",
+    "png": [],
+    "sources": [
+      "assets/farm.png",
+      "assets/farm.webp"
+    ]
+  },
+  "improvements.festival_grounds": {
+    "webp": "assets/improvements/festival_grounds.webp",
+    "png": [],
+    "sources": [
+      "assets/festival_grounds.png"
+    ]
+  },
+  "improvements.fishing_boat": {
+    "webp": "assets/improvements/fishing_boat.webp",
+    "png": [],
+    "sources": [
+      "assets/fishing_boat.png",
+      "assets/fishing_boat.webp"
+    ]
+  },
+  "improvements.gama": {
+    "webp": "assets/improvements/gama.webp",
+    "png": [],
+    "sources": [
+      "assets/gama.png"
+    ]
+  },
+  "improvements.grand_bazaar": {
+    "webp": "assets/improvements/grand_bazaar.webp",
+    "png": [],
+    "sources": [
+      "assets/grand_bazaar.png"
+    ]
+  },
+  "improvements.great_wall": {
+    "webp": "assets/improvements/great_wall.webp",
+    "png": [],
+    "sources": [
+      "assets/great_wall.png"
+    ]
+  },
+  "improvements.hawilt": {
+    "webp": "assets/improvements/hawilt.webp",
+    "png": [],
+    "sources": [
+      "assets/hawilt.png"
+    ]
+  },
+  "improvements.hidden_fortress": {
+    "webp": "assets/improvements/hidden_fortress.webp",
+    "png": [],
+    "sources": [
+      "assets/hidden_fortress.png"
+    ]
+  },
+  "improvements.highland_power_station": {
+    "webp": "assets/improvements/highland_power_station.webp",
+    "png": [],
+    "sources": [
+      "assets/highland_power_station.png"
+    ]
+  },
+  "improvements.hillfort": {
+    "webp": "assets/improvements/hillfort.webp",
+    "png": [],
+    "sources": [
+      "assets/hillfort.png"
+    ]
+  },
+  "improvements.hoo_do_hall": {
+    "webp": "assets/improvements/hoo_do_hall.webp",
+    "png": [],
+    "sources": [
+      "assets/hoo-do_hall.png"
+    ]
+  },
+  "improvements.institute": {
+    "webp": "assets/improvements/institute.webp",
+    "png": [],
+    "sources": [
+      "assets/institute.png"
+    ]
+  },
+  "improvements.jinja": {
+    "webp": "assets/improvements/jinja.webp",
+    "png": [],
+    "sources": [
+      "assets/jinja.png"
+    ]
+  },
+  "improvements.kabakas_lake": {
+    "webp": "assets/improvements/kabakas_lake.webp",
+    "png": [],
+    "sources": [
+      "assets/kabakas_lake.png"
+    ]
+  },
+  "improvements.kasbah": {
+    "webp": "assets/improvements/kasbah.webp",
+    "png": [],
+    "sources": [
+      "assets/kasbah.png"
+    ]
+  },
+  "improvements.loi_kalo": {
+    "webp": "assets/improvements/loi_kalo.webp",
+    "png": [],
+    "sources": [
+      "assets/loi_kalo.png"
+    ]
+  },
+  "improvements.mawaskawe_skote": {
+    "webp": "assets/improvements/mawaskawe_skote.webp",
+    "png": [],
+    "sources": [
+      "assets/mawaskawe_skote.png"
+    ]
+  },
+  "improvements.megalith": {
+    "webp": "assets/improvements/megalith.webp",
+    "png": [],
+    "sources": [
+      "assets/megalith.png"
+    ]
+  },
+  "improvements.mine": {
+    "webp": "assets/improvements/mine.webp",
+    "png": [],
+    "sources": [
+      "assets/mine.png",
+      "assets/mine.webp"
+    ]
+  },
+  "improvements.ming_great_wall": {
+    "webp": "assets/improvements/ming_great_wall.webp",
+    "png": [],
+    "sources": [
+      "assets/ming_great_wall.png"
+    ]
+  },
+  "improvements.minor_embassy": {
+    "webp": "assets/improvements/minor_embassy.webp",
+    "png": [],
+    "sources": [
+      "assets/minor_embassy.png"
+    ]
+  },
+  "improvements.mireuksa": {
+    "webp": "assets/improvements/mireuksa.webp",
+    "png": [],
+    "sources": [
+      "assets/mireuksa.png"
+    ]
+  },
+  "improvements.monastery": {
+    "webp": "assets/improvements/monastery.webp",
+    "png": [],
+    "sources": [
+      "assets/monastery.png"
+    ]
+  },
+  "improvements.monks_mound": {
+    "webp": "assets/improvements/monks_mound.webp",
+    "png": [],
+    "sources": [
+      "assets/monks_mound.png"
+    ]
+  },
+  "improvements.obshchina": {
+    "webp": "assets/improvements/obshchina.webp",
+    "png": [],
+    "sources": [
+      "assets/obshchina.png"
+    ]
+  },
+  "improvements.oil_rig": {
+    "webp": "assets/improvements/oil_rig.webp",
+    "png": [],
+    "sources": [
+      "assets/oil_rig.png"
+    ]
+  },
+  "improvements.open_air_museum": {
+    "webp": "assets/improvements/open_air_museum.webp",
+    "png": [],
+    "sources": [
+      "assets/open-air_museum.png"
+    ]
+  },
+  "improvements.ortoo": {
+    "webp": "assets/improvements/ortoo.webp",
+    "png": [],
+    "sources": [
+      "assets/ortoo.png"
+    ]
+  },
+  "improvements.pairidaeza": {
+    "webp": "assets/improvements/pairidaeza.webp",
+    "png": [],
+    "sources": [
+      "assets/pairidaeza.png"
+    ]
+  },
+  "improvements.pasture": {
+    "webp": "assets/improvements/pasture.webp",
+    "png": [],
+    "sources": [
+      "assets/pasture.png",
+      "assets/pasture.webp"
+    ]
+  },
+  "improvements.plantation": {
+    "webp": "assets/improvements/plantation.webp",
+    "png": [],
+    "sources": [
+      "assets/plantation.png",
+      "assets/plantation.webp"
+    ]
+  },
+  "improvements.poktop": {
+    "webp": "assets/improvements/poktop.webp",
+    "png": [],
+    "sources": [
+      "assets/poktop.png"
+    ]
+  },
+  "improvements.quarry": {
+    "webp": "assets/improvements/quarry.webp",
+    "png": [],
+    "sources": [
+      "assets/quarry.png",
+      "assets/quarry.webp"
+    ]
+  },
+  "improvements.saqiya": {
+    "webp": "assets/improvements/saqiya.webp",
+    "png": [],
+    "sources": [
+      "assets/saqiya.png"
+    ]
+  },
+  "improvements.shore_battery": {
+    "webp": "assets/improvements/shore_battery.webp",
+    "png": [],
+    "sources": [
+      "assets/shore_battery.png"
+    ]
+  },
+  "improvements.staatseisenbahn": {
+    "webp": "assets/improvements/staatseisenbahn.webp",
+    "png": [],
+    "sources": [
+      "assets/staatseisenbahn.png"
+    ]
+  },
+  "improvements.step_pyramid": {
+    "webp": "assets/improvements/step_pyramid.webp",
+    "png": [],
+    "sources": [
+      "assets/step_pyramid.png"
+    ]
+  },
+  "improvements.stepwell": {
+    "webp": "assets/improvements/stepwell.webp",
+    "png": [],
+    "sources": [
+      "assets/stepwell.png"
+    ]
+  },
+  "improvements.stone_head": {
+    "webp": "assets/improvements/stone_head.webp",
+    "png": [],
+    "sources": [
+      "assets/stone_head.png"
+    ]
+  },
+  "improvements.tea_house": {
+    "webp": "assets/improvements/tea_house.webp",
+    "png": [],
+    "sources": [
+      "assets/tea_house.png"
+    ]
+  },
+  "improvements.terrace_farm": {
+    "webp": "assets/improvements/terrace_farm.webp",
+    "png": [],
+    "sources": [
+      "assets/terrace_farm.png"
+    ]
+  },
+  "improvements.warehouse": {
+    "webp": "assets/improvements/warehouse.webp",
+    "png": [],
+    "sources": [
+      "assets/warehouse.png",
+      "assets/warehouse.webp"
+    ]
+  },
+  "improvements.water_puppet_theater": {
+    "webp": "assets/improvements/water_puppet_theater.webp",
+    "png": [],
+    "sources": [
+      "assets/water_puppet_theater.png"
+    ]
+  },
+  "improvements.woodcutter": {
+    "webp": "assets/improvements/woodcutter.webp",
+    "png": [],
+    "sources": [
+      "assets/woodcutter.png",
+      "assets/woodcutter.webp"
+    ]
+  },
+  "leaders.ada_lovelace": {
+    "webp": "assets/leaders/ada_lovelace.webp",
+    "png": [],
+    "sources": [
+      "assets/ada_lovelace.png"
+    ]
+  },
+  "leaders.alexander_the_great": {
+    "webp": "assets/leaders/alexander_the_great.webp",
+    "png": [],
+    "sources": [
+      "assets/alexander.png"
+    ]
+  },
+  "leaders.amina": {
+    "webp": "assets/leaders/amina.webp",
+    "png": [],
+    "sources": [
+      "assets/amina.png"
+    ]
+  },
+  "leaders.ashoka_world_conqueror": {
+    "webp": "assets/leaders/ashoka_world_conqueror.webp",
+    "png": [],
+    "sources": [
+      "assets/ashoka_world_conqueror.png"
+    ]
+  },
+  "leaders.ashoka_world_renouncer": {
+    "webp": "assets/leaders/ashoka_world_renouncer.webp",
+    "png": [],
+    "sources": [
+      "assets/ashoka_world_renouncer.png"
+    ]
+  },
+  "leaders.augustus": {
+    "webp": "assets/leaders/augustus.webp",
+    "png": [],
+    "sources": [
+      "assets/augustus.png"
+    ]
+  },
+  "leaders.benjamin_franklin": {
+    "webp": "assets/leaders/benjamin_franklin.webp",
+    "png": [],
+    "sources": [
+      "assets/benjamin_franklin.png"
+    ]
+  },
+  "leaders.catherine_the_great": {
+    "webp": "assets/leaders/catherine_the_great.webp",
+    "png": [],
+    "sources": [
+      "assets/catherine_the_great.png"
+    ]
+  },
+  "leaders.charlemagne": {
+    "webp": "assets/leaders/charlemagne.webp",
+    "png": [],
+    "sources": [
+      "assets/charlemagne.png"
+    ]
+  },
+  "leaders.confucius": {
+    "webp": "assets/leaders/confucius.webp",
+    "png": [],
+    "sources": [
+      "assets/confucius.png"
+    ]
+  },
+  "leaders.edward_teach": {
+    "webp": "assets/leaders/edward_teach.webp",
+    "png": [],
+    "sources": [
+      "assets/edward_teach.png"
+    ]
+  },
+  "leaders.elizabeth_i": {
+    "webp": "assets/leaders/elizabeth_i.webp",
+    "png": [],
+    "sources": [
+      "assets/elizabeth.png"
+    ]
+  },
+  "leaders.friedrich_baroque": {
+    "webp": "assets/leaders/friedrich_baroque.webp",
+    "png": [],
+    "sources": [
+      "assets/friedrich_baroque.png"
+    ]
+  },
+  "leaders.friedrich_oblique": {
+    "webp": "assets/leaders/friedrich_oblique.webp",
+    "png": [],
+    "sources": [
+      "assets/friedrich_oblique.png"
+    ]
+  },
+  "leaders.genghis_khan": {
+    "webp": "assets/leaders/genghis_khan.webp",
+    "png": [],
+    "sources": [
+      "assets/genghis_khan.png"
+    ]
+  },
+  "leaders.george_washington": {
+    "webp": "assets/leaders/george_washington.webp",
+    "png": [],
+    "sources": [
+      "assets/george_washington.png"
+    ]
+  },
+  "leaders.gilgamesh": {
+    "webp": "assets/leaders/gilgamesh.webp",
+    "png": [],
+    "sources": [
+      "assets/gilgamesh.png"
+    ]
+  },
+  "leaders.harriet_tubman": {
+    "webp": "assets/leaders/harriet_tubman.webp",
+    "png": [],
+    "sources": [
+      "assets/harriet_tubman.png"
+    ]
+  },
+  "leaders.hatshepsut": {
+    "webp": "assets/leaders/hatshepsut.webp",
+    "png": [],
+    "sources": [
+      "assets/hatshepsut.png"
+    ]
+  },
+  "leaders.himiko_reina_de_wa": {
+    "webp": "assets/leaders/himiko_reina_de_wa.webp",
+    "png": [],
+    "sources": [
+      "assets/himiko_queen_of_wa.png"
+    ]
+  },
+  "leaders.himiko_suma_sacerdotisa": {
+    "webp": "assets/leaders/himiko_suma_sacerdotisa.webp",
+    "png": [],
+    "sources": [
+      "assets/himiko_high_shaman.png"
+    ]
+  },
+  "leaders.ibn_battuta": {
+    "webp": "assets/leaders/ibn_battuta.webp",
+    "png": [],
+    "sources": [
+      "assets/ibn_battuta.png"
+    ]
+  },
+  "leaders.isabella": {
+    "webp": "assets/leaders/isabella.webp",
+    "png": [],
+    "sources": [
+      "assets/isabella.png"
+    ]
+  },
+  "leaders.jose_rizal": {
+    "webp": "assets/leaders/jose_rizal.webp",
+    "png": [],
+    "sources": [
+      "assets/jose_rizal.png"
+    ]
+  },
+  "leaders.lafayette": {
+    "webp": "assets/leaders/lafayette.webp",
+    "png": [],
+    "sources": [
+      "assets/lafayette.png"
+    ]
+  },
+  "leaders.lakshmibai": {
+    "webp": "assets/leaders/lakshmibai.webp",
+    "png": [],
+    "sources": [
+      "assets/lakshmibai.png"
+    ]
+  },
+  "leaders.machiavelli": {
+    "webp": "assets/leaders/machiavelli.webp",
+    "png": [],
+    "sources": [
+      "assets/machiavelli.png"
+    ]
+  },
+  "leaders.napoleon_emperor": {
+    "webp": "assets/leaders/napoleon_emperor.webp",
+    "png": [],
+    "sources": [
+      "assets/napoleon_emperor.png"
+    ]
+  },
+  "leaders.napoleon_revolutionary": {
+    "webp": "assets/leaders/napoleon_revolutionary.webp",
+    "png": [],
+    "sources": [
+      "assets/napoleon_revolutionary.png"
+    ]
+  },
+  "leaders.pachacuti": {
+    "webp": "assets/leaders/pachacuti.webp",
+    "png": [],
+    "sources": [
+      "assets/pachacuti.png"
+    ]
+  },
+  "leaders.sayyida_al_hurra": {
+    "webp": "assets/leaders/sayyida_al_hurra.webp",
+    "png": [],
+    "sources": [
+      "assets/sayyida_al_hurra.png"
+    ]
+  },
+  "leaders.simon_bolivar": {
+    "webp": "assets/leaders/simon_bolivar.webp",
+    "png": [],
+    "sources": [
+      "assets/simon_bolivar.png"
+    ]
+  },
+  "leaders.tecumseh": {
+    "webp": "assets/leaders/tecumseh.webp",
+    "png": [],
+    "sources": [
+      "assets/tecumseh.png"
+    ]
+  },
+  "leaders.toyotomi_hideyoshi": {
+    "webp": "assets/leaders/toyotomi_hideyoshi.webp",
+    "png": [],
+    "sources": [
+      "assets/toyotomi_hideyoshi.png"
+    ]
+  },
+  "leaders.trung_trac": {
+    "webp": "assets/leaders/trung_trac.webp",
+    "png": [],
+    "sources": [
+      "assets/trung_trac.png"
+    ]
+  },
+  "leaders.xerxes_king_of_kings": {
+    "webp": "assets/leaders/xerxes_king_of_kings.webp",
+    "png": [],
+    "sources": [
+      "assets/xerxes_king_of_kings.png"
+    ]
+  },
+  "leaders.xerxes_the_achaemenid": {
+    "webp": "assets/leaders/xerxes_the_achaemenid.webp",
+    "png": [],
+    "sources": [
+      "assets/xerxes_the_achaemenid.png"
+    ]
+  },
+  "leaders.yi_sun_sin": {
+    "webp": "assets/leaders/yi_sun_sin.webp",
+    "png": [],
+    "sources": [
+      "assets/yi_sun_sin.png"
+    ]
+  },
+  "naturalwonders.bermuda_triangle": {
+    "webp": "assets/naturalwonders/bermuda_triangle.webp",
+    "png": [],
+    "sources": [
+      "assets/bermuda_triangle.png"
+    ]
+  },
+  "naturalwonders.grand_canyon": {
+    "webp": "assets/naturalwonders/grand_canyon.webp",
+    "png": [],
+    "sources": [
+      "assets/grand_canyon.png"
+    ]
+  },
+  "naturalwonders.great_barrier_reef": {
+    "webp": "assets/naturalwonders/great_barrier_reef.webp",
+    "png": [],
+    "sources": [
+      "assets/great_barrief_reef.png"
+    ]
+  },
+  "naturalwonders.great_blue_hole": {
+    "webp": "assets/naturalwonders/great_blue_hole.webp",
+    "png": [],
+    "sources": [
+      "assets/great_blue_hole.png"
+    ]
+  },
+  "naturalwonders.gullfoss": {
+    "webp": "assets/naturalwonders/gullfoss.webp",
+    "png": [],
+    "sources": [
+      "assets/gullfoss.png"
+    ]
+  },
+  "naturalwonders.hoerikwaggo": {
+    "webp": "assets/naturalwonders/hoerikwaggo.webp",
+    "png": [],
+    "sources": [
+      "assets/hoerikwaggo.png"
+    ]
+  },
+  "naturalwonders.hoo_do": {
+    "webp": "assets/naturalwonders/hoo_do.webp",
+    "png": [],
+    "sources": [
+      "assets/hoo-do.png"
+    ]
+  },
+  "naturalwonders.ice": {
+    "webp": "assets/naturalwonders/ice.webp",
+    "png": [],
+    "sources": [
+      "assets/ice.png"
+    ]
+  },
+  "naturalwonders.iguazu_falls": {
+    "webp": "assets/naturalwonders/iguazu_falls.webp",
+    "png": [],
+    "sources": [
+      "assets/iguazu_falls.png"
+    ]
+  },
+  "naturalwonders.machapuchare": {
+    "webp": "assets/naturalwonders/machapuchare.webp",
+    "png": [],
+    "sources": [
+      "assets/machapuchare.png"
+    ]
+  },
+  "naturalwonders.mapua_a_vaea_geysers": {
+    "webp": "assets/naturalwonders/mapua_a_vaea_geysers.webp",
+    "png": [],
+    "sources": [
+      "assets/mapu_a_vaea_blowholes.png"
+    ]
+  },
+  "naturalwonders.mount_everest": {
+    "webp": "assets/naturalwonders/mount_everest.webp",
+    "png": [],
+    "sources": [
+      "assets/mount_everest.png"
+    ]
+  },
+  "naturalwonders.mount_fuji": {
+    "webp": "assets/naturalwonders/mount_fuji.webp",
+    "png": [],
+    "sources": [
+      "assets/mount_fuji.png"
+    ]
+  },
+  "naturalwonders.mount_kilimanjaro": {
+    "webp": "assets/naturalwonders/mount_kilimanjaro.webp",
+    "png": [],
+    "sources": [
+      "assets/mount_kilimanjaro.png"
+    ]
+  },
+  "naturalwonders.nachi_falls": {
+    "webp": "assets/naturalwonders/nachi_falls.webp",
+    "png": [],
+    "sources": [
+      "assets/nachi_falls.png"
+    ]
+  },
+  "naturalwonders.natural_wonder": {
+    "webp": "assets/naturalwonders/natural_wonder.webp",
+    "png": [],
+    "sources": [
+      "assets/natural_wonder.png",
+      "assets/natural_wonder.webp"
+    ]
+  },
+  "naturalwonders.redwood_forest": {
+    "webp": "assets/naturalwonders/redwood_forest.webp",
+    "png": [],
+    "sources": [
+      "assets/redwood_forest.png",
+      "assets/redwood_forest.webp"
+    ]
+  },
+  "naturalwonders.seongsan_ilchulbong": {
+    "webp": "assets/naturalwonders/seongsan_ilchulbong.webp",
+    "png": [],
+    "sources": [
+      "assets/seongsan_ilchulbong.png"
+    ]
+  },
+  "naturalwonders.thera": {
+    "webp": "assets/naturalwonders/thera.webp",
+    "png": [],
+    "sources": [
+      "assets/thera.png"
+    ]
+  },
+  "naturalwonders.torres_del_paine": {
+    "webp": "assets/naturalwonders/torres_del_paine.webp",
+    "png": [],
+    "sources": [
+      "assets/torres_del_paine.png"
+    ]
+  },
+  "naturalwonders.uluru": {
+    "webp": "assets/naturalwonders/uluru.webp",
+    "png": [],
+    "sources": [
+      "assets/uluru.png"
+    ]
+  },
+  "naturalwonders.valley_of_flowers": {
+    "webp": "assets/naturalwonders/valley_of_flowers.webp",
+    "png": [],
+    "sources": [
+      "assets/valley_of_flowers.png"
+    ]
+  },
+  "naturalwonders.vihren": {
+    "webp": "assets/naturalwonders/vihren.webp",
+    "png": [],
+    "sources": [
+      "assets/vihren.png"
+    ]
+  },
+  "naturalwonders.vinicunca": {
+    "webp": "assets/naturalwonders/vinicunca.webp",
+    "png": [],
+    "sources": [
+      "assets/vinicunca.png"
+    ]
+  },
+  "naturalwonders.zhangjiajie": {
+    "webp": "assets/naturalwonders/zhangjiajie.webp",
+    "png": [],
+    "sources": [
+      "assets/zhangjiajie.png"
+    ]
+  },
+  "resources.camels": {
+    "webp": "assets/resources/camels.webp",
+    "png": [],
+    "sources": [
+      "assets/camels.png"
+    ]
+  },
+  "resources.citrus": {
+    "webp": "assets/resources/citrus.webp",
+    "png": [],
+    "sources": [
+      "assets/citrus.png"
+    ]
+  },
+  "resources.clay": {
+    "webp": "assets/resources/clay.webp",
+    "png": [],
+    "sources": [
+      "assets/clay.png"
+    ]
+  },
+  "resources.coal": {
+    "webp": "assets/resources/coal.webp",
+    "png": [],
+    "sources": [
+      "assets/coal.png"
+    ]
+  },
+  "resources.cocoa": {
+    "webp": "assets/resources/cocoa.webp",
+    "png": [],
+    "sources": [
+      "assets/cocoa.png"
+    ]
+  },
+  "resources.coffee": {
+    "webp": "assets/resources/coffee.webp",
+    "png": [],
+    "sources": [
+      "assets/coffee.png"
+    ]
+  },
+  "resources.cotton": {
+    "webp": "assets/resources/cotton.webp",
+    "png": [],
+    "sources": [
+      "assets/cotton.png"
+    ]
+  },
+  "resources.cowrie": {
+    "webp": "assets/resources/cowrie.webp",
+    "png": [],
+    "sources": [
+      "assets/cowrie.png"
+    ]
+  },
+  "resources.crabs": {
+    "webp": "assets/resources/crabs.webp",
+    "png": [],
+    "sources": [
+      "assets/crabs.png"
+    ]
+  },
+  "resources.dates": {
+    "webp": "assets/resources/dates.webp",
+    "png": [],
+    "sources": [
+      "assets/dates.png"
+    ]
+  },
+  "resources.dyes": {
+    "webp": "assets/resources/dyes.webp",
+    "png": [],
+    "sources": [
+      "assets/dyes.png"
+    ]
+  },
+  "resources.fish": {
+    "webp": "assets/resources/fish.webp",
+    "png": [],
+    "sources": [
+      "assets/fish.png",
+      "assets/fish.webp"
+    ]
+  },
+  "resources.flax": {
+    "webp": "assets/resources/flax.webp",
+    "png": [],
+    "sources": [
+      "assets/flax.png"
+    ]
+  },
+  "resources.furs": {
+    "webp": "assets/resources/furs.webp",
+    "png": [],
+    "sources": [
+      "assets/furs.png"
+    ]
+  },
+  "resources.goldr": {
+    "webp": "assets/resources/goldr.webp",
+    "png": [],
+    "sources": [
+      "assets/goldr.png"
+    ]
+  },
+  "resources.gypsum": {
+    "webp": "assets/resources/gypsum.webp",
+    "png": [],
+    "sources": [
+      "assets/gypsum.png"
+    ]
+  },
+  "resources.hardwood": {
+    "webp": "assets/resources/hardwood.webp",
+    "png": [],
+    "sources": [
+      "assets/hardwood.png"
+    ]
+  },
+  "resources.hides": {
+    "webp": "assets/resources/hides.webp",
+    "png": [],
+    "sources": [
+      "assets/hides.png"
+    ]
+  },
+  "resources.horses": {
+    "webp": "assets/resources/horses.webp",
+    "png": [],
+    "sources": [
+      "assets/horses.png"
+    ]
+  },
+  "resources.incense": {
+    "webp": "assets/resources/incense.webp",
+    "png": [],
+    "sources": [
+      "assets/incense.png"
+    ]
+  },
+  "resources.iron": {
+    "webp": "assets/resources/iron.webp",
+    "png": [],
+    "sources": [
+      "assets/iron.png"
+    ]
+  },
+  "resources.ivory": {
+    "webp": "assets/resources/ivory.webp",
+    "png": [],
+    "sources": [
+      "assets/ivory.png"
+    ]
+  },
+  "resources.jade": {
+    "webp": "assets/resources/jade.webp",
+    "png": [],
+    "sources": [
+      "assets/jade.png"
+    ]
+  },
+  "resources.kaolin": {
+    "webp": "assets/resources/kaolin.webp",
+    "png": [],
+    "sources": [
+      "assets/kaolin.png"
+    ]
+  },
+  "resources.limestone": {
+    "webp": "assets/resources/limestone.webp",
+    "png": [],
+    "sources": [
+      "assets/limestone.png"
+    ]
+  },
+  "resources.llamas": {
+    "webp": "assets/resources/llamas.webp",
+    "png": [],
+    "sources": [
+      "assets/llamas.png"
+    ]
+  },
+  "resources.mangoes": {
+    "webp": "assets/resources/mangoes.webp",
+    "png": [],
+    "sources": [
+      "assets/mangoes.png"
+    ]
+  },
+  "resources.marble": {
+    "webp": "assets/resources/marble.webp",
+    "png": [],
+    "sources": [
+      "assets/marble.png"
+    ]
+  },
+  "resources.niter": {
+    "webp": "assets/resources/niter.webp",
+    "png": [],
+    "sources": [
+      "assets/niter.png"
+    ]
+  },
+  "resources.oil": {
+    "webp": "assets/resources/oil.webp",
+    "png": [],
+    "sources": [
+      "assets/oil.png"
+    ]
+  },
+  "resources.pearls": {
+    "webp": "assets/resources/pearls.webp",
+    "png": [],
+    "sources": [
+      "assets/pearls.png"
+    ]
+  },
+  "resources.pitch": {
+    "webp": "assets/resources/pitch.webp",
+    "png": [],
+    "sources": [
+      "assets/pitch.png"
+    ]
+  },
+  "resources.quinine": {
+    "webp": "assets/resources/quinine.webp",
+    "png": [],
+    "sources": [
+      "assets/quinine.png",
+      "assets/quinine.webp"
+    ]
+  },
+  "resources.resource": {
+    "webp": "assets/resources/resource.webp",
+    "png": [],
+    "sources": [
+      "assets/resource.png",
+      "assets/resource.webp"
+    ]
+  },
+  "resources.rice": {
+    "webp": "assets/resources/rice.webp",
+    "png": [],
+    "sources": [
+      "assets/rice.png"
+    ]
+  },
+  "resources.rubber": {
+    "webp": "assets/resources/rubber.webp",
+    "png": [],
+    "sources": [
+      "assets/rubber.png"
+    ]
+  },
+  "resources.rubies": {
+    "webp": "assets/resources/rubies.webp",
+    "png": [],
+    "sources": [
+      "assets/rubies.png"
+    ]
+  },
+  "resources.salt": {
+    "webp": "assets/resources/salt.webp",
+    "png": [],
+    "sources": [
+      "assets/salt.png"
+    ]
+  },
+  "resources.silk": {
+    "webp": "assets/resources/silk.webp",
+    "png": [],
+    "sources": [
+      "assets/silk.png"
+    ]
+  },
+  "resources.silver": {
+    "webp": "assets/resources/silver.webp",
+    "png": [],
+    "sources": [
+      "assets/silver.png"
+    ]
+  },
+  "resources.spices": {
+    "webp": "assets/resources/spices.webp",
+    "png": [],
+    "sources": [
+      "assets/spices.png"
+    ]
+  },
+  "resources.sugar": {
+    "webp": "assets/resources/sugar.webp",
+    "png": [],
+    "sources": [
+      "assets/sugar.png"
+    ]
+  },
+  "resources.tea": {
+    "webp": "assets/resources/tea.webp",
+    "png": [],
+    "sources": [
+      "assets/tea.png"
+    ]
+  },
+  "resources.tin": {
+    "webp": "assets/resources/tin.webp",
+    "png": [],
+    "sources": [
+      "assets/tin.png"
+    ]
+  },
+  "resources.tobacco": {
+    "webp": "assets/resources/tobacco.webp",
+    "png": [],
+    "sources": [
+      "assets/tobacco.png"
+    ]
+  },
+  "resources.truffles": {
+    "webp": "assets/resources/truffles.webp",
+    "png": [],
+    "sources": [
+      "assets/truffles.png"
+    ]
+  },
+  "resources.turtles": {
+    "webp": "assets/resources/turtles.webp",
+    "png": [],
+    "sources": [
+      "assets/turtles.png"
+    ]
+  },
+  "resources.whales": {
+    "webp": "assets/resources/whales.webp",
+    "png": [],
+    "sources": [
+      "assets/whales.png"
+    ]
+  },
+  "resources.wild_game": {
+    "webp": "assets/resources/wild_game.webp",
+    "png": [],
+    "sources": [
+      "assets/wild_game.png"
+    ]
+  },
+  "resources.wine": {
+    "webp": "assets/resources/wine.webp",
+    "png": [],
+    "sources": [
+      "assets/wine.png"
+    ]
+  },
+  "resources.wool": {
+    "webp": "assets/resources/wool.webp",
+    "png": [],
+    "sources": [
+      "assets/wool.png"
+    ]
+  },
+  "terrain.coastal": {
+    "webp": "assets/terrain/coastal.webp",
+    "png": [],
+    "sources": [
+      "assets/coastal.webp"
+    ]
+  },
+  "terrain.desert": {
+    "webp": "assets/terrain/desert.webp",
+    "png": [],
+    "sources": [
+      "assets/desert.webp"
+    ]
+  },
+  "terrain.lake": {
+    "webp": "assets/terrain/lake.webp",
+    "png": [],
+    "sources": [
+      "assets/lake.webp"
+    ]
+  },
+  "terrain.mountain": {
+    "webp": "assets/terrain/mountain.webp",
+    "png": [],
+    "sources": [
+      "assets/mountain.webp"
+    ]
+  },
+  "terrain.navigable_river": {
+    "webp": "assets/terrain/navigable_river.webp",
+    "png": [],
+    "sources": [
+      "assets/navigable_river.webp"
+    ]
+  },
+  "terrain.redwood_forest": {
+    "webp": "assets/terrain/redwood_forest.webp",
+    "png": [],
+    "sources": []
+  },
+  "wonders.angkor_wat": {
+    "webp": "assets/wonders/angkor_wat.webp",
+    "png": [],
+    "sources": [
+      "assets/angkor_wat.png"
+    ]
+  },
+  "wonders.battersea_power_station": {
+    "webp": "assets/wonders/battersea_power_station.webp",
+    "png": [],
+    "sources": [
+      "assets/battersea_power_station.png"
+    ]
+  },
+  "wonders.borobudur": {
+    "webp": "assets/wonders/borobudur.webp",
+    "png": [],
+    "sources": [
+      "assets/borobudur.png"
+    ]
+  },
+  "wonders.boudhanath": {
+    "webp": "assets/wonders/boudhanath.webp",
+    "png": [],
+    "sources": [
+      "assets/boudhanath.png"
+    ]
+  },
+  "wonders.brandenburg_gate": {
+    "webp": "assets/wonders/brandenburg_gate.webp",
+    "png": [],
+    "sources": [
+      "assets/brandenburg_gate.png"
+    ]
+  },
+  "wonders.brihadeeswarar_temple": {
+    "webp": "assets/wonders/brihadeeswarar_temple.webp",
+    "png": [],
+    "sources": [
+      "assets/brihadeeswarar_temple.png"
+    ]
+  },
+  "wonders.buseoksa": {
+    "webp": "assets/wonders/buseoksa.webp",
+    "png": [],
+    "sources": [
+      "assets/buseoksa.png"
+    ]
+  },
+  "wonders.byrsa": {
+    "webp": "assets/wonders/byrsa.webp",
+    "png": [],
+    "sources": [
+      "assets/byrsa.png"
+    ]
+  },
+  "wonders.chengde_mountain_resort": {
+    "webp": "assets/wonders/chengde_mountain_resort.webp",
+    "png": [],
+    "sources": [
+      "assets/chengde_mountain_resort.png"
+    ]
+  },
+  "wonders.colosseum": {
+    "webp": "assets/wonders/colosseum.webp",
+    "png": [],
+    "sources": [
+      "assets/colosseum.png"
+    ]
+  },
+  "wonders.colossus": {
+    "webp": "assets/wonders/colossus.webp",
+    "png": [],
+    "sources": [
+      "assets/colossus.png"
+    ]
+  },
+  "wonders.dogo_onsen": {
+    "webp": "assets/wonders/dogo_onsen.webp",
+    "png": [],
+    "sources": [
+      "assets/dogo_onsen.png"
+    ]
+  },
+  "wonders.doi_suthep": {
+    "webp": "assets/wonders/doi_suthep.webp",
+    "png": [],
+    "sources": [
+      "assets/doi_suthep.png"
+    ]
+  },
+  "wonders.dur_sharrukin": {
+    "webp": "assets/wonders/dur_sharrukin.webp",
+    "png": [],
+    "sources": [
+      "assets/dur-sharrukin.png"
+    ]
+  },
+  "wonders.eiffel_tower": {
+    "webp": "assets/wonders/eiffel_tower.webp",
+    "png": [],
+    "sources": [
+      "assets/eiffel_tower.png"
+    ]
+  },
+  "wonders.el_escorial": {
+    "webp": "assets/wonders/el_escorial.webp",
+    "png": [],
+    "sources": [
+      "assets/el_escorial.png"
+    ]
+  },
+  "wonders.emile_bell": {
+    "webp": "assets/wonders/emile_bell.webp",
+    "png": [],
+    "sources": [
+      "assets/emile_bell.png"
+    ]
+  },
+  "wonders.eram_garden": {
+    "webp": "assets/wonders/eram_garden.webp",
+    "png": [],
+    "sources": [
+      "assets/eram_garden.png"
+    ]
+  },
+  "wonders.erdene_zuu": {
+    "webp": "assets/wonders/erdene_zuu.webp",
+    "png": [],
+    "sources": [
+      "assets/erdene_zuu.png"
+    ]
+  },
+  "wonders.forbidden_city": {
+    "webp": "assets/wonders/forbidden_city.webp",
+    "png": [],
+    "sources": [
+      "assets/forbidden_city.png"
+    ]
+  },
+  "wonders.gate_of_all_nations": {
+    "webp": "assets/wonders/gate_of_all_nations.webp",
+    "png": [],
+    "sources": [
+      "assets/gate_of_all_nations.png"
+    ]
+  },
+  "wonders.globe_theatre": {
+    "webp": "assets/wonders/globe_theatre.webp",
+    "png": [],
+    "sources": [
+      "assets/globe_theatre.png"
+    ]
+  },
+  "wonders.great_library": {
+    "webp": "assets/wonders/great_library.webp",
+    "png": [],
+    "sources": [
+      "assets/great_library.png"
+    ]
+  },
+  "wonders.great_lighthouse": {
+    "webp": "assets/wonders/great_lighthouse.webp",
+    "png": [],
+    "sources": [
+      "assets/great_lighthouse.png"
+    ]
+  },
+  "wonders.great_stele": {
+    "webp": "assets/wonders/great_stele.webp",
+    "png": [],
+    "sources": [
+      "assets/great_stele.png"
+    ]
+  },
+  "wonders.haamonga_a_maui": {
+    "webp": "assets/wonders/haamonga_a_maui.webp",
+    "png": [],
+    "sources": [
+      "assets/haamonga_a_maui.png"
+    ]
+  },
+  "wonders.hale_o_keawe": {
+    "webp": "assets/wonders/hale_o_keawe.webp",
+    "png": [],
+    "sources": [
+      "assets/hale_o_keawe.png"
+    ]
+  },
+  "wonders.hanging_gardens": {
+    "webp": "assets/wonders/hanging_gardens.webp",
+    "png": [],
+    "sources": [
+      "assets/hanging_gardens.png"
+    ]
+  },
+  "wonders.havana_harbor": {
+    "webp": "assets/wonders/havana_harbor.webp",
+    "png": [],
+    "sources": [
+      "assets/havana_harbor.png"
+    ]
+  },
+  "wonders.hermitage": {
+    "webp": "assets/wonders/hermitage.webp",
+    "png": [],
+    "sources": [
+      "assets/hermitage.png"
+    ]
+  },
+  "wonders.himeji_castle": {
+    "webp": "assets/wonders/himeji_castle.webp",
+    "png": [],
+    "sources": [
+      "assets/himeji_castle.png"
+    ]
+  },
+  "wonders.house_of_wisdom": {
+    "webp": "assets/wonders/house_of_wisdom.webp",
+    "png": [],
+    "sources": [
+      "assets/house_of_wisdom.png"
+    ]
+  },
+  "wonders.hwaseong": {
+    "webp": "assets/wonders/hwaseong.webp",
+    "png": [],
+    "sources": [
+      "assets/hwaseong.png"
+    ]
+  },
+  "wonders.machu_pikchu": {
+    "webp": "assets/wonders/machu_pikchu.webp",
+    "png": [],
+    "sources": [
+      "assets/machu_pikchu.png"
+    ]
+  },
+  "wonders.manhattan_project": {
+    "webp": "assets/wonders/manhattan_project.webp",
+    "png": [],
+    "sources": [
+      "assets/manhattan_project.png"
+    ]
+  },
+  "wonders.mausoleum_at_halicarnassus": {
+    "webp": "assets/wonders/mausoleum_at_halicarnassus.webp",
+    "png": [],
+    "sources": [
+      "assets/mausoleum_at_halicarnassus.png"
+    ]
+  },
+  "wonders.mausoleum_of_theodoric": {
+    "webp": "assets/wonders/mausoleum_of_theodoric.webp",
+    "png": [],
+    "sources": [
+      "assets/mausoleum_of_theodoric.png"
+    ]
+  },
+  "wonders.mundo_perdido": {
+    "webp": "assets/wonders/mundo_perdido.webp",
+    "png": [],
+    "sources": [
+      "assets/mundo_perdido.png"
+    ]
+  },
+  "wonders.muzibu_azaala_mpanga": {
+    "webp": "assets/wonders/muzibu_azaala_mpanga.webp",
+    "png": [],
+    "sources": [
+      "assets/muzibu_azaala_mpanga.png"
+    ]
+  },
+  "wonders.nalanda": {
+    "webp": "assets/wonders/nalanda.webp",
+    "png": [],
+    "sources": [
+      "assets/nalanda.png"
+    ]
+  },
+  "wonders.nan_madol": {
+    "webp": "assets/wonders/nan_madol.webp",
+    "png": [],
+    "sources": [
+      "assets/nan_madol.png"
+    ]
+  },
+  "wonders.nirayama_reverberatory_furnace": {
+    "webp": "assets/wonders/nirayama_reverberatory_furnace.webp",
+    "png": [],
+    "sources": [
+      "assets/nirayama_reverberatory_furnace.png"
+    ]
+  },
+  "wonders.notre_dame": {
+    "webp": "assets/wonders/notre_dame.webp",
+    "png": [],
+    "sources": [
+      "assets/notre_dame.png"
+    ]
+  },
+  "wonders.oracle": {
+    "webp": "assets/wonders/oracle.webp",
+    "png": [],
+    "sources": [
+      "assets/oracle.png"
+    ]
+  },
+  "wonders.oxford_university": {
+    "webp": "assets/wonders/oxford_university.webp",
+    "png": [],
+    "sources": [
+      "assets/oxford_university.png"
+    ]
+  },
+  "wonders.palacio_de_bellas_artes": {
+    "webp": "assets/wonders/palacio_de_bellas_artes.webp",
+    "png": [],
+    "sources": [
+      "assets/palacio_de_bellas_artes.png"
+    ]
+  },
+  "wonders.petra": {
+    "webp": "assets/wonders/petra.webp",
+    "png": [],
+    "sources": [
+      "assets/petra.png"
+    ]
+  },
+  "wonders.pyramid_of_the_sun": {
+    "webp": "assets/wonders/pyramid_of_the_sun.webp",
+    "png": [],
+    "sources": [
+      "assets/pyramid_of_the_sun.png"
+    ]
+  },
+  "wonders.pyramids": {
+    "webp": "assets/wonders/pyramids.webp",
+    "png": [],
+    "sources": [
+      "assets/pyramids.png"
+    ]
+  },
+  "wonders.red_fort": {
+    "webp": "assets/wonders/red_fort.webp",
+    "png": [],
+    "sources": [
+      "assets/red_fort.png"
+    ]
+  },
+  "wonders.reykjaholt": {
+    "webp": "assets/wonders/reykjaholt.webp",
+    "png": [],
+    "sources": [
+      "assets/reykjaholt.png"
+    ]
+  },
+  "wonders.rila_monastery": {
+    "webp": "assets/wonders/rila_monastery.webp",
+    "png": [],
+    "sources": [
+      "assets/rila_monastery.png"
+    ]
+  },
+  "wonders.sanchi_stupa": {
+    "webp": "assets/wonders/sanchi_stupa.webp",
+    "png": [],
+    "sources": [
+      "assets/sanchi_stupa.png"
+    ]
+  },
+  "wonders.serpent_mound": {
+    "webp": "assets/wonders/serpent_mound.webp",
+    "png": [],
+    "sources": [
+      "assets/serpent_mound.png"
+    ]
+  },
+  "wonders.shwedagon_zedi_daw": {
+    "webp": "assets/wonders/shwedagon_zedi_daw.webp",
+    "png": [],
+    "sources": [
+      "assets/shwedagon_zedi_daw.png"
+    ]
+  },
+  "wonders.statue_of_liberty": {
+    "webp": "assets/wonders/statue_of_liberty.webp",
+    "png": [],
+    "sources": [
+      "assets/statue_of_liberty.png"
+    ]
+  },
+  "wonders.sultanahmet_camii": {
+    "webp": "assets/wonders/sultanahmet_camii.webp",
+    "png": [],
+    "sources": [
+      "assets/sultanahmet_camii.png"
+    ]
+  },
+  "wonders.taj_mahal": {
+    "webp": "assets/wonders/taj_mahal.webp",
+    "png": [],
+    "sources": [
+      "assets/taj_mahal.png"
+    ]
+  },
+  "wonders.terracotta_army": {
+    "webp": "assets/wonders/terracotta_army.webp",
+    "png": [],
+    "sources": [
+      "assets/terracotta_army.png"
+    ]
+  },
+  "wonders.thanh_hue": {
+    "webp": "assets/wonders/thanh_hue.webp",
+    "png": [],
+    "sources": [
+      "assets/thanh_hue.png"
+    ]
+  },
+  "wonders.tomb_of_askia": {
+    "webp": "assets/wonders/tomb_of_askia.webp",
+    "png": [],
+    "sources": [
+      "assets/tomb_of_askia.png"
+    ]
+  },
+  "wonders.ubudiah_mosque": {
+    "webp": "assets/wonders/ubudiah_mosque.webp",
+    "png": [],
+    "sources": [
+      "assets/ubudiah_mosque.png"
+    ]
+  },
+  "wonders.vix": {
+    "webp": "assets/wonders/vix.webp",
+    "png": [],
+    "sources": [
+      "assets/vix.png"
+    ]
+  },
+  "wonders.wat_xieng_thong": {
+    "webp": "assets/wonders/wat_xieng_thong.webp",
+    "png": [],
+    "sources": [
+      "assets/wat_xieng_thong.png"
+    ]
+  },
+  "wonders.weiyang_palace": {
+    "webp": "assets/wonders/weiyang_palace.webp",
+    "png": [],
+    "sources": [
+      "assets/weiyang_palace.png"
+    ]
+  },
+  "wonders.white_tower": {
+    "webp": "assets/wonders/white_tower.webp",
+    "png": [],
+    "sources": [
+      "assets/white_tower.png"
+    ]
+  },
+  "wonders.wonder": {
+    "webp": "assets/wonders/wonder.webp",
+    "png": [],
+    "sources": [
+      "assets/wonder.webp"
+    ]
+  },
+  "wonders.worlds_fair": {
+    "webp": "assets/wonders/worlds_fair.webp",
+    "png": [],
+    "sources": [
+      "assets/worlds_fair.png"
+    ]
+  },
+  "wonders.yakhchal": {
+    "webp": "assets/wonders/yakhchal.webp",
+    "png": [],
+    "sources": [
+      "assets/yakhchal.png"
+    ]
+  }
+}
