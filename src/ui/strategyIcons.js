@@ -4,6 +4,26 @@ const ATTRIBUTE_COLORS = {
   Wildcard: "#d4af37"
 };
 
+const ASSET_FILES = new Set([
+  "antiquity.png","exploration.webp","modern_age.webp","wonder.webp","natural_wonder.webp",
+  "science.webp","culture.webp","production.webp","gold.webp","food.webp","happiness.webp",
+  "influence.webp","quarter.webp","palace.webp","coastal.webp","lake.webp","navigable_river.webp",
+  "mountain.webp","desert.webp","fish.webp","resource.webp"
+]);
+
+const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+  .toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+
+const resolveAsset = (kind, name) => {
+  const target=normalize(name);
+  const candidates=[target.replace(/ /g,"_"),target.replace(/ /g,"-"),target.replace(/ /g,"")];
+  for(const file of ASSET_FILES){
+    const stem=file.replace(/\.(webp|png)$/,"");
+    if(candidates.includes(normalize(stem).replace(/ /g,"_"))||normalize(stem)===target)return "assets/"+file;
+  }
+  return null;
+};
+
 function emblem(label, color, kind = "strategy") {
   const initials = String(label).split(/[\s()]+/).filter(Boolean).slice(0, 2)
     .map(word => word[0]).join("").toUpperCase();
@@ -18,6 +38,8 @@ export function strategyIcon(kind, name, attributes = []) {
   const color = kind === "leader"
     ? ATTRIBUTE_COLORS[attributes[0]] || "#d4af37"
     : kind === "civilization" ? "#55d2d2" : "#d4af37";
+  const asset=resolveAsset(kind,name);
+  if(asset)return '<img class="strategy-icon" src="'+asset+'" width="40" height="40" alt="" onerror="this.replaceWith('+JSON.stringify(emblem(name,color,kind))+')">';
   return emblem(name, color, kind);
 }
 

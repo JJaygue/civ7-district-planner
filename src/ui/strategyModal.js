@@ -44,6 +44,9 @@ function renderStrategyControls(){
   if(leader)leader.value=strategy.value.leader;
   const focus=domRefs.get("strategyFocus");
   if(focus)focus.value=strategy.value.focus;
+  document.querySelectorAll("[data-focus]").forEach(button=>{
+    button.classList.toggle("active",button.dataset.focus===strategy.value.focus);
+  });
   const specialist=domRefs.get("strategySpecialistLevel");
   if(specialist)specialist.value=String(strategy.value.specialistLevel);
   const capital=domRefs.get("strategyCapital");
@@ -163,6 +166,10 @@ function initStrategyControls(){
   });
   domRefs.get("strategyCategoryFilter").addEventListener("change",renderStrategyControls);
   domRefs.get("strategySearch").addEventListener("input",filterStrategyCards);
+  document.querySelectorAll("[data-focus]").forEach(button=>button.addEventListener("click",()=>{
+    domRefs.get("strategyFocus").value=button.dataset.focus;
+    applyStrategyControlState();
+  }));
   document.querySelectorAll(".strategy-tab").forEach(tab=>tab.addEventListener("click",()=>{
     document.querySelectorAll(".strategy-tab").forEach(item=>item.classList.toggle("active",item===tab));
     document.querySelectorAll(".strategy-tab-panel").forEach(panel=>panel.classList.toggle("active",panel.dataset.strategyPanel===tab.dataset.strategyTab));

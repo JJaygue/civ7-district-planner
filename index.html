@@ -22,10 +22,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 2 36 11v18L20 38 4 29V11L20 2Z' fill='%23141a20' stroke='%23c9a65b' stroke-width='1.5'/%3E%3Cpath d='m20 7 11 6.3v13.4L20 33 9 26.7V13.3L20 7Z' fill='none' stroke='%237a6130' stroke-width='1'/%3E%3Cpath d='m20 11 7 9-7 9-7-9 7-9Z' fill='%23c9a65b'/%3E%3C/svg%3E">
 <title>CIVILIZATION VII - DISTRICT PLANNER</title>
-  <link rel="stylesheet" href="./styles/tokens.css?v=20261229">
-  <link rel="stylesheet" href="./styles/layout.css?v=20261229">
-  <link rel="stylesheet" href="./styles/board.css?v=20261229">
-  <link rel="stylesheet" href="./styles/modals.css?v=20261229">
+  <link rel="stylesheet" href="./styles/tokens.css?v=20261229-2">
+  <link rel="stylesheet" href="./styles/layout.css?v=20261229-2">
+  <link rel="stylesheet" href="./styles/board.css?v=20261229-2">
+  <link rel="stylesheet" href="./styles/modals.css?v=20261229-2">
 
 </head>
 <body>
@@ -243,16 +243,17 @@
               <div class="visual-select-list"></div>
             </div>
           </div>
-          <label class="strategy-field">YIELD FOCUS
-            <select id="strategyFocus">
-              <option value="balanced">BALANCED</option>
-              <option value="Science">SCIENCE</option>
-              <option value="Culture">CULTURE</option>
-              <option value="Production">PRODUCTION</option>
-              <option value="Gold">GOLD</option>
-              <option value="HappinessInfluence">HAPPINESS / INFLUENCE</option>
-            </select>
-          </label>
+          <div class="strategy-focus-column">
+            <div class="strategy-focus-grid" role="radiogroup" aria-label="Priority focus">
+              <button type="button" class="strategy-focus-card" data-focus="balanced"><strong>BALANCED</strong><span>Neutral priority</span></button>
+              <button type="button" class="strategy-focus-card" data-focus="Science"><strong>SCIENCE</strong><span>Science yield</span></button>
+              <button type="button" class="strategy-focus-card" data-focus="Culture"><strong>CULTURE</strong><span>Culture yield</span></button>
+              <button type="button" class="strategy-focus-card" data-focus="Production"><strong>PRODUCTION</strong><span>Production yield</span></button>
+              <button type="button" class="strategy-focus-card" data-focus="Gold"><strong>GOLD</strong><span>Gold yield</span></button>
+              <button type="button" class="strategy-focus-card" data-focus="HappinessInfluence"><strong>HAPPINESS / INFLUENCE</strong><span>Dual priority</span></button>
+            </div>
+            <select id="strategyFocus" hidden><option value="balanced">BALANCED</option><option value="Science">SCIENCE</option><option value="Culture">CULTURE</option><option value="Production">PRODUCTION</option><option value="Gold">GOLD</option><option value="HappinessInfluence">HAPPINESS / INFLUENCE</option></select>
+          </div>
           <label class="strategy-field">SPECIALIST POLICY LEVEL
             <select id="strategySpecialistLevel">
               <option value="0">LEVEL 0</option><option value="1">LEVEL +1</option>
@@ -294,7 +295,7 @@
             <option value="Mapua">MAPU'A 'A VAEA GEYSERS</option>
           </select>
         </label>
-        <div id="strategyWonderOptions" class="strategy-options"></div>
+        <div id="strategyWonderOptions" class="strategy-wonder-options"></div>
         <p class="strategy-note">MACHU PIKCHU ENABLES ONE BUILT WONDER ON A MOUNTAIN AND ITS CULTURE / GOLD AURA.</p>
       </div>
     </section>
